@@ -298,7 +298,7 @@ function customCards(){
   return (M.cfg.customCards || []).map(c=>h('div.card.pad.state-card', h('div.small.muted', c.title), h('div.qfont', {style:'line-height:2'}, c.text)));
 }
 M.HOME_ORDER = [
- ['prayer', 'الصلاة القادمة', 'الصلاة القادمة والمواقيت'], ['time', 'وقت العبادة', 'أذكار وعبادات الوقت الحالي'], ['worship', 'عبادات اليوم', 'قائمة تُعلَّم'], ['quranc', 'تابع القراءة', 'آخر صفحة قرأتها'], ['quick', 'اختصاراتي', ''],
+ ['prayer', 'الصلاة القادمة', 'العد التنازلي وصورة البطاقة'], ['times', 'مواقيت اليوم', 'الصلوات الخمس في صف'], ['time', 'وقت العبادة', 'أذكار وعبادات الوقت الحالي'], ['worship', 'عبادات اليوم', 'قائمة تُعلَّم'], ['quranc', 'تابع القراءة', 'آخر صفحة قرأتها'], ['quick', 'اختصاراتي', ''],
  ['progress', 'تقدّم اليوم', 'محاسبة وأذكار وورد'], ['occasion', 'المناسبات', 'رمضان والعيدان'], ['duaday', 'دعاء اليوم', 'دعاء جديد كل يوم بمصدره'], ['ayah', 'آية اليوم', ''],
  ['dhikr', 'ذكر اليوم', ''], ['hadith', 'حديث اليوم', ''], ['state', 'الحالة', 'مناسبة اليوم'],
  ['date', 'التاريخ', 'هجري وميلادي'], ['prayergrid', 'مواقيت الصلاة', 'بطاقات مع الإقامة'], ['audio', 'أذكار سمعية', 'استمع للأذكار'],
@@ -307,18 +307,19 @@ M.HOME_ORDER = [
  ['custom', 'بطاقاتي', 'البطاقات التي أضفتها']
 ];
 const OFF = ['state', 'date', 'prayergrid', 'audio', 'calstrip', 'stats', 'trackweek', 'counter', 'myduas', 'loved'];
-M.homeOn = k=>{ const B = M.cfg.homeBlocks || {}; return B[k] === undefined ? !OFF.includes(k) : B[k] !== false; };
+M.homeOn = k=>{ const B = M.cfg.homeBlocks || {}; return B[k] === undefined ? (k === 'times' ? M.homeOn('prayer') : !OFF.includes(k)) : B[k] !== false; };
 const BUILD = {duaday:()=>M.duaDayCard ? M.duaDayCard() : null, occasion:occasionCard, worship:checklistCard, time:timeCard, state:stateCard, date:dateCard, prayergrid:prayerGridCard, audio:audioCard, quranc:quranCard, calstrip:calStripCard, stats:statsCard, trackweek:trackWeekCard, counter:counterCard, myduas:myDuasCard, loved:lovedCard};
 
 /* ---- home ordering ---- */
-M.homeOrder = ()=>{ const o = (M.cfg.homeOrder || []).filter(k=>M.HOME_ORDER.some(x=>x[0] === k)); M.HOME_ORDER.forEach(([k])=>{ if(!o.includes(k)) o.push(k); }); return o; };
+M.homeOrder = ()=>{ const o = (M.cfg.homeOrder || []).filter(k=>M.HOME_ORDER.some(x=>x[0] === k)); if(!o.includes('times') && o.includes('prayer')) o.splice(o.indexOf('prayer') + 1, 0, 'times'); M.HOME_ORDER.forEach(([k])=>{ if(!o.includes(k)) o.push(k); }); if(M.cfg.worshipTop){ o.splice(o.indexOf('worship'), 1); o.unshift('worship'); } return o; };
 function reorder(el){
   const kids = Array.from(el.children), g = {};
-  const put = (k, n)=>{ (g[k] = g[k] || []).push(n); };
+  const put = (k, n)=>{ n.dataset.ck = k; (g[k] = g[k] || []).push(n); };
   kids.forEach(n=>{
     const c = n.classList; if(c.contains('page-top')) return;
     if(n.dataset.hk) put(n.dataset.hk, n);
-    else if(c.contains('home-prayer') || c.contains('ht-card')) put('prayer', n);
+    else if(c.contains('home-prayer')) put('prayer', n);
+    else if(c.contains('ht-card')) put('times', n);
     else if(c.contains('prog-card')) put('progress', n);
     else if(n.dataset.hk) put(n.dataset.hk, n);
     else if(c.contains('ayah-card')) put('ayah', n);

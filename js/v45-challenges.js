@@ -81,7 +81,7 @@ M.openChallenges = function(){
       el.append(tools);
       return el;
     }
-    function picker(){
+    function picker(start){
       const grid = h('div.ch-kinds', ...Object.entries(KINDS).map(([k, K])=>h('button.ch-kind', {style:'--cc:' + K.c, onclick:()=>setup(k)}, h('span.ch-ic', {html:M.icon(K.ic)}), h('b', K.t), h('small', K.sub))));
       const sh = M.sheet({title:'تحدٍّ جديد', content:grid});
       function setup(k){
@@ -111,15 +111,16 @@ M.openChallenges = function(){
         };
         draw(); grid.replaceWith(box);
       }
+      if(typeof start === 'string') setup(start);
     }
     function paint(){
       const l = all(), run = l.filter(ch=>{ const s = state(ch); return !s.done && !s.over; }).length, won = l.filter(ch=>state(ch).done).length;
       b.replaceChildren(
         h('div.ch-hero', h('div.ch-hrow', h('span.ch-hic', {html:M.icon(M.icon('trophy') !== M.icon('zzz-none') ? 'trophy' : 's:star8')}), h('div.grow', h('div.ch-ht.title-font', 'التحديات'), h('div.ch-hs', 'هدف ومدة، وتقدّم تراه كل يوم'))),
           h('div.ch-stats', h('span', h('b.num', M.n(run)), 'قائم'), h('span', h('b.num', M.n(won)), 'مكتمل'), h('span', h('b.num', M.n(l.length)), 'الكل')),
-          h('button.ch-new', {onclick:picker}, M.ic('plus'), 'تحدٍّ جديد')));
+          h('button.ch-new', {onclick:()=>picker()}, M.ic('plus'), 'تحدٍّ جديد')));
       if(!l.length) b.append(h('div.ch-empty', h('b', 'لا توجد تحديات'), h('span', 'ابدأ بواحد من هذه:'),
-        h('div.ch-sug', ...['khatma', 'prayer', 'salawat'].map(k=>h('button.chip', {onclick:picker}, KINDS[k].t)))));
+        h('div.ch-sug', ...['khatma', 'prayer', 'salawat'].map(k=>h('button', {style:'--cc:' + KINDS[k].c, onclick:()=>picker(k)}, h('span.ch-ic', {html:M.icon(KINDS[k].ic)}), h('b', KINDS[k].t))))));
       l.forEach((ch, i)=>b.append(card(ch, i)));
       b.append(h('div.ch-foot', 'تُحفظ على جهازك. التذكير من الإشعارات.'));
     }

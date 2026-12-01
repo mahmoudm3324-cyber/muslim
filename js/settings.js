@@ -266,7 +266,9 @@ M.settingsEntries = entries;   // used by the test-suite
     const rg = (min, max, step, val, fn)=>h('input', {type:'range', min, max, step, value:val, oninput:e=>fn(+e.target.value)});
     b.append(h('div.list.card', {style:'margin-top:12px'},
       row('تعتيم الخلفية', 'لتحسين وضوح النصوص', rg(0, .8, .05, M.cfg.bgDim, v=>M.save('bgDim', v))),
+      row('تحريك الخلفية', 'السماء والسحاب والنجوم والخلفيات المتحركة', M.switchEl(M.cfg.bgMove !== false, v=>{ M.save('bgMove', v); M.applyBg && M.applyBg(); })),
       row('تمويه الخلفية', '', rg(0, 24, 1, M.cfg.bgBlur, v=>M.save('bgBlur', v)))));
+    if(M.cfg.bg === 'sky' && M.realSky) b.append(h('div.card.pad', {style:'margin-top:10px'}, h('div.bold', 'شكل السماء'), h('div', {style:'margin-top:8px'}, M.seg([['real', 'واقعية'], ['paint', 'مرسومة']], M.cfg.skyStyle === 'paint' ? 'paint' : 'real', v=>{ M.save('skyStyle', v); M.applyBg && M.applyBg(); }))));
     b.append(h('div.card.pad', {style:'margin-top:10px'}, h('div.bold', 'نطاق الخلفية'), h('div', {style:'margin-top:8px'}, M.seg([['home','الرئيسية فقط'],['all','كل الشاشات']], M.cfg.bgScope, v=>M.save('bgScope', v)))));
   }
 
@@ -321,10 +323,11 @@ function prayer(b){
 function homeCfg(b){
   b.append(sec('الاسم'));
   b.append(h('input.field', {value:M.cfg.userName || '', placeholder:'اسمك (اختياري) لتحيتك في الرئيسية', oninput:e=>M.save('userName', e.target.value)}));
+  b.append(h('div.list.card', {style:'margin-top:10px'}, nav('star', 'التحية في الرئيسية', 'صباح الخير، أدعية، أذكار أو عبارة من عندك', ()=>M.openGreeting && M.openGreeting())));
   b.append(sec('مواقيت الصلاة في الرئيسية'));
   b.append(h('div.list.card',
     row('مع الشروق ومنتصف الليل والثلث الأخير', '', M.switchEl(!!M.cfg.homeSun, v=>M.save('homeSun', v))),
-    row('مع أيقونات الصلوات', '', M.switchEl(!!M.cfg.homeIcons, v=>M.save('homeIcons', v)))));
+    row('مع أيقونات الصلوات', '', M.switchEl(M.cfg.homeIcons !== false, v=>M.save('homeIcons', v)))));
   b.append(sec('أعلى الواجهة'));
   b.append(h('div.list.card', row('متابعة العبادات أعلى الواجهة', '', M.switchEl(!!M.cfg.worshipTop, v=>M.save('worshipTop', v)))));
   b.append(sec('الاختصارات والبطاقات'));
@@ -353,11 +356,21 @@ function general(b){
         const blob = new Blob([txt], {type:'application/json'});
         const a = h('a', {href:URL.createObjectURL(blob), download:name}); document.body.append(a); a.click(); a.remove();
       }}, M.ic('download'), 'تصدير')));
+    /* the backup's text, from a file or pasted */
+    const restore = text=>{
+      const j = JSON.parse(text); if(!j || j.app !== 'muslim' || !j.data || typeof j.data !== 'object' || Array.isArray(j.data)) throw 0;
+      { const d = j.data; if(d.settings && (typeof d.settings !== 'object' || Array.isArray(d.settings))) delete d.settings; if(d.settings && d.settings.reciter != null && !M.RECITERS.some(r=>r[0] === d.settings.reciter)) delete d.settings.reciter; if(d.tvCustom && !Array.isArray(d.tvCustom)) delete d.tvCustom; }
+        Object.entries(j.data).forEach(([k, v])=>{ if(/^[\w:.\-]{1,64}$/.test(k) && k !== '__proto__' && typeof v !== 'function') M.store.set(k, v); }); M.toast('تم الاستيراد — أعد تشغيل التطبيق'); setTimeout(()=>location.reload(), 900);
+    };
     const file = h('input', {type:'file', accept:'application/json,.json', class:'hide', onchange:async e=>{
-      try{ const f = e.target.files[0]; if(!f || f.size > 12 * 1024 * 1024) throw 0; const j = JSON.parse(await f.text()); if(!j || j.app !== 'muslim' || !j.data || typeof j.data !== 'object' || Array.isArray(j.data)) throw 0; { const d = j.data; if(d.settings && (typeof d.settings !== 'object' || Array.isArray(d.settings))) delete d.settings; if(d.settings && d.settings.reciter != null && !M.RECITERS.some(r=>r[0] === d.settings.reciter)) delete d.settings.reciter; if(d.tvCustom && !Array.isArray(d.tvCustom)) delete d.tvCustom; }
-        Object.entries(j.data).forEach(([k, v])=>{ if(/^[\w:.\-]{1,64}$/.test(k) && k !== '__proto__' && typeof v !== 'function') M.store.set(k, v); }); M.toast('تم الاستيراد — أعد تشغيل التطبيق'); setTimeout(()=>location.reload(), 900); }catch(x){ M.toast('ملف غير صالح'); }
+      try{ const f = e.target.files[0]; if(!f || f.size > 12 * 1024 * 1024) throw 0; restore(await f.text()); }catch(err){ M.toast('ملف غير صالح'); }
     }});
-    b.append(h('div.card.pad', {style:'margin-top:12px'}, h('div.bold', 'استيراد'), h('button.btn.tonal.sm', {style:'margin-top:8px', onclick:()=>file.click()}, 'اختيار ملف'), file));
+    const paste = ()=>{
+      const area = h('textarea.field', {rows:6, dir:'ltr', placeholder:'الصق محتوى ملف النسخة هنا'});
+      const sh = M.sheet({title:'استيراد', content:h('div.col-flex', area, h('button.btn.block', {onclick:()=>{
+        try{ if(!area.value.trim() || area.value.length > 12 * 1024 * 1024) throw 0; restore(area.value.trim()); sh.close(); }catch(err){ M.toast('ملف غير صالح'); } }}, M.ic('check'), 'استيراد'))});
+    };
+    b.append(h('div.card.pad', {style:'margin-top:12px'}, h('div.bold', 'استيراد'), h('div.row-flex.gap-s', {style:'margin-top:8px'}, h('button.btn.tonal.sm', {onclick:()=>file.click()}, 'اختيار ملف'), h('button.btn.tonal.sm', {onclick:paste}, 'لصق نص النسخة')), file));
     b.append(h('div.card.pad', {style:'margin-top:12px'}, h('div.bold', 'إعادة الضبط'), h('div.small.muted', 'يعيد الإعدادات للافتراضي دون حذف بياناتك.'),
       h('button.btn.danger.sm', {style:'margin-top:8px', onclick:async()=>{ if(await M.confirm('إعادة جميع الإعدادات للافتراضي؟', 'إعادة')){ M.store.del('settings'); location.reload(); } }}, 'إعادة الضبط')));
   }

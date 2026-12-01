@@ -34,6 +34,10 @@ function arch(inner, big){
   return h('div.ob-arch'+(big ? '.big' : ''), s, h('div.ob-arch-in', inner));
 }
 const archIc = (ic, big)=>arch(h('span.ob-arch-ic', {html:M.icon(ic)}), big);
+/* 5.0: the page emblem — two squares turned on each other (the eight-pointed star of Islamic ornament) */
+const starSvg = fill=>{ const sq = (cls, turn, inset)=>'<rect class="' + cls + '" x="' + (14 + inset) + '" y="' + (14 + inset) + '" width="' + (72 - 2 * inset) + '" height="' + (72 - 2 * inset) + '" rx="14" transform="rotate(' + turn + ' 50 50)"/>';
+  return '<svg viewBox="0 0 100 100" aria-hidden="true">' + sq('st-line', 0, 0) + sq('st-line', 45, 0) + (fill ? sq('st-fill', 0, 2.4) + sq('st-fill', 45, 2.4) : '') + '</svg>'; };
+const starIc = ic=>{ const e = h('div.ob-star', {html:starSvg(true)}); e.append(h('span.ob-star-ic', {html:M.icon(ic)})); return e; };
 
 M.openOnboarding = function(mode){
   try{ return build(mode); }catch(e){ console.error(e); return LEGACY ? LEGACY(mode) : null; }
@@ -54,7 +58,7 @@ function build(mode){
   const view = M.openView({title:'', id:'onboarding', noHead:true, nopad:true, build:b=>b.append(root), onClose:()=>{ try{ M.stopSound && M.stopSound(); }catch(e){} pageOff.forEach(f=>f()); off.forEach(f=>f()); }});
   view.onBack = ()=>{ if(step > 0 && !busy){ go(step - 1); } return true; };
 
-  function finish(){ if(!upd && !M.store.get('tourDone', 0)) setTimeout(offerTour, 700);
+  function finish(){ if(!upd && !M.store.get('tourDone', 0)) setTimeout(()=>{ if(M.startTour) M.startTour(); else offerTour(); }, 700);
     setTimeout(()=>{ try{ const d = new Date(); for(let i = 0; i < 30; i++) M.prayerTimes(M.addDays(d, i)); M.loadQuran && M.loadQuran(); M.syncNative && M.syncNative(true); }catch(e){} }, 400);   /* what «أوشكنا على الانتهاء» used to do, quietly */
     try{ M.stopSound && M.stopSound(); }catch(e){} M.store.set('onboarded', 1); M.store.set('seenVersion', M.VERSION); M.store.set('nfDefaults2', 1); M.store.set('nfDefaults3', 1); M.store.del && M.store.del('onbResume'); notifApply(); view.close(); M.refreshScreen && M.refreshScreen(); }
   function go(n){
@@ -87,19 +91,18 @@ function build(mode){
   }
   const lab = t=>h('div.ob-lab.ob-st', t);
   /* page header: small arch emblem beside the title */
-  const head = (ic, t, d)=>[h('div.ob-hd.ob-st', archIc(ic), h('div.ob-hd-t', h('h1.ob-h.title-font', t), d ? h('p.ob-p', d) : null))];
+  const head = (ic, t, d)=>[h('div.ob-hd.ob-st', starIc(ic), h('div.ob-hd-t', h('h1.ob-h.title-font', t), d ? h('p.ob-p', d) : null))];
 
   /* 1 welcome */
   pages.push(()=>{
     const icon = M.cfg.appIcon || 10;
     /* 3.10.2: a calm, still welcome — the app icon, its name, what it holds, and its promises (no glow, sparks or rings) */
-    const hr = new Date().getHours();
-    const hello = hr < 4 ? 'مساء الخير' : hr < 12 ? 'صباح الخير' : hr < 18 ? 'نهارك سعيد' : 'مساء الخير';
+    const hello = 'السلام عليكم ورحمة الله';
     const FEAT = [['s:mushaf', 'المصحف الشريف', 'قراءة وتفسير واستماع لعدة قرّاء'], ['s:mosque', 'المواقيت والقبلة', 'أذان وتنبيه قبل كل صلاة'],
       ['s:beads', 'الأذكار والأدعية', 'الصباح والمساء والنوم بعدّاد'], ['s:khatma', 'الختمة والورد', 'خطة يومية تتابع بها قراءتك']];
     const el = h('div.ob-page.ob-wel.ob-w2'+(upd ? '.upd' : ''),
       h('div.ob-w2-top.ob-st',
-        h('img.ob-w2-icon', {src:'img/icons/'+icon+'.jpg', alt:''}),
+        (()=>{ const e = h('div.ob-star.big', {html:starSvg(false)}); e.append(h('img.ob-w2-icon', {src:'img/icons/'+icon+'.jpg', alt:''})); return e; })(),
         h('div.ob-w2-tt', h('small', upd ? 'تحديث جديد' : hello + ' • أهلًا بك'), h('h1.ob-h.title-font', 'المسلم'))),
       h('p.ob-p.ob-st.ob-w2-p', upd ? 'تم تحديث التطبيق إلى الإصدار '+M.n(M.VERSION)+'. هذا أبرز ما أضفناه لك.' : 'رفيقك اليومي للقرآن والصلاة والذكر. نجهّزه على ذوقك في خطوات قصيرة، وكلها تتغيّر لاحقًا من الإعدادات.'),
       upd ? card(h('b.ob-ul-h', 'الجديد في الإصدار ' + M.n(M.VERSION)), h('ul.ob-ul', ...(M.WHATS_LATEST || (M.whatsNew ? M.whatsNew() : M.WHATS_NEW).slice(0, 3)).map(t=>h('li', t)))) : null,

@@ -35,7 +35,7 @@ let timers = [];
 async function show(x){
   const shown = await readJSON('shown.json', {}); if(shown[x.id]) return;
   await markShown(x.id);
-  if(!document.hidden && x.snd && M.cfg.nfMaster !== false){ try{ M.playSound(x.snd); }catch(e){} }
+  if(!document.hidden && x.snd && M.cfg.nfMaster !== false){ try{ M.playSound(x.snd, x.vol); }catch(e){} }
   if(perm() === 'granted' && hasSW){
     try{ const r = await swReg(); await r.showNotification(x.title, {body:x.body, tag:x.id, icon:'img/icon-192.png', badge:'img/icon-192.png', data:{open:x.open || ''}, lang:'ar', dir:'rtl'}); return; }catch(e){}
   }

@@ -31,44 +31,55 @@ function open(init){
   const eng = ()=>st.eng === 'system' && sysOk() ? 'system' : appOk() ? 'app' : sysOk() ? 'system' : '';
   /* the words expected next, for the phone's recogniser: the coming ayah text in short runs and whole */
   const nextHints = ()=>{ const g0 = toks[base] ? toks[base].g : -1; if(g0 < 0) return []; const ws = groups.slice(g0, g0 + 24).filter(g=>!g.say).map(g=>M.arNorm(g.t)).filter(Boolean); const out = []; for(let i = 0; i < ws.length; i += 3) out.push(ws.slice(i, i + 4).join(' ')); out.unshift(ws.slice(0, 10).join(' ')); return out.slice(0, 40); };
-  const view = M.openView({id:'tasmee', title:'تسميع القرآن', onClose:()=>{ stop(true); stopAyah(); }, actions:[h('button.icon-btn', {'aria-label':'الإعدادات', onclick:()=>settings()}, M.ic('settings'))]});
-  const b = view.body; b.classList.add('ts-body');
-  b.classList.add('ts2');
-  const hero = h('div.ts-hero'), quick = h('div.ts-quick'), paper = h('div.ts-paper'), live = h('div.ts-live'), result = h('div.ts-result'), hist = h('div.ts-hist'), dock = h('div.ts-dock');
-  b.append(hero, paper, live, result, hist, dock);
+  const view = M.openView({id:'tasmee', title:'تسميع القرآن', onClose:()=>{ stop(true); stopAyah(); }, actions:[
+    h('button.icon-btn', {'aria-label':'آخر التسميعات', onclick:()=>history()}, M.ic('history')),
+    h('button.icon-btn', {'aria-label':'الإعدادات', onclick:()=>settings()}, M.ic('settings'))]});
+  const b = view.body; b.classList.add('ts3');
+  const head = h('div.ts3-head'), modes = h('div.ts3-modes'), paper = h('div.ts3-paper'), dock = h('div.ts3-dock');
+  b.append(head, modes, paper, dock);
   const audio = new Audio(); audio.preload = 'none'; if(M.segArm) M.segArm(audio); (M._audios = M._audios || []).push(audio);
 
   if(!eng()) b.insertBefore(h('div.card.pad.ts-na', h('div.bold', 'التسميع بالصوت غير متاح هنا'),
-    h('div.small.muted', {style:'line-height:1.9;margin-top:6px'}, 'يحتاج الميكروفون ومتصفحًا حديثًا يدعم WebAssembly.')), hero);
+    h('div.small.muted', {style:'line-height:1.9;margin-top:6px'}, 'يحتاج الميكروفون ومتصفحًا حديثًا يدعم WebAssembly.')), paper);
 
   const N = ()=>M.Q.surahs[st.s - 1].n;
   const remember = ()=>M.store.set(LAST, {s:st.s, a:st.a, b:st.b, mode:st.mode, rec:st.rec, rate:st.rate, eng:st.eng});
   const rangeTxt = ()=>st.a === st.b ? 'الآية '+M.n(st.a) : 'الآيات '+M.n(st.a)+'–'+M.n(st.b);
 
-  /* ---------------- header: the passage and its progress ---------------- */
+  /* ---------------- which passage, and how far along ---------------- */
   function drawHero(){
     const said = marks.filter(x=>x === 1).length, pct = toks.length ? base / toks.length : 0;
-    const MODES = [['hide', 'مخفي', 'lock'], ['faint', 'باهت', 'eye'], ['show', 'ظاهر', 'text']];
-    hero.replaceChildren(h('div.ts-stage',
-      h('div.ts-st-top',
-        h('div.grow',
-          h('div.ts-hero-k', 'تسميع من الحفظ'),
-          h('div.ts-hero-s.title-font', 'سورة '+M.sname(st.s)),
-          h('button.ts-range', {onclick:pick, 'aria-label':'تغيير المقطع'}, h('span', rangeTxt()), M.ic('chevDown'))),
-        h('div.ts-ring', M.ring ? M.ring(pct, 68, 6, h('div.ts-ring-in', h('b.num', M.n(Math.round(pct * 100))+'٪'), h('small.num', M.n(said)+'/'+M.n(toks.length)))) : null)),
-      h('div.ts-modes', ...MODES.map(([v, l, ic])=>h('button.ts-mode'+(st.mode === v ? '.on' : ''), {onclick:()=>{ st.mode = v; remember(); paint(); }, 'aria-pressed':String(st.mode === v)}, M.ic(ic), h('span', l)))),
-      quick));
-    const len = st.b - st.a + 1;
-    quick.replaceChildren(...[[1, 'آية'], [3, '٣ آيات'], [5, '٥ آيات'], [10, '١٠ آيات'], [0, 'السورة كاملة']].filter(([n])=>!n || n <= N()).map(([n, l])=>h('button.chip'+((n ? len === n : (st.a === 1 && st.b === N())) ? '.on' : ''), {onclick:()=>{ if(n){ st.b = Math.min(N(), st.a + n - 1); } else { st.a = 1; st.b = Math.min(N(), 60); } remember(); build(); }}, l)));
+    head.replaceChildren(h('button.ts3-pass.card', {onclick:pick, 'aria-label':'تغيير المقطع'},
+      M.ring ? M.ring(pct, 48, 5, h('b.num', M.n(Math.round(pct * 100))+'٪')) : null,
+      h('span.grow', h('b.ts3-name', 'سورة '+M.sname(st.s)), h('small.num', rangeTxt()+' • '+M.n(said)+'/'+M.n(toks.length))),
+      h('span.ts3-change', 'تغيير', M.ic('chevDown'))));
+    modes.replaceChildren(M.seg([['hide', 'مخفي'], ['faint', 'باهت'], ['show', 'ظاهر']], st.mode, v=>{ st.mode = v; remember(); paint(); }));
   }
+  /* the passage: a surah searched by name or number, then the verses */
   function pick(){
-    const ss = h('select.field', {'aria-label':'السورة'}); M.Q.surahs.forEach((s, i)=>ss.append(h('option', {value:i + 1}, M.n(i + 1)+'. '+s.ar))); ss.value = st.s;
-    const fa = h('select.field', {'aria-label':'من آية'}), ta = h('select.field', {'aria-label':'إلى آية'});
-    const fill = ()=>{ const n = M.Q.surahs[+ss.value - 1].n; const f = Math.min(+fa.value || st.a, n); fa.replaceChildren(); ta.replaceChildren(); for(let i = 1; i <= n; i++) fa.append(h('option', {value:i}, M.n(i))); fa.value = f; for(let i = f; i <= Math.min(n, f + 59); i++) ta.append(h('option', {value:i}, M.n(i))); ta.value = Math.min(Math.max(+ta.dataset.v || st.b, f), n, f + 59); };
-    fa.value = st.a; ta.dataset.v = st.b; fill();
-    ss.onchange = ()=>{ fa.value = 1; ta.dataset.v = 5; fill(); }; fa.onchange = ()=>{ ta.dataset.v = ta.value; fill(); }; ta.onchange = ()=>{ ta.dataset.v = ta.value; };
-    let sh; sh = M.sheet({title:'اختر المقطع', content:h('div.col-flex.ts-pick', h('label.small.muted', 'السورة'), ss, h('div.ts-row', h('div.ts-f', h('label.small.muted', 'من آية'), fa), h('div.ts-f', h('label.small.muted', 'إلى آية'), ta)),
-      h('button.btn.block', {onclick:()=>{ st.s = +ss.value; st.a = +fa.value; st.b = +ta.value; remember(); sh.close(); build(); }}, 'ابدأ هذا المقطع'))});
+    let s0 = st.s, a0 = st.a, b0 = st.b;
+    const q = h('input.field', {type:'search', placeholder:'ابحث عن سورة باسمها أو رقمها', 'aria-label':'بحث في السور', oninput:()=>drawList()});
+    const list = h('div.ts3-surahs'), quick = h('div.chips'), steps = h('div.ts3-steps');
+    const n = ()=>M.Q.surahs[s0 - 1].n;
+    function drawList(){
+      const v = q.value.trim(), key = M.arNorm(v), num = parseInt(v.replace(/[٠-٩]/g, c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)), 10);
+      list.replaceChildren(...M.Q.surahs.map((x, i)=>[x, i + 1]).filter(([x, id])=>!v || id === num || (key && M.arNorm(x.ar).includes(key)))
+        .map(([x, id])=>h('button.ts3-s'+(id === s0 ? '.on' : ''), {dataset:{id}, onclick:()=>{ s0 = id; a0 = 1; b0 = Math.min(5, x.n); drawList(); drawRange(); }},
+          h('i.num', M.n(id)), h('span.grow', x.ar), h('small.num', M.n(x.n)+' آية'), id === s0 ? M.ic('check') : null)));
+    }
+    function drawRange(){
+      const len = b0 - a0 + 1;
+      quick.replaceChildren(...[[1, 'آية'], [3, '٣ آيات'], [5, '٥ آيات'], [10, '١٠ آيات'], [0, 'السورة كاملة']].filter(([k])=>!k || k <= n()).map(([k, l])=>
+        h('button.chip'+((k ? len === k : (a0 === 1 && b0 === Math.min(n(), 60))) ? '.on' : ''), {onclick:()=>{ if(k) b0 = Math.min(n(), a0 + k - 1); else { a0 = 1; b0 = Math.min(n(), 60); } drawRange(); }}, l)));
+      const step = (label, val, less, more)=>h('div.ts3-step', h('small', label), h('div', h('button.icon-btn', {'aria-label':'إنقاص', onclick:()=>{ less(); drawRange(); }}, '−'), h('b.num', M.n(val)), h('button.icon-btn', {'aria-label':'زيادة', onclick:()=>{ more(); drawRange(); }}, '+')));
+      steps.replaceChildren(
+        step('من آية', a0, ()=>{ a0 = Math.max(1, a0 - 1); if(b0 > a0 + 59) b0 = a0 + 59; }, ()=>{ a0 = Math.min(n(), a0 + 1); if(b0 < a0) b0 = a0; }),
+        step('إلى آية', b0, ()=>{ b0 = Math.max(a0, b0 - 1); }, ()=>{ b0 = Math.min(n(), a0 + 59, b0 + 1); }));
+    }
+    drawList(); drawRange();
+    const sh = M.sheet({title:'اختر المقطع', content:h('div.col-flex.ts3-pick', q, list, quick, steps,
+      h('button.btn.block', {onclick:()=>{ st.s = s0; st.a = a0; st.b = b0; remember(); sh.close(); build(); }}, M.ic('mic'), 'ابدأ هذا المقطع'))});
+    setTimeout(()=>{ const on = list.querySelector('.on'); if(on) list.scrollTop = Math.max(0, on.offsetTop - list.offsetTop - 70); }, 60);
   }
   function settings(){
     const recSel = h('select.field', {'aria-label':'القارئ', onchange:e=>{ st.rec = e.target.value; remember(); }}); (M.RECITERS || []).forEach(([id, n])=>recSel.append(h('option', {value:id}, n))); recSel.value = st.rec;
@@ -99,7 +110,7 @@ function open(init){
   /* ---------------- the expected words ---------------- */
   function build(){
     stop(true); stopAyah();
-    toks = []; groups = []; base = 0; hints = 0; ended = false; tentative = null; result.replaceChildren(); live.replaceChildren();
+    toks = []; groups = []; base = 0; hints = 0; ended = false; tentative = null;
     for(let a = st.a; a <= st.b; a++){
       const raw = String(M.ayahText(st.s, a) || '').replace(/[۞۩]/g, ' ').split(/\s+/).filter(w=>M.arNorm(w));
       raw.forEach((w, i)=>{
@@ -116,20 +127,28 @@ function open(init){
     drawHero(); paint(); drawDock();
   }
   const gMark = g=>{ const ms = marks.slice(g.from, g.from + g.n); if(ms.every(m=>m === 1)) return 1; if(ms.some(m=>m === 2)) return 2; if(ms.every(m=>m === 1 || m === 3) && ms.includes(3)) return 3; return ms.some(m=>m) ? 4 : 0; };
+  const BASMALA = 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ';
   function paint(){
-    const box = h('div.ts-text.qfont.ts-'+st.mode), cur = toks[base] ? toks[base].g : -1;
-    let lastA = 0;
+    const old = paper.querySelector('.ts3-scroll'), top = old ? old.scrollTop : 0;
+    const box = h('div.ts3-text.qfont.mode-'+st.mode), cur = !ended && toks[base] ? toks[base].g : -1;
     groups.forEach((g, gi)=>{
-      if(g.a !== lastA && g.say){ lastA = g.a; }
-      const m = gMark(g), cls = m === 1 ? '.ok' : m === 2 ? '.miss' : m === 3 ? '.hint' : m === 4 ? '.part' : gi === cur ? '.cur' : '';
-      box.append(h('span.ts-w'+cls, {dataset:{g:gi}, title:g.say ? 'تُقرأ: '+g.say : ''}, g.t), ' ');
+      const m = gMark(g), cls = (m === 1 ? '.ok' : m === 2 ? '.miss' : m === 3 ? '.hint' : m === 4 ? '.part' : '.wait') + (gi === cur ? '.cur' : '');
+      box.append(h('span.ts3-w'+cls, {dataset:{g:gi}, title:g.say ? 'تُقرأ: '+g.say : ''}, g.t), ' ');
       if(g.end) box.append(h('button.ts-ay.num', {'aria-label':'اسمع الآية '+M.n(g.a), dataset:{a:g.a}, onclick:()=>playAyah(g.a)}, M.n(g.a)), ' ');
     });
     const say = groups.filter(g=>g.say);
-    paper.replaceChildren(...[h('div.ts-orn', h('i'), h('span.title-font', 'سورة '+M.sname(st.s)), h('i')), box, say.length ? h('div.ts-say', M.ic('info'), h('span', 'الحروف المقطّعة تُقرأ بأسمائها: ', ...say.map((g, i)=>h('b.qfont', (i ? '، ' : '')+g.t+' = '+g.say)))) : null,
-      h('div.ts-prog', h('i', {style:'width:'+(toks.length ? (base / toks.length * 100) : 0)+'%'}))].filter(Boolean));
-    const c = box.querySelector('.ts-w.cur'); if(c && st.on) try{ c.scrollIntoView({block:'center', behavior:'smooth'}); }catch(e){}
-    drawHero();
+    const scroll = h('div.ts3-scroll',
+      h('div.ts3-orn', h('i'), h('span', 'سورة '+M.sname(st.s)), h('i')),
+      st.a === 1 && st.s !== 1 && st.s !== 9 ? h('div.ts3-bsml.qfont', BASMALA) : null,
+      box,
+      say.length ? h('div.ts-say', M.ic('info'), h('span', 'الحروف المقطّعة تُقرأ بأسمائها: ', ...say.map((g, i)=>h('b.qfont', (i ? '، ' : '')+g.t+' = '+g.say)))) : null,
+      h('div.ts3-tip', 'اضغط رقم الآية لتسمعها'));
+    paper.replaceChildren(h('div.ts3-prog', h('i', {style:'width:'+(toks.length ? (base / toks.length * 100) : 0)+'%'})), scroll);
+    scroll.scrollTop = top;
+    // the word being waited for stays on screen, with the line after it
+    const c = box.querySelector('.ts3-w.cur');
+    if(c && st.on){ const r = c.getBoundingClientRect(), m = scroll.getBoundingClientRect(); if(r.top < m.top + 30 || r.bottom > m.bottom - 120) scroll.scrollTo({top:scroll.scrollTop + (r.top - m.top) - m.height * .35, behavior:'smooth'}); }
+    markPlaying(); drawHero();
   }
 
   /* ---------------- matching ---------------- */
@@ -179,11 +198,13 @@ function open(init){
     if((fin ? base : r.p) >= toks.length) finish();
   }
 
-  /* ---------------- live strip: level bars + what was heard ---------------- */
+  /* ---------------- what is happening, and what was heard ---------------- */
   const bars = h('div.ts-bars', ...Array.from({length:5}, ()=>h('i'))), heardEl = h('div.ts-heard'), statusEl = h('div.ts-status'), speedEl = h('span.ts-speed');
-  function say(t, err){ statusEl.textContent = t; statusEl.classList.toggle('err', !!err); ensureLive(); }
-  function heard(t){ heardEl.textContent = t; ensureLive(); }
-  function ensureLive(){ if(!live.firstChild) live.append(h('div.ts-live-in', bars, h('div.grow', statusEl, heardEl), speedEl)); live.classList.toggle('on', st.on); }
+  const live = h('div.ts3-live', {onclick:()=>{ if(ended) showResult(false); }}, statusEl, heardEl, speedEl);
+  const engName = ()=>eng() === 'app' ? 'المعرّف القرآني' : eng() ? 'خدمة الهاتف' : '';
+  function say(t, err){ statusEl.textContent = t; statusEl.classList.toggle('err', !!err); }
+  function heard(t){ heardEl.textContent = ended ? 'اضغط هنا لعرض النتيجة' : t || engName(); }
+  function ensureLive(){ live.classList.toggle('on', st.on); }
   let lvT = 0;
   function meter(db){ const v = Math.max(0, Math.min(1, (db + 2) / 12)); dock.style.setProperty('--lv', v.toFixed(2)); [...bars.children].forEach((b2, i)=>{ const k = [0.55, 0.8, 1, 0.8, 0.55][i]; b2.style.transform = 'scaleY('+(0.18 + v * k * (0.75 + Math.random() * 0.25)).toFixed(2)+')'; }); clearTimeout(lvT); lvT = setTimeout(()=>meter(-5), 400); }
 
@@ -227,7 +248,7 @@ function open(init){
     if(st.on){ st.on = false; quit(false); live.classList.remove('on'); }
     busy = false; live.classList.remove('busy');
     for(let i = 0; i < toks.length; i++) if(!marks[i]) marks[i] = 2;
-    paint(); drawDock(); showResult(); say('انتهى التسميع — النتيجة في الأسفل'); heard('');
+    paint(); drawDock(); say('انتهى التسميع'); heard(''); setTimeout(()=>{ if(!view.closed) showResult(true); }, 600);
     M.haptic && M.haptic(40);
   }
 
@@ -246,44 +267,46 @@ function open(init){
   audio.addEventListener('ended', ()=>{ const was = playing; playing = null; markPlaying(); drawDock(); if(resumeAfter && !ended){ resumeAfter = false; say('تابع من حيث توقفت'); setTimeout(start, 350); } void was; });
   const curAyah = ()=>toks[base] ? groups[toks[base].g].a : st.b;
 
-  /* ---------------- dock ---------------- */
+  /* ---------------- the keys ---------------- */
   function drawDock(){
-    const mic = h('button.ts-mic'+(st.on ? '.on' : ''), {'aria-label':st.on ? 'إيقاف' : 'ابدأ التسميع', onclick:()=>st.on ? stop() : start()}, h('i.ts-mic-ring'), h('i.ts-mic-ring.r2'), M.ic(st.on ? 'stop' : 'mic'));
-    const dk = (ic, lb, fn, dis, cls)=>h('button.ts-dk'+(cls || ''), {onclick:fn, disabled:!!dis, 'aria-label':lb}, h('span.ts-dk-i', M.ic(ic)), h('span', lb));
-    dock.replaceChildren(
-      dk('refresh', 'من جديد', ()=>{ build(); say('اضغط الميكروفون وابدأ التلاوة من حفظك'); }, !base && !ended),
-      dk(playing ? 'pause' : 'volume', playing ? 'إيقاف' : 'اسمع الآية', ()=>playAyah(curAyah())),
-      mic,
+    const mic = h('button.ts3-mic'+(st.on ? '.on' : ''), {'aria-label':st.on ? 'إيقاف' : 'ابدأ التسميع', onclick:()=>st.on ? stop() : start()}, h('i'), h('i'), h('span', M.ic(st.on ? 'stop' : 'mic')));
+    const dk = (ic, lb, fn, dis)=>h('button.ts3-dk', {onclick:fn, disabled:!!dis, 'aria-label':lb}, M.ic(ic), h('span', lb));
+    dock.replaceChildren(live, h('div.ts3-keys',
+      dk('refresh', 'من جديد', ()=>{ build(); say('اضغط الميكروفون وابدأ التلاوة من حفظك'); heard(''); }, !base && !ended),
       dk('eye', 'تلميح', hint, base >= toks.length),
-      dk('settings', 'الإعدادات', ()=>settings()));
+      mic,
+      dk(playing ? 'pause' : 'volume', playing ? 'إيقاف' : 'اسمع الآية', ()=>playAyah(curAyah())),
+      dk('settings', 'الإعدادات', ()=>settings())));
     dock.classList.toggle('on', st.on);
   }
 
   /* ---------------- result and history ---------------- */
-  function showResult(){
+  const tone = p=>p >= 90 ? 'good' : p >= 70 ? 'mid' : 'low';
+  function showResult(fresh){
     const tot = groups.length, ok = groups.filter(g=>gMark(g) === 1).length, miss = groups.filter(g=>gMark(g) === 2), pct = Math.round(ok / Math.max(1, tot) * 100);
-    const log = M.store.get(LOG, []) || []; log.unshift({d:Date.now(), s:st.s, a:st.a, b:st.b, pct, h:hints}); M.store.set(LOG, log.slice(0, 30)); drawHist();
-    result.replaceChildren(h('div.card.pad.ts-res.'+(pct >= 90 ? 'good' : pct >= 70 ? 'mid' : 'low'),
-      h('div.ts-score', M.ring ? M.ring(pct / 100, 76, 7, M.n(pct)+'٪') : h('b', M.n(pct)+'٪'),
-        h('div.grow', h('div.bold', pct >= 90 ? 'أحسنت! حفظ متقن' : pct >= 70 ? 'جيد، راجع المواضع المعلَّمة' : 'تحتاج إلى مراجعة'),
-          h('div.ts-chips', h('span.ok', M.n(ok)+' صحيحة'), h('span.miss', M.n(miss.length)+' فاتتك'), h('span.hint', M.n(hints)+' تلميح')))),
+    if(fresh){ const log = M.store.get(LOG, []) || []; log.unshift({d:Date.now(), s:st.s, a:st.a, b:st.b, pct, h:hints}); M.store.set(LOG, log.slice(0, 30)); }
+    let sh;
+    const box = (n, l, c)=>h('div.ts3-count.'+c, h('b.num', M.n(n)), h('small', l));
+    sh = M.sheet({title:'نتيجة التسميع', content:h('div.col-flex.ts3-res.'+tone(pct),
+      h('div.ts3-score', M.ring ? M.ring(pct / 100, 112, 10, h('b.num', M.n(pct)+'٪')) : h('b', M.n(pct)+'٪')),
+      h('b.ts3-verdict', pct >= 90 ? 'أحسنت! حفظ متقن' : pct >= 70 ? 'جيد، راجع المواضع المعلَّمة' : 'تحتاج إلى مراجعة'),
+      h('div.ts3-counts', box(ok, 'صحيحة', 'good'), box(miss.length, 'فاتتك', 'low'), box(hints, 'تلميح', 'mid')),
       miss.length ? h('div.ts-missed', h('div.small.muted', 'اضغط كلمة لتسمع آيتها بالقراءة الصحيحة'),
         h('div.ts-mw', ...miss.slice(0, 30).map(g=>h('button.qfont', {onclick:()=>playAyah(g.a)}, g.t, h('small.num', '﴿'+M.n(g.a)+'﴾'))))) : null,
-      h('div.row-flex.gap-s', {style:'margin-top:12px;flex-wrap:wrap'},
-        h('button.btn.tonal.grow', {onclick:()=>{ build(); }}, M.ic('refresh'), 'إعادة التسميع'),
-        st.b < N() ? h('button.btn.grow', {onclick:()=>{ const len = st.b - st.a; st.a = st.b + 1; st.b = Math.min(N(), st.a + len); remember(); build(); }}, 'المقطع التالي') : null)));
-    setTimeout(()=>{ try{ result.scrollIntoView({block:'start', behavior:'smooth'}); }catch(e){} }, 120);
+      h('div.row-flex.gap-s',
+        h('button.btn.tonal.grow', {onclick:()=>{ sh.close(); build(); heard(''); }}, M.ic('refresh'), 'إعادة التسميع'),
+        st.b < N() ? h('button.btn.grow', {onclick:()=>{ sh.close(); const len = st.b - st.a; st.a = st.b + 1; st.b = Math.min(N(), st.a + len); remember(); build(); heard(''); }}, 'المقطع التالي') : null))});
   }
-  function drawHist(){
+  function history(){
     const log = M.store.get(LOG, []) || [];
-    if(!log.length){ hist.replaceChildren(); return; }
-    hist.replaceChildren(h('div.section-h', 'آخر التسميعات'), h('div.card.list', ...log.slice(0, 8).map(x=>h('button.item', {onclick:()=>{ st.s = x.s; st.a = x.a; st.b = x.b; remember(); build(); try{ b.scrollTo({top:0, behavior:'smooth'}); }catch(e){} }},
-      h('span.lead.num.ts-hp.'+(x.pct >= 90 ? 'good' : x.pct >= 70 ? 'mid' : 'low'), M.n(x.pct)+'٪'),
-      h('div.grow', h('div.t', 'سورة '+M.sname(x.s)), h('div.s', (x.a === x.b ? 'الآية '+M.n(x.a) : 'الآيات '+M.n(x.a)+'–'+M.n(x.b))+(x.h ? ' • '+M.cnt(x.h, 'تلميح', false, 'تلميح') : ''))), M.ic('fwd')))));
+    let sh;
+    sh = M.sheet({title:'آخر التسميعات', content:!log.length ? h('div.empty', 'لا تسميعات سابقة بعد') : h('div.card.list', ...log.slice(0, 30).map(x=>h('button.item', {onclick:()=>{ sh.close(); st.s = x.s; st.a = x.a; st.b = x.b; remember(); build(); heard(''); }},
+      h('span.lead.num.ts-hp.'+tone(x.pct), M.n(x.pct)+'٪'),
+      h('div.grow', h('div.t', 'سورة '+M.sname(x.s)), h('div.s', (x.a === x.b ? 'الآية '+M.n(x.a) : 'الآيات '+M.n(x.a)+'–'+M.n(x.b))+(x.h ? ' • '+M.cnt(x.h, 'تلميح', false, 'تلميح') : ''))), M.ic('fwd'))))});
   }
 
   paper.append(h('div.small.muted.center', {style:'padding:30px 0'}, 'جارٍ تحميل المصحف…'));
-  M.loadQuran().then(()=>{ if(view.closed) return; if(st.b > N()) st.b = N(); if(st.a > st.b) st.a = 1; build(); drawHist(); say('اضغط الميكروفون وابدأ التلاوة من حفظك'); })
+  M.loadQuran().then(()=>{ if(view.closed) return; if(st.b > N()) st.b = N(); if(st.a > st.b) st.a = 1; build(); say('اضغط الميكروفون وابدأ التلاوة من حفظك'); heard(''); })
     .catch(()=>paper.replaceChildren(h('div.small.muted.center', {style:'padding:30px 0'}, 'تعذّر تحميل المصحف.')));
   return view;
 }

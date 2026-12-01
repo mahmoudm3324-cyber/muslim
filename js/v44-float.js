@@ -32,11 +32,12 @@ M.killZone = {
 const SC = {sm:.82, md:1, lg:1.16};
 function applySizes(){
   const r = document.documentElement.style;
-  r.setProperty('--fb-nav', SC[M.cfg.fbNav || 'md'] || 1);
-  r.setProperty('--fb-np', SC[M.cfg.fbNp || 'md'] || 1);
+  /* a size in points, when the slider chose one (the circles are drawn 52 and 56); otherwise the three steps */
+  r.setProperty('--fb-nav', +M.cfg.fbSize ? M.cfg.fbSize / 52 : SC[M.cfg.fbNav || 'md'] || 1);
+  r.setProperty('--fb-np', +M.cfg.npSize ? M.cfg.npSize / 56 : SC[M.cfg.fbNp || 'md'] || 1);
 }
 applySizes();
-M.on && M.on('settings', k=>{ if(k === 'fbNav' || k === 'fbNp' || typeof k === 'object') applySizes(); });
+M.on && M.on('settings', k=>{ if(['fbNav', 'fbNp', 'fbSize', 'npSize'].includes(k) || typeof k === 'object') applySizes(); });
 
 /* ---------------- the settings page ---------------- */
 const S = M.SETSUB = M.SETSUB || {};
@@ -54,10 +55,11 @@ S.floaters = {title:'الأزرار العائمة', build(b){
   b.append(
     h('div.fb-intro', 'اسحب الدائرة لأي مكان. لإغلاقها أفلتها على ✕ أسفل الشاشة.'),
     card('s:grid', 'زر التنقّل', 'الدائرة التي تفتح أقسام التطبيق',
-      row('الحجم', seg3(M.cfg.fbNav || 'md', v=>M.save('fbNav', v), 's:grid')),
-      row('شفاف حين لا تستخدمه', M.switchEl(M.cfg.bubbleDim !== false, v=>M.save('bubbleDim', v)))),
+      row('الحجم', seg3(M.cfg.fbNav || 'md', v=>M.save({fbNav:v, fbSize:0}), 's:grid')),
+      row('شفاف حين لا تستخدمه', M.switchEl(M.cfg.bubbleDim !== false, v=>M.save('bubbleDim', v))),
+      row('يختبئ في حافة الشاشة', M.switchEl(M.cfg.bubbleTuck !== false, v=>M.save('bubbleTuck', v)))),
     card('play', 'مشغّل التلاوة', 'يظهر أثناء الاستماع',
-      row('الحجم', seg3(M.cfg.fbNp || 'md', v=>M.save('fbNp', v), 'play'))),
+      row('الحجم', seg3(M.cfg.fbNp || 'md', v=>M.save({fbNp:v, npSize:0}), 'play'))),
     card('s:mushaf', 'دائرة الختمة والأذكار', 'عند تصغير الختمة أو الأذكار',
       row('الحجم', seg3(pc.bsz || 'sm', v=>{ M.popupCfg && M.popupCfg.uset({bsz:v}); M.popupBubbleSize && M.popupBubbleSize(); }, 's:mushaf')),
       row('تبدأ مصغّرة', M.switchEl(!!pc.bubble, v=>M.popupCfg && M.popupCfg.uset({bubble:v})))),

@@ -42,7 +42,7 @@ M.screens.home.build = function(el){
       const k = M.khatmaProgress(), l = M.QD.last, pct = Math.round(k.pct * 100);
       parts.push(h('button.card.pad.smart-card.kh-ring', {onclick:()=>{ M.haptic && M.haptic(8); M.openReader({page:l.page, sura:l.sura, ayah:l.ayah}); }},
         M.ring(k.pct, 56, 6, h('span.smart-mush', M.ic('s:mushaf'))),
-        h('div.grow', h('div.tiny.muted', 'ختمتك'), h('div.bold', M.n(pct)+'٪ من المصحف'), h('div.small.muted', k.pages ? 'تابع من صفحة '+M.arNum(l.page) : 'ابدأ من الفاتحة')),
+        h('div.grow', h('div.tiny.muted', 'ختمتك'), h('div.bold', k.pages && !pct ? 'أقل من '+M.n(1)+'٪ من المصحف' : M.n(pct)+'٪ من المصحف'), h('div.small.muted', k.pages ? 'تابع من صفحة '+M.arNum(l.page) : 'ابدأ من الفاتحة')),
         h('span.smart-go', M.ic('fwd'))));
     }
     let a = host; parts.forEach(p=>{ a.after(p); a = p; });
@@ -76,7 +76,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 /* ---------- 4. calm reading ---------- */
 /* how strong the calm is now: 0 by day; from isha it grows to 1 around midnight and stays until fajr */
 M.calmLevel = function(now){
-  now = now || new Date(); const mode = M.cfg.calmRead || 'night';
+  now = now || new Date(); const mode = M.cfg.calmRead || 'off';   // 5.0: the Mushaf keeps its own colours; the warm veil is chosen, never the default
   if(mode === 'off') return 0; if(mode === 'on') return 1;
   const t = SAFE(()=>M.prayerTimes(now), null), x = +now; let isha, fajr;
   if(t){ isha = +t.isha; fajr = +t.fajr; } else { const d = new Date(now); d.setHours(20, 0, 0, 0); isha = +d; d.setHours(4, 30, 0, 0); fajr = +d; }
@@ -129,7 +129,7 @@ function addToggles(){
         row('ودجت يتبع الوقت (أندرويد)', 'فاتح بالنهار وداكن من المغرب إلى الفجر', sw('wdgTimed', false))),
       h('div.section-h', 'وضع القراءة الهادئ'),
       h('div.small.muted', {style:'margin:0 4px 8px'}, 'ضوء دافئ وتعتيم تدريجي في المصحف مع الليل، ولا تظهر نوافذ الأذكار المنبثقة داخل التطبيق أثناء القراءة. إشعارات الجهاز نفسها تُضبط من إعدادات الهاتف.'),
-      M.seg([['night', 'بالليل'], ['on', 'دائمًا'], ['off', 'متوقف']], M.cfg.calmRead || 'night', v=>M.save('calmRead', v)));
+      M.seg([['night', 'بالليل'], ['on', 'دائمًا'], ['off', 'متوقف']], M.cfg.calmRead || 'off', v=>M.save('calmRead', v)));
   };
 }
 addToggles();

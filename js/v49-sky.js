@@ -22,7 +22,7 @@ const PHASE_AR = {night:'ليل', dawn:'فجر', sunrise:'شروق', day:'نها
 const H = 3600000;
 
 const on = ()=>(M.cfg.bg || 'aurora') === 'sky';
-let root = null, sun, moon, stars, clouds, tilt = {x:0, y:0}, scrollY = 0, raf = 0, timer = 0;
+let root = null, sun, moon, stars, clouds, real = null, tilt = {x:0, y:0}, scrollY = 0, raf = 0, timer = 0;
 
 function phaseOf(now){
   let t; try{ t = M.prayerTimes(now); }catch(e){ t = null; }
@@ -64,6 +64,15 @@ function build(){
   for(let d = 0; d < 3; d++) for(let i = 0; i < 2 + (d === 2 ? 0 : 1); i++) clouds.append(cloud(d, i + d * 2));
   root.append(stars, sun, moon, clouds);
   const bg = document.getElementById('bg'); if(bg) bg.insertBefore(root, bg.firstChild);
+  // 5.0: the physically lit sky (v50-realsky.js) over the drawn one, where the device can
+  mountReal();
+}
+/* the lit sky unless the drawn one was chosen (cfg.skyStyle) */
+function mountReal(){
+  const want = M.cfg.skyStyle !== 'paint';
+  if(want && !real && M.realSky) real = M.realSky(root);
+  else if(!want && real){ real.still(true); root.querySelectorAll('canvas').forEach(c=>c.remove()); real = null; }
+  root.classList.toggle('real', !!real);
 }
 
 function paint(at){
@@ -86,6 +95,7 @@ function paint(at){
   moon.style.opacity = moonUp ? '1' : '0';
   stars.style.opacity = ph === 'night' ? '1' : ph === 'dusk' || ph === 'dawn' ? '.45' : '0';
   root.title = PHASE_AR[ph];
+  if(real) real.paint(now);
 }
 
 /* the hand: scrolling and tilting move the layers by a few pixels (deeper layers less) */
@@ -93,6 +103,7 @@ function move(){
   raf = 0; if(!root) return;
   const sy = Math.min(220, scrollY);
   root.style.setProperty('--px', (tilt.x * 14).toFixed(1) + 'px'); root.style.setProperty('--py', (tilt.y * 10 - sy * .12).toFixed(1) + 'px');
+  if(real) real.tilt(tilt.x, tilt.y);
 }
 const ask = ()=>{ if(!raf) raf = requestAnimationFrame(move); };
 function listen(){
@@ -101,17 +112,17 @@ function listen(){
   window.addEventListener('deviceorientation', e=>{ if(e.gamma == null) return; tilt.x = Math.max(-1, Math.min(1, e.gamma / 30)); tilt.y = Math.max(-1, Math.min(1, ((e.beta || 45) - 45) / 30)); ask(); }, {passive:true});
   M.on && M.on('tab', ()=>{ scrollY = 0; ask(); rest(); });
   M.on && M.on('viewclose', ()=>setTimeout(rest, 60));
-  M.on && M.on('settings', k=>{ if(k === 'theme' || k === 'loc' || k === 'method' || k === 'bg') setTimeout(()=>{ apply(); }, 30); });
+  M.on && M.on('settings', k=>{ if(k === 'skyStyle' && root){ mountReal(); } if(k === 'theme' || k === 'loc' || k === 'method' || k === 'bg' || k === 'skyStyle') setTimeout(()=>{ apply(); }, 30); });
   document.addEventListener('visibilitychange', rest);
   new MutationObserver(rest).observe(document.getElementById('views') || document.body, {childList:true});
 }
 /* motion only while someone can see it */
-function rest(){ if(!root) return; const hidden = document.hidden || (M.views && M.views.length > 0); root.classList.toggle('still', !!hidden); if(!hidden) paint(); }
+function rest(){ if(!root) return; const hidden = document.hidden || (M.views && M.views.length > 0); root.classList.toggle('still', !!hidden); if(real) real.still(hidden); if(!hidden) paint(); }
 
 function apply(){
   const want = on();
   document.documentElement.toggleAttribute('data-sky', want);
-  if(!want){ if(root) root.style.display = 'none'; clearInterval(timer); timer = 0; return; }
+  if(!want){ if(root) root.style.display = 'none'; if(real) real.still(true); clearInterval(timer); timer = 0; return; }
   if(!root){ build(); listen(); }
   root.style.display = ''; paint(); rest();
   if(!timer) timer = setInterval(paint, 60000);
@@ -125,5 +136,7 @@ const at = M.applyTheme; if(at) M.applyTheme = function(){ const r = at.apply(th
 const ab = M.applyBg; if(ab) M.applyBg = function(){ const r = ab.apply(this, arguments); try{ apply(); }catch(e){} return r; };
 /* 4.9 the new default: who never picked a background (still the old «aurora» default) gets the sky once */
 try{ if(!M.store.get('skyDefault', 0)){ M.store.set('skyDefault', 1); if((M.cfg.bg || 'aurora') === 'aurora') M.save('bg', 'sky'); } }catch(e){}
+/* 5.0: the sky is the app's own background, behind every screen (as in the new app) */
+try{ if(!M.store.get('scopeAll', 0)){ M.store.set('scopeAll', 1); if(M.cfg.bgScope !== 'all') M.save('bgScope', 'all'); } }catch(e){}
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ()=>setTimeout(apply, 0)); else setTimeout(apply, 0);
 })();

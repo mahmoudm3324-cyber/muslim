@@ -34,7 +34,7 @@ function limits(){
 function xy(){
   const L = limits();
   const y = (S.y == null ? .74 : S.y) * L.H;
-  return {x:S.s === 'l' ? L.minX : L.maxX, y:clamp(y, L.minY, L.maxY), L};
+  return {x:S.s === 'l' ? L.minX - 4 : L.maxX + 4, y:clamp(y, L.minY, L.maxY), L};
 }
 function place(animate){
   if(!el) return;

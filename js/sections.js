@@ -195,7 +195,6 @@ M.SECTIONS.forEach(s=>{ if(SEC_ICON[s[0]]) s[2] = SEC_ICON[s[0]]; });
   M.SECTIONS.sort((a, b)=>(pos[a[0]] ? pos[a[0]][1] : 999) - (pos[b[0]] ? pos[b[0]][1] : 999));
 })();
 const SEC = {}; M.SECTIONS.forEach(s=>SEC[s[0]] = s);
-M.sectionOpen = id=>{ const s = SEC[id]; if(s) s[4](); };
 /* a module registers one of its screens: M.addSection({id, title, icon, group, fn}).
    It then appears in «جميع الأقسام», in the shortcut editor, in the More screen (under its own group) and in the floating menu. */
 M.MORE_EXTRA = [];

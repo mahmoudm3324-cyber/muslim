@@ -169,8 +169,8 @@ M.buildReminders = function(days){
             const r2 = resolve(d, c, day, '', i);
             const tj = TJ && TJ.length ? TJ[(day.getDate() + i) % TJ.length] : null;   // a different crown each time
             const du = d.id === 'duarand' && M.duaPick ? M.duaPick(day.getDate() * 97 + day.getMonth() * 31 + i * 13 + k) : null;   // a different supplication each time
-            if(du){ out.push({id:d.id+'_'+k+'_'+i, ts:t2, title:c.title || ('دعاء — ' + du[0]), body:c.body || (du[1] + '\n[' + du[2] + ']'), tone:r2.tone, snd:r2.snd, ch:'nf_'+d.id+(r2.tone ? '_t' : '_q'), chn:d.t, kind:d.id, open:'hal'}); return; }
-            out.push({id:d.id+'_'+k+'_'+i, ts:t2, title:c.title || (tj ? tj[0] : dt), body:c.body || (tj ? tj[1] : db), tone:r2.tone, snd:r2.snd, ch:'nf_'+d.id+(r2.tone ? '_t' : '_q'), chn:d.t, kind:d.id, open:OPEN[d.id] || ''});
+            if(du){ out.push({id:d.id+'_'+k+'_'+i, ts:t2, title:c.title || ('دعاء — ' + du[0]), body:c.body || (du[1] + '\n[' + du[2] + ']'), tone:r2.tone, snd:r2.snd, vol:M.nfVolume(d.id), ch:'nf_'+d.id+(r2.tone ? '_t' : '_q'), chn:d.t, kind:d.id, open:'hal'}); return; }
+            out.push({id:d.id+'_'+k+'_'+i, ts:t2, title:c.title || (tj ? tj[0] : dt), body:c.body || (tj ? tj[1] : db), tone:r2.tone, snd:r2.snd, vol:M.nfVolume(d.id), ch:'nf_'+d.id+(r2.tone ? '_t' : '_q'), chn:d.t, kind:d.id, open:OPEN[d.id] || ''});
           });
           continue;
         }
@@ -196,13 +196,21 @@ M.buildReminders = function(days){
       const r = resolve(d, c, day, key);
       if(d.custom){ if(c.title) title = c.title; if(c.body) body = c.body; }
       const isPr = d.kind === 'adhan' && d.id !== 'sunrise';
-      out.push({id:d.id+'_'+k, ts:Math.round(ts), title, body, tone:r.tone, snd:r.snd, ch:'nf_'+d.id+(r.tone ? '_t' : '_q'), chn:d.t, kind:d.id,
+      out.push({id:d.id+'_'+k, ts:Math.round(ts), title, body, tone:r.tone, snd:r.snd, vol:M.nfVolume(d.id), ch:'nf_'+d.id+(r.tone ? '_t' : '_q'), chn:d.t, kind:d.id,
         open:d.kind === 'adhan' || d.pre ? 'prayer' : (OPEN[d.id] || ''), pk:isPr && M.cfg.plogNotif !== false ? k+'|'+d.id : ''});
     }
   }
   return out.sort((a, b)=>a.ts - b.ts);
 };
-M.on('settings', k=>{ if(['nf', 'nfMaster', 'nfDhikr', 'keyStop'].includes(k) || typeof k === 'object') M.syncNative(); });
+M.on('settings', k=>{ if(['nf', 'nfMaster', 'nfDhikr', 'keyStop', 'nfVol'].includes(k) || typeof k === 'object') M.syncNative(); });
+
+/* 5.0 «مستوى الصوت»: a reminder's own level when it was given one, otherwise the level they all share */
+M.nfVolume = id=>{ const v = ((M.cfg.nf || {})[id] || {}).vol; return Math.max(10, Math.min(100, v != null ? v : (M.cfg.nfVol || 100))); };
+function volSlider(value, title, sub, done){
+  const pct = h('b.num.nf-vp', M.n(value)+'٪');
+  return h('div.col-flex.nf-volb', h('div.row-flex', h('span.nf-ic', {html:M.icon('volume')}), h('div.grow', h('div.nf-t', title), h('div.small.muted', sub)), pct),
+    h('input.nf-vr', {type:'range', min:10, max:100, step:10, value, 'aria-label':title, oninput:e=>{ pct.textContent = M.n(+e.target.value)+'٪'; }, onchange:e=>done(+e.target.value)}));
+}
 
 /* ---- UI helpers ---- */
 function pickerOptions(d){
@@ -221,12 +229,12 @@ function testNotify(d, delay){
   const items = M.buildReminders(2).filter(x=>x.kind === d.id);
   const c = get(d.id); const r = resolve(d, c, new Date(), '');
   const it = items[0] ? Object.assign({}, items[0]) : {title:d.t, body:'تجربة الإشعار', kind:d.id, ch:'nf_'+d.id+(r.tone ? '_t' : '_q'), chn:d.t};
-  it.ts = Date.now() + (delay || 1500); it.id = 'test_'+d.id; it.snd = r.snd; it.tone = r.tone; it.delay = delay;
+  it.ts = Date.now() + (delay || 1500); it.id = 'test_'+d.id; it.snd = r.snd; it.tone = r.tone; it.delay = delay; it.vol = M.nfVolume(d.id);
   if(window.Android && window.Android.testNotify){
     try{ window.Android.testNotify(JSON.stringify(it)); M.toast(delay ? 'سيصلك الإشعار بعد '+M.cnt(Math.round(delay / 1000), 'ثانية', true)+' — يمكنك قفل الشاشة الآن' : 'سيصلك الإشعار خلال لحظات', 4000); }catch(e){}
     return;
   }
-  const fire = ()=>{ if(M.webShow){ M.webShow(it); return; } if(r.snd) M.playSound(r.snd); M.toast(it.title+' — '+it.body, 4500); };
+  const fire = ()=>{ if(M.webShow){ M.webShow(it); return; } if(r.snd) M.playSound(r.snd, it.vol); M.toast(it.title+' — '+it.body, 4500); };
   if(delay){ M.toast('سيظهر التنبيه بعد '+M.cnt(Math.round(delay / 1000), 'ثانية', true)); setTimeout(fire, delay); } else fire();
 }
 function askPerm(){ try{ window.Android && window.Android.requestNotifPerm && window.Android.requestNotifPerm(); if(window.Notification && Notification.permission === 'default') Notification.requestPermission(); }catch(e){} }
@@ -324,11 +332,19 @@ function openItem(d, onChange){
     body.append(h('div.section-h', 'صوت الإشعار'));
     if(M.libPick && d.kind === 'adhan' && !d.plain) body.append(h('button.btn.tonal.block', {style:'margin-bottom:10px', onclick:()=>{ sh.close(); M.libPick({type:'prayer', p:d.id}, ()=>{ onChange && onChange(); }); }}, M.ic('play'), 'اختر أذانًا من المكتبة الصوتية'));
     else if(M.openSounds && (d.snd || d.pool)) body.append(h('button.btn.ghost.block', {style:'margin-bottom:10px', onclick:()=>{ sh.close(); M.openSounds({tab:'voice', onDone:()=>{ onChange && onChange(); }}); }}, M.ic('play'), 'استمع للتسجيلات في المكتبة الصوتية'));
-    const list = h('div.list.card');
     const cur = c.snd || 'auto';
+    if(cur !== 'silent'){
+      const own = c.vol != null;
+      body.append(h('div.card.pad.col-flex', volSlider(M.nfVolume(d.id), 'مستوى الصوت', own ? 'خاص بهذا الإشعار وحده' : 'تغييره يغيّر كل الإشعارات المرتبطة', v=>{ if(own) M.nfSet(d.id, {vol:v}); else M.save('nfVol', v); draw(); }),
+        h('div.row-flex', h('div.grow', h('div.nf-lbl', 'مرتبط ببقية الإشعارات'), h('div.small.muted', 'أوقفه لتخفض هذا الإشعار وحده')), M.switchEl(!own, v=>{ M.nfSet(d.id, {vol:v ? null : (M.cfg.nfVol || 100)}); draw(); }))));
+    }
+    const list = h('div.nf-sounds');
     pickerOptions(d).forEach(([id, n])=>{
-      const play = (id !== 'auto' && id !== 'default' && id !== 'silent') ? h('button.icon-btn.tonal', {'aria-label':'استماع', onclick:e=>{ e.stopPropagation(); M.playSound(id); }}, M.ic('play')) : null;
-      list.append(h('button.item.nf-opt'+(cur === id ? '.on' : ''), {onclick:()=>{ M.stopSound(); M.nfSet(d.id, {snd:id}); draw(); }}, h('span.nf-radio'), h('div.grow.t', n), play));
+      const real = id !== 'auto' && id !== 'default' && id !== 'silent' && id !== 'rotate';
+      const play = real ? h('button.icon-btn.tonal', {'aria-label':'استماع', onclick:e=>{ e.stopPropagation(); M.playSound(id, M.nfVolume(d.id)); }}, M.ic('play')) : null;
+      const ic = {auto:'s:bell', silent:'mute', rotate:'refresh', default:'bell'}[id] || 'volume';
+      list.append(h('div.nf-snd'+(cur === id ? '.on' : ''), {role:'button', tabindex:0, 'aria-pressed':String(cur === id), onclick:()=>{ M.stopSound(); M.nfSet(d.id, {snd:id}); draw(); }},
+        h('span.nf-av'+(real ? '.rec' : ''), {html:M.icon(ic)}), h('div.grow.t', n), cur === id ? h('span.nf-ck', M.ic('check')) : null, play));
     });
     body.append(list);
     if(cur === 'rotate'){
@@ -380,6 +396,12 @@ M.openNotifs = function(){
             h('small', M.platform !== 'web' || (M.webNotifState && M.webNotifState().push) ? 'تعمل في الخلفية والتطبيق مغلق' : 'تعمل والتطبيق مفتوح — فعّل «إشعارات والتطبيق مغلق» بالأسفل')), msw),
         master && nx ? h('button.nfx-next', {onclick:()=>M.openUpcoming()}, h('span.nfx-nl', 'التالي'), h('span.grow', nx.title), h('b.num', M.n(M.fmt(new Date(nx.ts)))), M.ic('fwd')) : null,
         master && !onCount ? h('div.small.muted.nfx-tip', 'ابدأ بالأذان أو اقتراب الصلاة من الأسفل، ثم اختر الصوت والوقت لكل تنبيه.') : null));
+      if(master){
+        const own = NF.filter(d=>((M.cfg.nf || {})[d.id] || {}).vol != null);
+        root.append(h('div.card.pad.col-flex.nf-shared', volSlider(M.cfg.nfVol || 100, 'مستوى صوت الإشعارات', 'لكل الإشعارات المرتبطة معًا', v=>{ M.save('nfVol', v); draw(); }),
+          own.length ? h('div.row-flex', h('div.grow.small.muted', M.cnt(own.length, 'إشعار', true, 'إشعارات')+' بمستوى خاص'), h('button.btn.sm.tonal', {onclick:()=>{ own.forEach(d=>M.nfSet(d.id, {vol:null})); draw(); M.toast('صارت كل الإشعارات على المستوى نفسه'); }}, M.ic('refresh'), 'ربط الكل')) : null,
+          M.platform === 'web' ? h('div.tiny.muted', {style:'line-height:1.8'}, 'يخص الأصوات التي يشغّلها التطبيق؛ إشعارات المتصفح تتبع صوت الجهاز.') : null));
+      }
       /* groups: a card each, folded or open, with a count and a switch for the whole group */
       GROUPS.forEach(([g, title, sub])=>{
         const items = NF.filter(d=>d.g === g); if(!items.length) return;

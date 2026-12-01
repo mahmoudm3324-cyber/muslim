@@ -54,3 +54,10 @@ html[data-fx=low] #sky *,html[data-fx=low] #sky *::before{animation:none!importa
 /* the words written straight on the sky (the page headers) carry a soft halo of the sky's own colour: the sun, the moon or a cloud behind them never weakens them */
 html[data-sky] .screen>.page-top :is(h1,h2,.sub,.greet,.date-line>span,.small,.muted),html[data-sky] .screen>.page-top+.sub,html[data-sky] .screen>.section-h{text-shadow:0 0 6px var(--sky2,transparent),0 0 14px var(--sky1,transparent)}
 html[data-sky][data-theme=dark] #sky .sky-sun-core,html[data-sky][data-theme=amoled] #sky .sky-sun-core{opacity:.8}
+
+/* 5.0 the physically lit sky (js/v50-realsky.js): two canvases and a veil; the drawn layers rest */
+#sky .sky-gl,#sky .sky-ov{position:absolute;inset:0;width:100%;height:100%;display:block}
+#sky .sky-veil{position:absolute;inset:0}
+#sky.real .sky-stars,#sky.real .sky-sun,#sky.real .sky-moon,#sky.real .sky-clouds{display:none}
+/* an icon inside a progress ring stays upright (only the ring itself starts at the top) */
+.ring .rt svg{transform:none}

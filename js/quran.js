@@ -195,16 +195,20 @@ M.screens.quran = {
       return;
     }
     if(st.tab === 'marks') st.tab = 'surah';
-    const seg = M.seg([['surah','السور'],['juz','الأجزاء'],['hizb','الأحزاب'],['pages','الصفحات']], st.tab, v=>{ st.tab = M.tabMem('quranList', null, v); renderList(); });
-    const q = h('input.field', {placeholder:'ابحث بالاسم أو في نص الآيات…', value:st.q, type:'search', enterkeyhint:'search', oninput:M.debounce(e=>{ st.q = e.target.value; renderList(); }, 180)});
+    const HINT = {surah:'ابحث بالاسم أو في نص الآيات…', juz:'رقم الجزء، أو اسم سورة، أو كلمات من آية…', hizb:'رقم الحزب، أو اسم سورة، أو كلمات من آية…', pages:'رقم الصفحة، أو اسم سورة، أو كلمات من آية…'};
+    const seg = M.seg([['surah','السور'],['juz','الأجزاء'],['hizb','الأحزاب'],['pages','الصفحات']], st.tab, v=>{ st.tab = M.tabMem('quranList', null, v); st.q = ''; q.value = ''; q.placeholder = HINT[v]; renderList(); });
+    const q = h('input.field', {placeholder:HINT[st.tab], value:st.q, type:'search', enterkeyhint:'search', oninput:M.debounce(e=>{ st.q = e.target.value; renderList(); }, 180)});
     const listHost = h('div.q-list');
     el.append(h('div.sec-sticky.qx-idx', seg, q), listHost);
     function renderList(){
       listHost.innerHTML = '';
-      if(st.tab === 'surah') renderSurahs(listHost);
-      else if(st.tab === 'juz') renderJuz(listHost);
-      else if(st.tab === 'pages') renderPages(listHost);
-      else renderHizb(listHost);
+      /* outside the surahs' tab a number picks a part, a quarter or a page; words are looked for in the names and the verses */
+      const typed = st.q.trim().replace(/[٠-٩]/g, d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))), num = /^\d+$/.test(typed) ? +typed : null;
+      if(st.tab === 'surah' || (typed && num === null)) renderSurahs(listHost);
+      else if(st.tab === 'juz') renderJuz(listHost, num);
+      else if(st.tab === 'pages') renderPages(listHost, num === null ? '' : typed);
+      else renderHizb(listHost, num);
+      if(!listHost.textContent.trim() && !listHost.querySelector('button')) listHost.append(h('div.empty', 'لا توجد نتائج'));
     }
     renderList();
   }
@@ -241,25 +245,27 @@ function renderSurahs(host){
   } else if(!list.length) host.append(h('div.empty', 'لا توجد نتائج'));
 }
 function snippet(s, a){ const t = M.ayahText(s, a); return t.split(' ').slice(0, 6).join(' ')+'…'; }
-function renderJuz(host){
+function renderJuz(host, only){
   const card = h('div.card.list');
   M.Q.meta.juz.forEach(([s, a], i)=>{
+    if(only != null && only !== i + 1) return;
     card.append(h('button.item', {onclick:()=>M.openReader({sura:s, ayah:a})},
       snum(i+1), h('div.grow', h('div.t.title-font', 'الجزء '+M.arNum(i+1)), h('div.s.qfont', snippet(s, a))),
       h('div.trail.small', 'ص '+M.arNum(M.pageOf(s, a)))));
   });
-  host.append(card);
+  if(card.childElementCount) host.append(card);
 }
-function renderPages(host){
+function renderPages(host, start){
   const last = M.QD.last.page, bm = new Set(M.QD.bookmarks.filter(b=>b.page).map(b=>b.page));
   const g = h('div.pages-grid');
-  for(let p = 1; p <= 604; p++) g.append(h('button.pg-cell'+(p === last ? '.cur' : '')+(bm.has(p) ? '.bm' : ''), {onclick:()=>M.openReader({page:p})}, M.arNum(p)));
-  host.append(g);
+  for(let p = 1; p <= 604; p++) if(!start || String(p).startsWith(start)) g.append(h('button.pg-cell'+(p === last ? '.cur' : '')+(bm.has(p) ? '.bm' : ''), {onclick:()=>M.openReader({page:p})}, M.arNum(p)));
+  if(g.childElementCount) host.append(g);
 }
-function renderHizb(host){
+function renderHizb(host, only){
   const hz = M.Q.meta.hizb;
   const names = ['الربع الأول','الربع الثاني','الربع الثالث','الربع الرابع'];
   for(let hI = 0; hI < 60; hI++){
+    if(only != null && only !== hI + 1) continue;
     const c = h('div.card.list', {style:'margin-top:12px'});
     c.append(h('div.hz-h.title-font', 'الحزب '+M.arNum(hI+1)));
     for(let q = 0; q < 4; q++){

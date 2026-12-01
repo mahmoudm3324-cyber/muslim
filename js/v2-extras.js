@@ -28,18 +28,53 @@ function startSleep(min, mode){
 }
 M.sleepTimer = {start:startSleep, stop:stopSleep, get active(){ return !!st; }, get end(){ return st ? st.end : 0; }};
 M.openSleepTimer = function(){
-  const body = h('div.sheet-body');
-  const status = h('div.small.muted', {style:'text-align:center;margin:4px 0 10px;min-height:22px'});
-  let sh;
-  const cancel = h('button.btn.ghost.block', {style:'margin-top:8px', onclick:()=>{ stopSleep(); upd(); M.toast('أُلغي مؤقت النوم'); }}, 'إلغاء المؤقت');
-  const upd = ()=>{ cancel.hidden = !st; if(!st) status.textContent = 'لا يوجد مؤقت نشط'; else if(st.mode === 'surah') status.textContent = 'سيتوقف التشغيل عند نهاية السورة'; else status.textContent = 'سيتوقف بعد '+M.cnt(Math.max(1, Math.ceil((st.end - Date.now()) / 60000)), 'دقيقة', true); };
-  const t = setInterval(()=>{ if(!status.isConnected){ clearInterval(t); return; } upd(); }, 5000);
-  const chip = (min, label)=>h('button.chip', {onclick:()=>{ startSleep(min); upd(); M.toast('سيتوقف التشغيل بعد '+label); if(sh && sh.close) sh.close(); }}, label);
-  body.append(h('div.small.muted', {style:'margin-bottom:10px;line-height:1.9'}, 'يوقف التلاوة بعد المدة التي تختارها مع خفض تدريجي للصوت في آخر ٢٠ ثانية.'), status,
-    h('div.chips', {style:'justify-content:center;flex-wrap:wrap;gap:8px'}, chip(10, M.cnt(10, 'دقيقة')), chip(15, M.cnt(15, 'دقيقة')), chip(30, M.cnt(30, 'دقيقة')), chip(45, M.cnt(45, 'دقيقة')), chip(60, 'ساعة'), chip(90, 'ساعة ونصف')),
-    h('button.btn.tonal.block', {style:'margin-top:12px', onclick:()=>{ startSleep(0, 'surah'); upd(); M.toast('سيتوقف التشغيل عند نهاية السورة'); if(sh && sh.close) sh.close(); }}, 'حتى نهاية السورة'),
-    cancel);
-  upd();
+  const body = h('div.sheet-body.slp');
+  let sh, clockT = null;
+  const now = new Date(), nowMin = ()=>{ const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+  let minutes = Math.max(1, Math.min(600, M.store.get('sleepMin', 20) | 0)) || 20;
+  let at = M.store.get('sleepAt', -1); if(!(at >= 0 && at < 1440)) at = Math.floor((now.getHours() * 60 + now.getMinutes() + 34) / 5) * 5 % 1440;
+  const two = x=>M.n(String(x).padStart(2, '0'));
+  const clock = m=>M.n(((Math.floor(m / 60) + 11) % 12) + 1) + ':' + two(m % 60) + (m < 720 ? ' ص' : ' م');
+  const until = ()=>((at - nowMin() + 1440 - 1) % 1440) + 1;
+  const length = m=>m < 60 ? M.cnt(m, 'دقيقة', true) : M.cnt(Math.floor(m / 60), 'ساعة', true) + (m % 60 ? ' و' + M.cnt(m % 60, 'دقيقة', true) : '');
+  const typed = v=>parseInt(String(v == null ? '' : v).replace(/[٠-٩]/g, d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)), 10);
+  const done = ()=>{ if(sh && sh.close) sh.close(); };
+  const begin = (m, said)=>{ startSleep(m); M.toast(said); done(); };
+  const status = h('div.slp-now');
+  const tickStatus = ()=>{
+    status.hidden = !st; if(!st) return;
+    if(!status.firstChild) status.append(h('span.slp-ic', M.ic('moon')), h('div.grow', h('b.num'), h('small')), h('button.btn.sm', {onclick:()=>{ stopSleep(); tickStatus(); M.toast('أُلغي مؤقت النوم'); }}, M.ic('close'), 'إلغاء'));
+    const t = status.querySelector('b'), u = status.querySelector('small');
+    if(st.mode === 'surah'){ t.textContent = 'سيتوقف التشغيل عند نهاية السورة'; t.classList.add('word'); u.textContent = ''; return; }
+    const left = Math.max(0, Math.floor((st.end - Date.now()) / 1000)), hh = Math.floor(left / 3600), e = new Date(st.end);
+    t.classList.remove('word'); t.textContent = (hh ? M.n(hh) + ':' : '') + two(Math.floor(left % 3600 / 60)) + ':' + two(left % 60);
+    u.textContent = 'يتوقف الساعة ' + clock(e.getHours() * 60 + e.getMinutes());
+  };
+  const custom = h('div.slp-panel'), timeBox = h('div.slp-panel');
+  const drawCustom = ()=>custom.replaceChildren(h('b', 'مدة من اختيارك'),
+    h('div.slp-step', ...[-15, -1].map(d=>h('button.chip', {onclick:()=>{ minutes = Math.max(1, Math.min(600, minutes + d)); drawCustom(); }}, M.n(d))),
+      h('button.slp-val', {'aria-label':'كتابة المدة', onclick:async()=>{ const n = typed(await M.prompt('المدة بالدقائق', String(minutes), 'دقيقة')); if(n > 0){ minutes = Math.min(600, n); drawCustom(); } }}, length(minutes)),
+      ...[1, 15].map(d=>h('button.chip', {onclick:()=>{ minutes = Math.max(1, Math.min(600, minutes + d)); drawCustom(); }}, '+' + M.n(d)))),
+    h('button.btn.block', {onclick:()=>{ M.store.set('sleepMin', minutes); begin(minutes, 'سيتوقف التشغيل بعد ' + length(minutes)); }}, M.ic('play'), 'ابدأ'));
+  const part = (label, shown, step, type)=>h('div.slp-part',
+    h('button.icon-btn', {'aria-label':'زيادة ' + label, onclick:()=>{ at = (at + step) % 1440; drawTime(); }}, M.ic('chevUp')),
+    h('button.slp-big.num', {'aria-label':'كتابة ' + label, onclick:type}, shown), h('small', label),
+    h('button.icon-btn', {'aria-label':'إنقاص ' + label, onclick:()=>{ at = (at - step + 1440) % 1440; drawTime(); }}, M.ic('chevDown')));
+  const drawTime = ()=>timeBox.replaceChildren(h('b', 'أوقِف في ميعاد محدد'),
+    h('div.slp-time',
+      h('div.slp-hm', {dir:'ltr'},
+        part('ساعة', M.n(((Math.floor(at / 60) + 11) % 12) + 1), 60, async()=>{ const n = typed(await M.prompt('الساعة (١–١٢)', '', 'ساعة')); if(n >= 1 && n <= 12){ at = (n % 12 + (at >= 720 ? 12 : 0)) * 60 + at % 60; drawTime(); } }),
+        part('دقيقة', two(at % 60), 5, async()=>{ const n = typed(await M.prompt('الدقيقة (٠–٥٩)', '', 'دقيقة')); if(n >= 0 && n <= 59){ at = Math.floor(at / 60) * 60 + n; drawTime(); } })),
+      h('div.slp-ap', h('button.chip' + (at < 720 ? '.on' : ''), {onclick:()=>{ at %= 720; drawTime(); }}, 'صباحًا'), h('button.chip' + (at >= 720 ? '.on' : ''), {onclick:()=>{ at = at % 720 + 720; drawTime(); }}, 'مساءً'))),
+    h('button.btn.block', {onclick:()=>{ M.store.set('sleepAt', at); begin(until(), 'سيتوقف التشغيل الساعة ' + clock(at)); }}, M.ic('moon'), 'أوقِف الساعة ' + clock(at)),
+    h('div.tiny.muted.center', 'بعد ' + length(until()) + ' من الآن'));
+  body.append(status, h('div.small.muted', {style:'line-height:1.9'}, 'يوقف التلاوة بعد المدة التي تختارها مع خفض تدريجي للصوت في آخر ٢٠ ثانية.'),
+    h('div.slp-grid', ...[[10, 'دقائق'], [15, 'دقيقة'], [30, 'دقيقة'], [45, 'دقيقة'], [60, 'ساعة'], [90, 'ساعة ونصف']].map(([m, u])=>{ const label = m < 60 ? M.n(m) + ' ' + u : u;
+      return h('button', {'aria-label':label, onclick:()=>begin(m, 'سيتوقف التشغيل بعد ' + label)}, h('b.num', M.n(m)), h('small', m < 60 ? u : 'دقيقة')); })),
+    custom, timeBox,
+    h('button.btn.tonal.block', {onclick:()=>{ startSleep(0, 'surah'); M.toast('سيتوقف التشغيل عند نهاية السورة'); done(); }}, M.ic('quran'), 'حتى نهاية السورة'));
+  drawCustom(); drawTime(); tickStatus();
+  clockT = setInterval(()=>{ if(!status.isConnected){ clearInterval(clockT); return; } tickStatus(); }, 1000);
   sh = M.sheet({title:'مؤقت النوم', body, content:body});
 };
 

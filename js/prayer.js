@@ -231,8 +231,10 @@ function prayerSettings(){
     h('button.btn.tonal.block', {onclick:()=>M.openIqama()}, M.ic('clock'), 'ضبط مواقيت الإقامة'),
     h('div.small.muted', 'تعديل يدوي للدقائق (± دقيقة)'),
     adjustRows(),
-    h('div.small.muted', 'صيغة الساعة (١٢/٢٤) من «الخط والأرقام»، وصوت الأذان والتنبيه من «الإشعارات والأصوات».'));
-  M.sheet({title:'إعدادات المواقيت', content:body});
+    h('div.small.muted', 'صيغة الساعة (١٢/٢٤) من «الخط والأرقام»، وصوت الأذان والتنبيه من «الإشعارات والأصوات».'),
+    h('button.btn.tonal.block', {onclick:()=>{ sh.close(); M.openSub('prayerpage'); }}, M.ic('settings'), 'إعدادات صفحة الصلاة'),
+    h('button.btn.tonal.block', {onclick:()=>{ sh.close(); M.openSub('heroimg'); }}, M.ic('image'), 'صورة بطاقة الصلاة'));
+  const sh = M.sheet({title:'إعدادات المواقيت', content:body});
 }
 /* the iPhone Live Activity can end at the iqama: keep its minutes in step */
 const liveCfgPush = ()=>{ if(!(window.Android && Android.setLiveCfg)) return; const c = Object.assign({style:'next', island:'name', end:'adhan', color:'teal'}, M.cfg.liveCfg || {}); try{ Android.setLiveCfg(JSON.stringify({style:c.style, island:c.island, end:c.end, color:c.color, iqama:M.cfg.iqama || {}, lang:M.lang || 'ar'})); }catch(e){} };

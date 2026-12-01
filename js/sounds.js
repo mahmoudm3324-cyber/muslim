@@ -30,7 +30,7 @@ M.playSound = function(id){
   if(M.cfg.audioMute){ M.toast('الملفات الصوتية مكتومة من الإعدادات'); return; }
   if(cur === id && !A.paused){ M.stopSound(); return; }
   try{ if(M.player && M.player.a) M.player.a.pause(); }catch(e){}
-  A.src = 'audio/'+id+'.mp3'; A.playbackRate = M.cfg.audioSpeed || 1; cur = id; A.play().catch(()=>M.toast('تعذّر تشغيل الصوت')); M.emit('sound', id);
+  A.volume = M._sndVol == null ? 1 : M._sndVol; A.src = 'audio/'+id+'.mp3'; A.playbackRate = M.cfg.audioSpeed || 1; cur = id; A.play().catch(()=>M.toast('تعذّر تشغيل الصوت')); M.emit('sound', id);
 };
 M.stopSound = function(){ A.pause(); cur = null; M.emit('sound', null); };
 A.addEventListener('ended', ()=>{ cur = null; M.emit('sound', null); });

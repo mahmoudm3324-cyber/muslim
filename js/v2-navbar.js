@@ -83,7 +83,9 @@ floaters.resolve = function(moved){
 };
 let touchAt = 0; ['pointerdown', 'pointermove', 'wheel'].forEach(t=>window.addEventListener(t, ()=>{ touchAt = performance.now(); }, {capture:true, passive:true}));
 M.uiBusy = ()=>document.hidden || performance.now() - touchAt < 700;
-setInterval(()=>{ if(M.uiBusy()) return; Object.keys(floaters.list).forEach(k=>{ try{ floaters.list[k].reflow(); }catch(e){} }); floaters.resolve(); }, 600);
+/* weak phones look every third time: placing the circles measures the page */
+let beat = 0; const rested = ()=>root.dataset.fx === 'low' && ++beat % 3;
+setInterval(()=>{ if(M.uiBusy() || rested()) return; Object.keys(floaters.list).forEach(k=>{ try{ floaters.list[k].reflow(); }catch(e){} }); floaters.resolve(); }, 600);
 window.addEventListener('resize', M.debounce(()=>{ Object.keys(floaters.list).forEach(k=>{ try{ floaters.list[k].reflow(); }catch(e){} }); floaters.resolve(); }, 120));
 
 /* ---------------------------------------------------------------- tab bar: density / mode / long-press ---------------------------------------------------------------- */
@@ -201,7 +203,7 @@ function wake(){
   bub.el.classList.remove('dim'); bub.dim = false;
   clearTimeout(bub.dimT);
   if(M.cfg.bubbleDim === false) return;
-  bub.dimT = setTimeout(()=>{ if(!bub.open && !bub.drag){ bub.el.classList.add('dim'); bub.dim = true; } }, 3600);
+  bub.dimT = setTimeout(()=>{ if(!bub.open && !bub.drag){ bub.el.classList.toggle('no-tuck', M.cfg.bubbleTuck === false); bub.el.classList.add('dim'); bub.dim = true; } }, M.views && M.views.length ? 700 : 3600);
 }
 
 function entries(){
@@ -311,9 +313,9 @@ function buildBubble(){
   M.on('settings', k=>{
     if(k === 'bubbleOn' || typeof k === 'object') syncVis();
     if(k === 'bubbleSide'){ M.store.set('nbPos', {s:M.cfg.bubbleSide === 'r' ? 'r' : 'l', y:bub.y}); loadBubPos(); placeBub(true); floaters.resolve('bub'); }
-    if(k === 'bubbleDim') wake();
+    if(k === 'bubbleDim' || k === 'bubbleTuck') wake();
   });
-  setInterval(()=>{ if(!document.hidden) syncVis(); }, 450);
+  let vis = 0; setInterval(()=>{ if(!document.hidden && !(root.dataset.fx === 'low' && ++vis % 3)) syncVis(); }, 450);
   window.addEventListener('resize', M.debounce(()=>{ closeFan(true); placeBub(false); }, 100));
   syncVis(); placeBub(false); wake();
 }
@@ -330,6 +332,13 @@ function slider(key, label){
   const out = h('span.nbc-val', M.n(v)+'٪');
   const inp = h('input.nbc-range', {type:'range', min:30, max:100, step:5, value:v, 'aria-label':label, oninput:e=>{ const x = +e.target.value; out.textContent = M.n(x)+'٪'; M.save(key, x / 100); if(key === 'bubbleOp') M.bubble.wake(); }});
   return h('div.item.static', {style:'flex-direction:column;align-items:stretch;gap:6px'}, h('div.row-flex', h('div.grow.t', label), out), inp);
+}
+/* a circle's size in points, from 40 to 76 */
+function sizeSlider(key, def){
+  const v = Math.round(clamp(+M.cfg[key] || def, 40, 76));
+  const out = h('span.nbc-val', M.n(v));
+  const inp = h('input.nbc-range', {type:'range', min:40, max:76, step:1, value:v, 'aria-label':'حجم الزر العائم', oninput:e=>{ const x = +e.target.value; out.textContent = M.n(x); M.save(key, x); if(key === 'fbSize' && M.bubble) M.bubble.wake(); }});
+  return h('div.item.static', {style:'flex-direction:column;align-items:stretch;gap:6px'}, h('div.row-flex', h('div.grow.t', 'حجم الزر العائم'), out), inp);
 }
 function saveItems(a){ M.save('navItems', a.slice(0, MAX)); }
 function pickerGroups(){
@@ -455,11 +464,12 @@ M.openNavbarCfg = function(tabName){
     function drawBub(){
       const sc = (M.shortcuts ? M.shortcuts() : []);
       box.append(h('div.card.pad.small.muted', 'دائرة صغيرة تظهر فوق كل الشاشات؛ اضغطها لتفتح قائمة اختصاراتك. اسحبها لتحريكها فتلتصق بأقرب حافة، واضغط عليها مطولًا لخيارات الإخفاء، أو اسحبها خارج الشاشة لإخفائها.'),
-        h('div.list.card', slider('bubbleOp', 'الشفافية')),
+        h('div.list.card', sizeSlider('fbSize', 52), slider('bubbleOp', 'الشفافية')),
         h('div.list.card',
           row('إظهار الدائرة العائمة', '', sw(bubOn(), v=>M.save('bubbleOn', v))),
           rowSeg('الحافة الافتراضية', '', M.seg([['r', 'يمين'], ['l', 'يسار']], M.cfg.bubbleSide === 'r' ? 'r' : 'l', v=>M.save('bubbleSide', v))),
           row('تخافت تلقائيًا عند عدم الاستخدام', '', sw(M.cfg.bubbleDim !== false, v=>M.save('bubbleDim', v))),
+          row('يختبئ في حافة الشاشة', 'حين يخفت، حتى لا يغطي المحتوى', sw(M.cfg.bubbleTuck !== false, v=>M.save('bubbleTuck', v))),
           row('إظهار «تابع القراءة» في القائمة', 'يحلّ محل الزر العائم القديم', sw(!M.cfg.hideFab, v=>M.save('hideFab', !v)))),
         h('div.section-h', 'اختصاراتي ('+M.n(sc.length)+' من '+M.n(12)+')'),
         h('div.card.pad', h('div.nbc-chips', ...sc.map(id=>{ const s = secOf(id); return h('span.nbc-chip', h('span.ind', {html:M.icon(s[2])}), s[1]); }))),
@@ -470,7 +480,7 @@ M.openNavbarCfg = function(tabName){
     /* ----- now playing ----- */
     function drawNp(){
       box.append(h('div.card.pad.small.muted', 'دائرة التشغيل تظهر أثناء التلاوة أو الإذاعة أو الأصوات. اضغطها لعرض أزرار التحكم، واسحبها لتحريكها فتلتصق بأقرب حافة.'),
-        h('div.list.card', slider('npOp', 'الشفافية'), h('div.item.static', {style:'justify-content:center'}, h('div.nbnp-demo', h('i'), M.ic('s:mushaf')))),
+        h('div.list.card', sizeSlider('npSize', 56), slider('npOp', 'الشفافية'), h('div.item.static', {style:'justify-content:center'}, h('div.nbnp-demo', h('i'), M.ic('s:mushaf')))),
         h('div.list.card',
           rowSeg('حافة الدائرة', 'تبقى على الجهة الفعلية (يسار أو يمين الشاشة)', M.seg([['l', 'يسار'], ['r', 'يمين']], M.cfg.npSide === 'r' ? 'r' : 'l', v=>M.save('npSide', v))),
           row('إغلاق أزرار التحكم تلقائيًا', 'بعد ٥ ثوانٍ دون لمس', sw(M.cfg.npAuto !== false, v=>M.save('npAuto', v)))),

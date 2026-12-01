@@ -63,7 +63,9 @@ function addPalettes(family){
 const ED = {
   k41c:{id:'k41c', kind:'c', name:'مصحف المدينة ١٤٤١هـ بالتلوين', fonts:604, mb:51},
   k41p:{id:'k41p', kind:'p', name:'مصحف المدينة ١٤٤١هـ بدون تلوين', fonts:48, mb:38},
-  k05:{id:'k05', kind:'v', name:'مصحف المدينة ١٤٠٥هـ', fonts:604, mb:48}
+  k05:{id:'k05', kind:'v', name:'مصحف المدينة ١٤٠٥هـ', fonts:604, mb:48},
+  /* 5.0: the verses set in a clear Naskh face on the 1441 pages; only the page's own font (its verse medallions) is needed */
+  naskh:{id:'naskh', kind:'n', name:'المصحف بخط النسخ الواضح', fonts:0, mb:0}
 };
 let edData = null, edP = null;
 const SEQ1 = i=>i < 97 ? 0xFB51 + i : 0xFBD3 + (i - 97);      // QCF v1 glyph code of the i-th glyph of a page
@@ -71,13 +73,13 @@ const pageCache = {};
 
 M.qcf = {
   data:null, fam, state, ED,
-  load(){ return this._p || (this._p = PROBE.then(()=>M.loadJSON('qcf')).then(d=>{ this.data = d; return d; }).then(async d=>{ if(this.edKind() !== 'p') await this.loadEd().catch(()=>{}); return d; })); },
+  load(){ return this._p || (this._p = PROBE.then(()=>M.loadJSON('qcf')).then(d=>{ this.data = d; return d; }).then(async d=>{ if(this.edKind() !== 'p' && this.edKind() !== 'n') await this.loadEd().catch(()=>{}); return d; })); },
   loadEd(){ return edP || (edP = M.loadJSON('qcf-ed').then(d=>{ edData = d; return d; }).catch(e=>{ edP = null; throw e; })); },
   /* feature flag: the 1405 edition is shown in the editions screen only while true (its fonts and layout were verified) */
   flags:{k05:true},
   /* the pages edition in use */
-  edId(){ let e = M.cfg.mfEd; if(!ED[e] || (e === 'k05' && !this.flags.k05)) e = 'k41p'; if(e !== 'k41p' && !edData) e = 'k41p'; return e; },
-  async useEdition(id){ try{ if(id !== 'k41p') await this.loadEd(); }catch(e){ return false; } return this.setEdition(id); },
+  edId(){ let e = M.cfg.mfEd; if(!ED[e] || (e === 'k05' && !this.flags.k05)) e = 'k41p'; if(e !== 'k41p' && e !== 'naskh' && !edData) e = 'k41p'; return e; },
+  async useEdition(id){ try{ if(id !== 'k41p' && id !== 'naskh') await this.loadEd(); }catch(e){ return false; } return this.setEdition(id); },
   edKind(){ const e = M.cfg.mfEd; return ED[e] ? ED[e].kind : 'p'; },
   setEdition(id){ if(!ED[id]) return false; M.save('mfEd', id); pageCache.k = null; Object.keys(pageCache).forEach(k=>delete pageCache[k]); M.emit('mf:edition', id); return true; },
   has(n){ return !!state.ok[n]; },
@@ -97,7 +99,7 @@ M.qcf = {
   /* ---- page structure of the current edition: [fontKey, lines] — same shape as data/qcf.json ---- */
   edPage(p, ed){
     ed = ed || this.edId();
-    if(ed === 'k41p' || !edData) return this.data[p-1];
+    if(ed === 'k41p' || ed === 'naskh' || !edData) return this.data[p-1];
     const key = ed+p; if(pageCache[key]) return pageCache[key];
     let r; try{ r = ed === 'k41c' ? buildC(p) : buildV(p); }catch(e){ console.error(e); r = this.data[p-1]; }
     return pageCache[key] = r;

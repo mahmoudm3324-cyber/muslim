@@ -18,7 +18,7 @@ const M = window.M = window.M || {};
   if(window.visualViewport) visualViewport.addEventListener('resize', function(){ setTimeout(back, 60); });
   document.addEventListener('focusout', function(){ setTimeout(back, 120); });
 }catch(e){} })();
-M.VERSION = '4.9.0';
+M.VERSION = '5.4.0';
 M.$ = (s,r)=>(r||document).querySelector(s);
 M.$$ = (s,r)=>Array.from((r||document).querySelectorAll(s));
 
@@ -109,7 +109,7 @@ M.emit = (ev, ...a)=>{ (subs[ev] || []).slice().forEach(f=>{ try{ f(...a); }catc
 M.defaults = {
   h24:false, iqama:{fajr:20,dhuhr:15,asr:15,maghrib:8,isha:15}, iqamaOn:true,
   skin:'auto', theme:'auto', accent:'#0f8a6d',
-  bg:'aurora', bgImage:null, bgDim:0.25, bgBlur:0, bgScope:'home',
+  bg:'sky', bgImage:null, bgDim:0.25, bgBlur:0, bgScope:'all',
   anim:true, digits:'hindi', fontScale:1, haptics:true, sound:true,
   readMode:'pages', qSize:1, qTheme:'auto', userName:'', translation:'off', translit:false, tafsir:'ar-tafsir-muyassar',
   reciter:'Alafasy_128kbps', repeat:1, speed:1, autoNext:true, pageAudioFollow:true,

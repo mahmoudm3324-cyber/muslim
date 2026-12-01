@@ -103,6 +103,44 @@ function ringDial(qd){
 }
 M.qiblaRing = ringDial;
 
+/* ---------- 5.0 the other looks of the compass (cfg.qbStyle), the same as the app's: classic, the Kaaba arrow, minimal ---------- */
+const STYLES = [['ring', 'الحلقة'], ['classic', 'بوصلة كلاسيكية'], ['arrow', 'سهم الكعبة'], ['minimal', 'بسيطة']];
+const at = (a, r)=>[(r * Math.sin(a * R)).toFixed(1), (-r * Math.cos(a * R)).toFixed(1)];
+const poly = (cls, pts)=>'<path class="' + cls + '" d="M' + pts.map(p=>p.join(' ')).join('L') + 'Z"/>';
+function face(kind, qd){
+  let q = qd, last = null;
+  let svg = '';
+  if(kind === 'classic'){
+    for(let i = 0; i < 72; i++){ const a = i * 5, len = i % 18 === 0 ? 14 : i % 2 === 0 ? 8 : 4.5, [x0, y0] = at(a, 90), [x1, y1] = at(a, 90 - len); svg += '<line class="qf-tk' + (i % 18 === 0 ? ' M' : '') + '" x1="' + x0 + '" y1="' + y0 + '" x2="' + x1 + '" y2="' + y1 + '"/>'; }
+    [['ش', 0], ['ق', 90], ['ج', 180], ['غ', 270]].forEach(([t, a])=>{ const [x, y] = at(a, 64); svg += '<text class="qf-l' + (a === 0 ? ' N' : '') + '" x="' + x + '" y="' + (+y + 5) + '" text-anchor="middle">' + t + '</text>'; });
+    svg = '<defs><radialGradient id="qfCard"><stop offset="0" stop-color="#f7f1e3"/><stop offset="1" stop-color="#e2d3b0"/></radialGradient></defs><circle r="99" fill="url(#qfCard)"/><circle r="97" fill="none" stroke="#8a6a2a" stroke-width="5"/><circle r="93" fill="none" stroke="#b8924a" stroke-width="1.2"/>'
+      + '<g class="qf-turn">' + svg + '<g class="qf-k"><rect x="-6" y="-86" width="12" height="12" fill="#1b1b1b"/><rect x="-6" y="-83" width="12" height="1.8" fill="#d9b45a"/></g></g>'
+      + '<path class="qf-n" d="M0 -62L7 0L-7 0Z"/><path d="M0 62L7 0L-7 0Z" fill="#f2f2f2" stroke="#6b6b6b" stroke-width=".8"/><circle r="6" fill="#8a6a2a"/><circle r="2.5" fill="#f7f1e3"/>';
+  } else if(kind === 'arrow'){
+    let t = ''; for(let i = 0; i < 36; i++){ const a = i * 10, [x0, y0] = at(a, 78), [x1, y1] = at(a, i % 9 === 0 ? 68 : 73); t += '<line class="qf-tk' + (i % 9 === 0 ? ' M' : '') + '" x1="' + x0 + '" y1="' + y0 + '" x2="' + x1 + '" y2="' + y1 + '"/>'; }
+    svg = '<circle class="qf-disc" r="78"/>' + t + '<g class="qf-turn"><path class="qf-arrow" transform="scale(.53) translate(-500 -478)" d="M500 405Q503 405 505 410L548 518Q551 528 541 526L506 507Q500 504 494 507L459 526Q449 528 452 518L495 410Q497 405 500 405Z"/>'
+      + '<g transform="translate(0 -84)"><circle class="qf-kc" r="15"/><g transform="scale(.31)">' + poly('qf-k1', [[-24, -15], [0, -24], [24, -15], [24, 19], [0, 28], [-24, 19]]) + poly('qf-k2', [[-24, -15], [0, -6], [24, -15], [0, -24]]) + poly('qf-k3', [[-24, -6], [0, 3], [24, -6], [24, -1], [0, 8], [-24, -1]]) + '</g></g></g>';
+  } else {
+    svg = '<circle class="qf-ring" r="90"/><line class="qf-north" x1="0" y1="-104" x2="0" y2="-82"/><g class="qf-turn"><circle cx="0" cy="-90" r="4" fill="#b3261e"/><g class="qf-k"><circle class="qf-dot" cx="0" cy="-90" r="10"/></g></g>';
+  }
+  const el = h('div.qf.qf-' + kind, {html:'<svg viewBox="-108 -108 216 216" aria-hidden="true">' + svg + '</svg>'});
+  const turn = el.querySelector('.qf-turn'), k = el.querySelector('.qf-k');
+  const place = ()=>{ if(k) k.setAttribute('transform', 'rotate(' + q.toFixed(2) + ')'); if(kind === 'arrow' && last == null) turn.setAttribute('transform', 'rotate(' + q.toFixed(2) + ')'); };
+  place();
+  let cumA = null;
+  return {el,
+    set(heading, cum){
+      const d = delta(heading, q); last = heading;
+      if(kind === 'arrow'){ cumA = cumA == null ? d : cumA + delta(cumA, d); turn.setAttribute('transform', 'rotate(' + cumA.toFixed(2) + ')'); }
+      else turn.setAttribute('transform', 'rotate(' + (-(cum == null ? heading : cum)).toFixed(2) + ')');
+      el.classList.toggle('ok', Math.abs(d) <= 3); return d; },
+    qibla(v){ q = v; place(); },
+    still(){ last = null; place(); }
+  };
+}
+const styleNow = ()=>STYLES.some(x=>x[0] === M.cfg.qbStyle) ? M.cfg.qbStyle : 'ring';
+const makeFace = qd=>styleNow() === 'ring' ? ringDial(qd) : face(styleNow(), qd);
+
 /* ---------- compass sensor (shared by both panes) ---------- */
 function makeSensor(onData){
   let hasAbs = false, sx = 0, sy = 0, n = 0, jit = 0, last = null, on = false;
@@ -171,16 +209,24 @@ function openV2(startTab){
 
   /* --- elements --- */
   const root = h('div.qb');
-  const segEl = M.seg([['compass', 'بوصلة'], ['map', 'خريطة']], tab, v=>show(v));
-  segEl.classList.add('qb-seg');
   const cPane = h('div.qb-pane.qb-c'), mPane = h('div.qb-pane.qb-m');
-  root.append(h('div.qb-top', segEl), cPane, mPane);
+  root.append(cPane, mPane);
 
   /* compass pane */
   /* the ring (ringDial, above) replaced the older dial drawn here */
   const headTxt = h('div.qb-h', '—'), headSub = h('div.qb-hs', 'اتجاه جهازك');
-  const RING = ringDial(qd);
-  const dialBox = h('div.qb-dbox.qb-ringbox', RING.el, h('div.qb-center', headTxt, headSub));
+  let RING = makeFace(qd);
+  const centre = h('div.qb-center', headTxt, headSub);
+  const dialBox = h('div.qb-dbox.qb-ringbox');
+  /* the map button stands under the compass, then the choice of its look */
+  const mapBtn = h('button.btn.tonal.block.qb-tomap', {onclick:()=>show('map')}, M.ic('pin'), 'الخريطة');
+  const looks = h('div.chips.qb-looks');
+  const paintFace = ()=>{
+    const ring = styleNow() === 'ring';
+    dialBox.replaceChildren(RING.el); dialBox.classList.toggle('qb-ringbox', ring); centre.classList.toggle('below', !ring);
+    if(ring) dialBox.append(centre); else looks.after(centre);
+    looks.replaceChildren(...STYLES.map(([id, t])=>h('button.chip' + (styleNow() === id ? '.on' : ''), {onclick:()=>{ M.save('qbStyle', id); M.haptic(6); RING = makeFace(qd); paintFace(); if(disp != null) RING.set(disp); else RING.still(); }}, t)));
+  };
   const status = h('div.qb-status', 'حرّك الجهاز لقراءة الاتجاه…');
   const hint = h('div.qb-hint.hide');
   const bearN = h('div.qb-v'), distN = h('div.qb-v'), locN = h('div.qb-loc');
@@ -191,7 +237,7 @@ function openV2(startTab){
     h('div.qb-ds', h('button.qb-b.sq', {'aria-label':'إنقاص', onclick:()=>setDecl(decl - 1)}, '−'), h('b.num', (decl > 0 ? '+' : '') + M.n(decl) + '°'), h('button.qb-b.sq', {'aria-label':'زيادة', onclick:()=>setDecl(decl + 1)}, '+'))); };
   const setDecl = v=>{ decl = Math.max(-30, Math.min(30, v)); M.store.set('qibla2:decl', decl); drawDecl(); if(hasSensor) target = norm(target - 0); M.haptic(6); };
   drawDecl();
-  cPane.append(dialBox, status, hint, enableBtn,
+  cPane.append(dialBox, mapBtn, looks, status, hint, enableBtn,
     h('div.card.pad.qb-info', h('div.qb-grid', h('div.center', h('div.small.muted', 'اتجاه القبلة'), bearN), h('div.center', h('div.small.muted', 'المسافة إلى الكعبة'), distN)), locN),
     h('details.card.pad.qb-note', h('summary', M.ic('info'), h('span', 'لقراءة أدق')), h('div.small.muted', {style:'margin-top:8px;line-height:1.9'}, 'البوصلة تقرأ الشمال المغناطيسي وقد يختلف عن الشمال الحقيقي بدرجات قليلة بحسب مدينتك؛ يمكنك تعديل الفرق يدويًا. ابتعد عن المعادن والمغناطيس وضع الجهاز أفقيًا.'), declStep));
 
@@ -202,7 +248,7 @@ function openV2(startTab){
   const mHint = h('div.qb-mhint.hide');
   const mStatus = h('div.qb-ms');
   const btns = h('div.qb-ctl');
-  mPane.append(h('div.qb-mapwrap', banner, mHint, btns), mInfo);
+  mPane.append(h('button.btn.tonal.block.qb-tocompass', {onclick:()=>show('compass')}, M.ic('s:qibla'), 'البوصلة'), h('div.qb-mapwrap', banner, mHint, btns), mInfo);
   mapBox = mPane.querySelector('.qb-mapwrap');
 
   /* --- painting --- */
@@ -247,6 +293,7 @@ function openV2(startTab){
       RING.set(disp);
       headTxt.textContent = deg(disp); headSub.textContent = cardinal(disp);
     }
+    if(cam) paintCam();
     const diff = delta(disp, qd), ok = Math.abs(diff) <= (aligned ? 5 : 3);
     if(ok && !aligned) M.haptic(40);
     aligned = ok; root.classList.toggle('aligned', ok);
@@ -329,9 +376,29 @@ function openV2(startTab){
     M.haptic(6);
   }
 
-  const view = M.openView({id:'qibla', title:'اتجاه القبلة', nopad:true, onClose:()=>{ gone = true; cancelAnimationFrame(raf); sensor.stop(); subs.forEach(f=>{ try{ f(); }catch(e){} }); try{ ro && ro.disconnect(); }catch(e){} if(map) setTimeout(()=>{ try{ map.stop(); map.remove(); }catch(e){} }, 400); }});
+  /* ---------- the camera: the Kaaba slides along the horizon to where it is (field of view 60 degrees) ---------- */
+  let cam = null;
+  function paintCam(){
+    const diff = disp == null ? 0 : delta(disp, qd), ok = disp != null && Math.abs(diff) <= 3, x = Math.max(-1, Math.min(1, diff / 60));
+    cam.mark.style.left = (50 + x * 45) + '%'; cam.el.classList.toggle('ok', ok);
+    cam.arrow.textContent = Math.abs(diff) > 60 ? (diff > 0 ? '→' : '←') : '';
+    cam.say.textContent = disp == null ? 'حرّك الجهاز لقراءة الاتجاه…' : ok ? 'أنت تتجه نحو القبلة ✓' : (diff > 0 ? 'استدر يمينًا ' : 'استدر يسارًا ') + M.cnt(Math.round(Math.abs(diff)), 'درجة', true);
+  }
+  function closeCam(){ if(!cam) return; if(cam.stream) cam.stream.getTracks().forEach(t=>t.stop()); cam.el.remove(); cam = null; camBtn.replaceChildren(M.ic('camera')); camBtn.setAttribute('aria-label', 'الكاميرا'); }
+  async function openCam(){
+    let stream = null;
+    try{ stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}, audio:false}); }catch(e){ M.toast('تعذّر فتح الكاميرا. امنح التطبيق إذن الكاميرا.'); return; }
+    if(gone || cam){ stream.getTracks().forEach(t=>t.stop()); return; }
+    const video = h('video', {autoplay:true, muted:true, playsInline:true}); video.srcObject = stream;
+    const arrow = h('b.qb-cam-a'), mark = h('div.qb-cam-m', h('span', h('i')), arrow), say = h('div.qb-cam-s');
+    const el = h('div.qb-cam', video, h('div.qb-cam-line'), mark, say, h('button.btn.tonal.qb-cam-x', {onclick:closeCam}, M.ic('close'), 'إغلاق الكاميرا'));
+    cam = {el, stream, mark, arrow, say}; root.append(el); camBtn.replaceChildren(M.ic('s:qibla')); camBtn.setAttribute('aria-label', 'البوصلة'); paintCam();
+  }
+  const camBtn = h('button.icon-btn.qb-cambtn', {'aria-label':'الكاميرا', onclick:()=>{ M.haptic(6); cam ? closeCam() : openCam(); }}, M.ic('camera'));
+
+  const view = M.openView({id:'qibla', title:'اتجاه القبلة', nopad:true, actions:[camBtn], onClose:()=>{ gone = true; closeCam(); cancelAnimationFrame(raf); sensor.stop(); subs.forEach(f=>{ try{ f(); }catch(e){} }); try{ ro && ro.disconnect(); }catch(e){} if(map) setTimeout(()=>{ try{ map.stop(); map.remove(); }catch(e){} }, 400); }});
   view.body.append(root);
-  paintInfo(); paintBtns(); show(tab);
+  paintFace(); paintInfo(); paintBtns(); show(tab);
   paintMode();
   raf = requestAnimationFrame(frame);
   sensor.start().then(r=>{ if(r === 'denied'){ noSensor = true; paintMode(); M.toast('لم يُمنح إذن مستشعر الاتجاه'); } });
@@ -345,7 +412,7 @@ function openV2(startTab){
 M.qiblaMini = function(card){
   const box = card && card.querySelector('.mini-compass'); if(!box) return;
   const qd = norm(+M.qiblaDeg()), decl = +M.store.get('qibla2:decl', 0) || 0;
-  const RING = ringDial(qd); box.replaceChildren(RING.el); box.classList.add('qr-mini');
+  const RING = makeFace(qd); box.replaceChildren(RING.el); box.classList.add('qr-mini');
   const lab = card.querySelector('.qr-state');
   const ios = typeof DeviceOrientationEvent !== 'undefined' && !!DeviceOrientationEvent.requestPermission;
   let target = null, disp = null, cum = 0, ok = false, raf = 0, on = false, perm = !ios || M.store.get('qibla2:perm', '') === 'granted';
@@ -370,7 +437,7 @@ M.qiblaMini = function(card){
     vis ? start() : stop();
   };
   const iv = setInterval(check, 700); document.addEventListener('visibilitychange', check); check();
-  card.addEventListener('click', e=>{ if(ios && !perm){ e.stopPropagation(); perm = true; M.store.set('qibla2:perm', 'granted'); if(lab) lab.textContent = 'حرّك الهاتف لقراءة الاتجاه'; sensor.start().then(r=>{ if(r === 'denied'){ perm = false; M.store.set('qibla2:perm', ''); } else { on = false; start(); } }); } }, true);
+  card.addEventListener('click', ()=>{ if(ios && !perm){ perm = true; M.store.set('qibla2:perm', 'granted'); if(lab) lab.textContent = 'حرّك الهاتف لقراءة الاتجاه'; sensor.start().then(r=>{ if(r === 'denied'){ perm = false; M.store.set('qibla2:perm', ''); } else { on = false; start(); } }); } }, true);
 };
 
 /* ---------- registration (falls back to the old screens if anything throws) ---------- */

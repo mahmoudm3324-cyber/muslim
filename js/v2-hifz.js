@@ -52,14 +52,15 @@ function testPanel(s, a, b, o){
     const hide = new Set(idx.slice(0, Math.round(toks.length * st.pct / 100)));
     const wordsOf = {}; let cur = a;
     toks.forEach((t, k)=>{
-      if(t.i !== cur){ marker(cur, wordsOf[cur]); cur = t.i; }
-      const sp = h('span.hz-w' + (hide.has(k) && !revAll ? '.hid' : ''), {onclick:()=>{ sp.classList.toggle('hid'); M.haptic(5); }}, t.w);
-      (wordsOf[t.i] = wordsOf[t.i] || []).push(sp); text.append(sp, ' ');
+      const sp = h('span.hz-w' + (hide.has(k) ? '.was' : '') + (hide.has(k) && !revAll ? '.hid' : ''), {onclick:()=>{ sp.classList.toggle('hid'); M.haptic(5); }}, t.w);
+      (wordsOf[t.i] = wordsOf[t.i] || []).push(sp);
+      // a verse's number never parts from its last word
+      const last = k === toks.length - 1 || toks[k + 1].i !== t.i;
+      text.append(last ? h('span.hz-pair', sp, marker(t.i, wordsOf[t.i])) : sp, ' ');
     });
-    marker(cur, wordsOf[cur]);
     cnt.textContent = M.n(Math.round(toks.length * st.pct / 100)) + ' من ' + M.n(toks.length) + ' كلمة مخفية';
   }
-  function marker(ay, spans){ text.append(h('button.hz-no', {'aria-label':'إظهار الآية ' + ay, onclick:()=>{ const hid = spans.some(x=>x.classList.contains('hid')); spans.forEach(x=>x.classList.toggle('hid', !hid)); }}, '۝' + M.n(ay)), ' '); }
+  function marker(ay, spans){ return h('button.hz-no', {'aria-label':'إظهار الآية ' + ay, onclick:()=>{ const hid = spans.some(x=>x.classList.contains('hid')); spans.forEach(x=>x.classList.toggle('hid', !hid)); }}, M.n(ay)); }
   const cnt = h('div.tiny.muted.center');
   function drawLv(){ lv.replaceChildren(...LEVELS.map(p=>h('button.chip'+(st.pct === p ? '.on' : ''), {onclick:()=>{ st.pct = p; revAll = false; drawLv(); draw(); }}, M.n(p) + '٪'))); }
   box.append(h('div.small.muted', 'مستوى الإخفاء'), lv, h('div.card.pad.hz-card', text), cnt,

@@ -20,7 +20,9 @@ const stopMine = ()=>{ if(cur){ A.pause(); cur = null; M.emit('sound', null); } 
 A.addEventListener('ended', ()=>{ cur = null; M.emit('sound', null); });
 async function playUrl(id, url){ if(M.cfg.audioMute){ M.toast('الملفات الصوتية مكتومة من الإعدادات'); return; } baseStop(); stopMine(); try{ if(M.player && M.player.a) M.player.a.pause(); }catch(e){}
   A.src = url; cur = id; M.emit('sound', id); try{ await A.play(); }catch(e){ if(cur === id){ cur = null; M.emit('sound', null); M.toast('تعذّر تشغيل الصوت — تحقق من الاتصال'); } } }
-M.playSound = async function(id){
+M.playSound = async function(id, vol){
+  // a reminder's level (5.0); everything else plays in full
+  M._sndVol = vol ? Math.pow(vol / 100, 1.5) : 1; try{ A.volume = M._sndVol; }catch(e){}
   const c = String(id).startsWith('dla_') ? byId(id) : null;
   if(!c){ stopMine(); return basePlay(id); }
   if(cur === id && !A.paused){ stopMine(); return; }

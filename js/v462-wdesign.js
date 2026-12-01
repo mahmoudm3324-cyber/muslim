@@ -26,9 +26,18 @@ const TEMPLATES = [
   {n:'شريط الصلاة', bg:'#000000', tx:'#FFFFFF', ac:'#D9B863', op:85, al:'s', fs:100, b:['next', 'count']}];
 const PAL = {bg:['#20261F', '#0F5A47', '#0F172A', '#3B1D2A', '#4A3423', '#23262B', '#000000', '#FFFFFF', '#F4EFE6'],
   tx:['#FFFFFF', '#F5EFE0', '#CFE6CF', '#14342B', '#111111'], ac:['#D9B863', '#CCE9DD', '#93C5FD', '#F0ABFC', '#FCA5A5', '#0F8A6D', '#FFFFFF', '#21778C']};
+/* the same choices as the app's designer: a title font, an ornament, a picture behind (one of the app's, or the user's own) */
+const ORN = [['', 'بدون'], ['frame', 'إطار'], ['corners', 'نجوم الزوايا'], ['arch', 'قوس محراب'], ['stars', 'نجوم']];
+const FONTS = [['b', 'عصري'], ['calli', 'رقعة'], ['quran', 'أميري']];
+const okImg = s=>/^(img\/hero\/\d{1,2}\.webp|dev:\d+)$/.test(String(s || '')) ? String(s) : '';
+/* the user's own picture is kept beside the designs (the design only names it); one not saved yet waits here */
+const pend = {};
+const picKey = id=>'wdPic_' + String(id).replace(/[^A-Za-z0-9_]/g, '');
+const picOf = d=>{ if(!d.img) return ''; if(d.img.startsWith('img/')) return d.img; const v = pend[d.img] || M.store.get(picKey(d.id), ''); return typeof v === 'string' && v.startsWith('data:image/') ? v : ''; };
 const uid = ()=>'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 const clean = d=>({id:d.id || uid(), n:String(d.n || 'تصميمي').slice(0, 30), bg:d.bg || '#20261F', tx:d.tx || '#FFFFFF', ac:d.ac || '#D9B863',
-  op:Math.max(20, Math.min(100, +d.op || 100)), al:d.al === 's' ? 's' : 'c', fs:Math.max(80, Math.min(130, +d.fs || 100)), b:(d.b || []).filter(x=>BN[x]).slice(0, 9)});
+  op:Math.max(20, Math.min(100, +d.op || 100)), al:d.al === 's' ? 's' : 'c', fs:Math.max(80, Math.min(130, +d.fs || 100)), b:(d.b || []).filter(x=>BN[x]).slice(0, 9),
+  font:FONTS.some(f=>f[0] === d.font) ? d.font : 'b', orn:ORN.some(o=>o[0] === d.orn) ? (d.orn || '') : '', img:okImg(d.img)});
 
 /* ---- storage, and the hand-over to Android ---- */
 const list = ()=>(M.cfg.cwList || []).map(clean);
@@ -67,7 +76,7 @@ function data(){
 
 /* ---- the preview: the same rules as WDraw.custom, in CSS pixels at 1 dp = 1 px, scaled to fit its frame ---- */
 const cv = document.createElement('canvas').getContext('2d');
-const FONT = {r:'400 X "Readex Pro","Readex",system-ui,sans-serif', b:'700 X "Readex Pro","Readex",system-ui,sans-serif', q:'400 X "Amiri Quran",serif'};
+const FONT = {r:'400 X "Readex Pro","Readex",system-ui,sans-serif', b:'700 X "Readex Pro","Readex",system-ui,sans-serif', q:'400 X "Amiri Quran",serif', c:'700 X "Aref Ruqaa",serif'};
 const tw = (s, px, f)=>{ cv.font = FONT[f].replace('X', px + 'px'); return cv.measureText(s).width; };
 const fit = (s, maxW, px, f)=>{ const w = tw(s, px, f); return w > maxW && w > 0 ? px * maxW / w : px; };
 const alpha = (c, a)=>{ const n = parseInt(hex(c), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; };
@@ -76,11 +85,38 @@ const flexB = b=>b === 'dhikr' || b === 'ayah';
 const pad2 = n=>(n < 10 ? '0' : '') + n;
 const left = at=>{ let s = Math.max(0, Math.round((at - Date.now()) / 1000)); const hh = Math.floor(s / 3600), mm = Math.floor(s % 3600 / 60), ss = s % 60; return (hh ? hh + ':' + pad2(mm) : mm) + ':' + pad2(ss); };
 
+/* the ornaments, drawn over the background and under the text */
+function ornament(kind, ac, W, H){
+  const u = W / 340, ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'wd-orn'); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('width', W); svg.setAttribute('height', H);
+  const add = (tag, at)=>{ const e = document.createElementNS(ns, tag); for(const k in at) e.setAttribute(k, at[k]); svg.append(e); };
+  const star = (cx, cy, r, op)=>{ let p = ''; for(let i = 0; i < 16; i++){ const an = Math.PI * i / 8 - Math.PI / 2, rr = i % 2 ? r * .62 : r; p += (i ? 'L' : 'M') + (cx + Math.cos(an) * rr).toFixed(2) + ' ' + (cy + Math.sin(an) * rr).toFixed(2); } add('path', {d:p + 'Z', fill:alpha(ac, op)}); };
+  const line = (w, op)=>({fill:'none', stroke:alpha(ac, op), 'stroke-width':w});
+  if(kind === 'frame'){
+    add('rect', Object.assign({x:5 * u, y:5 * u, width:W - 10 * u, height:H - 10 * u, rx:16 * u}, line(1.6 * u, .55)));
+    add('rect', Object.assign({x:9 * u, y:9 * u, width:W - 18 * u, height:H - 18 * u, rx:12 * u}, line(.8 * u, .35)));
+  }else if(kind === 'corners'){
+    [[14 * u, 14 * u], [W - 14 * u, 14 * u], [14 * u, H - 14 * u], [W - 14 * u, H - 14 * u]].forEach(([x, y])=>star(x, y, 9 * u, .55));
+  }else if(kind === 'arch'){
+    const r = Math.min(W, H) * .42, cx = W / 2, top = 10 * u;
+    add('path', Object.assign({d:'M' + (cx - r) + ' ' + (H - 10 * u) + 'V' + (top + r) + 'A' + r + ' ' + r + ' 0 0 1 ' + (cx + r) + ' ' + (top + r) + 'V' + (H - 10 * u)}, line(1.6 * u, .55)));
+    star(cx, top + 2 * u, 5 * u, 1);
+  }else if(kind === 'stars'){
+    [[.08, .12, 3], [.92, .16, 4], [.18, .86, 2.5], [.84, .82, 3.5], [.5, .06, 2.5], [.06, .5, 2], [.95, .55, 2.5]].forEach(([x, y, r])=>star(W * x, H * y, r * u, .6));
+  }
+  return svg;
+}
+
 function render(d0, sizeKey){
   const d = clean(d0), [, , , , W, H] = SZ[sizeKey] || SZ.m, D = data();
+  const pic = picOf(d); if(pic) d.tx = '#FFFFFF';   // over a picture the text is white
+  const titled = d.font === 'calli' ? 'c' : d.font === 'quran' ? 'q' : 'b';
   const P = Math.min(W, H) < 130 ? 12 : 16, x0 = P, x1 = W - P, iw = x1 - x0, ih = H - 2 * P, gap = 6, st = d.al === 's';
   const box = h('div.wd-w', {style:'width:' + W + 'px;height:' + H + 'px;background:' + alpha(d.bg, d.op / 100) + ';color:' + d.tx});
   const sub = alpha(d.tx, .72), nx = D.ni >= 0 ? D.six[D.ni] : null;
+  if(pic) box.append(h('img.wd-bg', {src:pic, alt:''}), h('i.wd-shade'));
+  if(d.orn) box.append(ornament(d.orn, d.ac, W, H));
   const txt = (s, cy, px, f, col, opt)=>{   // one line, centred on cy, shrunk to the width
     const w = (opt && opt.w) || iw, sz = fit(s, w, px, f), x = opt && opt.x != null ? opt.x : null;
     const el = h('div.wd-t.' + f, {style:'top:' + (cy - sz * .75).toFixed(1) + 'px;height:' + (sz * 1.5).toFixed(1) + 'px;font-size:' + sz.toFixed(2) + 'px;color:' + col + ';'
@@ -107,7 +143,7 @@ function render(d0, sizeKey){
     const hb = hOf(b) + (flexB(b) ? extra / flex : 0), cy = y + hb / 2;
     if(b === 'next'){
       if(!nx) txt('افتح التطبيق لتحديث الأوقات', cy, 13 * k, 'r', sub);
-      else { txt('الصلاة القادمة • ' + nx[3], y + 8 * k, 12 * k, 'r', d.ac); txt(nx[1], y + 31 * k, 24 * k, 'b', d.tx); }
+      else { txt('الصلاة القادمة • ' + nx[3], y + 8 * k, 12 * k, 'r', d.ac); txt(nx[1], y + 31 * k, (titled === 'b' ? 24 : 21) * k, titled, d.tx); }
     } else if(b === 'count'){
       if(nx){ const el = txt(left(nx[2]), cy, 20 * k, 'b', d.tx, st ? null : {x:W / 2}); el.classList.add('wd-cd'); el.dataset.at = nx[2]; el.style.direction = 'ltr'; if(st){ el.style.textAlign = 'right'; } }
     } else if(b === 'times'){
@@ -123,7 +159,7 @@ function render(d0, sizeKey){
       if(nx){ const p = D.prev ? Math.max(.03, Math.min(1, (Date.now() - D.prev[2]) / (nx[2] - D.prev[2]))) : .03;
         box.append(h('i.wd-bar', {style:'left:' + x0 + 'px;width:' + iw + 'px;top:' + (cy - 2) + 'px;background:' + alpha(d.tx, .2)}, h('i', {style:'width:' + (p * 100).toFixed(1) + '%;background:' + d.ac}))); }
     } else if(b === 'hijri'){
-      if(D.day) txt(D.day[2] + ' ' + D.day[3] + ' ' + D.day[4] + ' هـ', cy, 16 * k, 'b', d.tx);
+      if(D.day) txt(D.day[2] + ' ' + D.day[3] + ' ' + D.day[4] + ' هـ', cy, 16 * k, titled, d.tx);
     } else if(b === 'greg'){
       if(D.day) txt(D.day[1] + ' • ' + D.day[5], cy, 12.5 * k, 'r', sub);
     } else if(b === 'city'){
@@ -140,7 +176,7 @@ function render(d0, sizeKey){
     const k = d.fs / 100, cy = H / 2, pr = d.b.some(b=>b === 'next' || b === 'times' || b === 'bar' || b === 'count'), cd = d.b.includes('count');
     if(pr && nx){
       const half = iw * (W < 200 ? .62 : .55), rest = iw - half - 8;
-      const t1 = txt(nx[1], cy - ih * .2, Math.min(20 * k, ih * .46), 'b', d.tx, {w:half}); t1.style.right = P + 'px'; t1.style.left = ''; t1.style.textAlign = 'right';
+      const t1 = txt(nx[1], cy - ih * .2, Math.min(20 * k, ih * .46), titled, d.tx, {w:half}); t1.style.right = P + 'px'; t1.style.left = ''; t1.style.textAlign = 'right';
       const t2 = txt('الصلاة القادمة • ' + nx[3], cy + ih * .26, Math.min(11.5 * k, ih * .27), 'r', d.ac, {w:half}); t2.style.right = P + 'px'; t2.style.left = ''; t2.style.textAlign = 'right';
       if(rest > 40){
         if(cd){ const el = txt(left(nx[2]), cy, Math.min(Math.min(18 * k, ih * .42), rest / 3.6), 'b', d.tx, {x:x0 + rest / 2, w:rest}); el.classList.add('wd-cd'); el.dataset.at = nx[2]; el.style.direction = 'ltr'; }
@@ -198,6 +234,30 @@ function editor(d0, onDone){
   M.openView({id:'wd-edit', title:d0.id && list().some(x=>x.id === d0.id) ? 'تعديل التصميم' : 'تصميم جديد', build:(b, v)=>{
     const pv = h('div.wd-stage'), szs = h('div.seg.wd-szs'), body = h('div.wd-ed');
     const repaint = ()=>{ pv.replaceChildren(framed(d, size, Math.min(360, (b.clientWidth || 360) - 40))); };
+    if(document.fonts) Promise.all([document.fonts.load('700 20px "Aref Ruqaa"'), document.fonts.load('400 20px "Amiri Quran"')]).then(repaint, ()=>{});
+    const pickFile = h('input.hide', {type:'file', accept:'image/*', onchange:e=>{
+      const f = e.target.files && e.target.files[0]; e.target.value = ''; if(!f) return;
+      const u = URL.createObjectURL(f), im = new Image();
+      const bad = ()=>{ URL.revokeObjectURL(u); M.toast('تعذّر قراءة الصورة'); };
+      im.onerror = bad;
+      im.onload = ()=>{ try{
+        const sc = Math.min(1, 720 / Math.max(im.naturalWidth, im.naturalHeight)), cn = document.createElement('canvas');
+        cn.width = Math.max(1, Math.round(im.naturalWidth * sc)); cn.height = Math.max(1, Math.round(im.naturalHeight * sc));
+        cn.getContext('2d').drawImage(im, 0, 0, cn.width, cn.height);
+        const name = 'dev:' + Date.now(); pend[name] = cn.toDataURL('image/jpeg', .82); URL.revokeObjectURL(u); set('img', name);
+      }catch(err){ bad(); } };
+      im.src = u;
+    }});
+    const chips = (list, cur, key)=>h('div.wd-add', ...list.map(([v, t])=>h('button.chip' + (v === cur ? '.on' : ''), {'aria-pressed':v === cur ? 'true' : 'false', onclick:()=>set(key, v)}, t)));
+    let imgScroll = 0;
+    const picRow = ()=>{
+      const row = h('div.wd-pics', {onscroll:e=>{ imgScroll = e.target.scrollLeft; }},
+        h('button.wd-pic.none' + (!d.img ? '.on' : ''), {onclick:()=>set('img', '')}, 'بدون'),
+        ...Array.from({length:34}, (_, i)=>{ const src = 'img/hero/' + (i + 1) + '.webp';
+          return h('button.wd-pic' + (d.img === src ? '.on' : ''), {'aria-label':'صورة ' + M.n(i + 1), onclick:()=>set('img', src)}, h('img', {src:'img/hero/t' + (i + 1) + '.webp', alt:'', loading:'lazy'})); }));
+      requestAnimationFrame(()=>{ row.scrollLeft = imgScroll; });
+      return row;
+    };
     const sizeBtns = ()=>szs.replaceChildren(...SIZES.filter(s=>!(isIOS() && s[0] === 'w')).map(s=>h('button' + (s[0] === size ? '.on' : ''), {onclick:()=>{ size = s[0]; sizeBtns(); repaint(); }}, s[1], h('small', isIOS() ? '' : ' ' + s[2]))));
     const set = (k, val)=>{ d[k] = val; repaint(); draw(); };
     const swatches = (key, lbl)=>h('div.cp-line', h('div.cp-lbl', h('span', lbl), h('span.cp-hex', '​' + d[key].toUpperCase())),
@@ -218,6 +278,10 @@ function editor(d0, onDone){
         h('div.small.muted', {style:'margin:6px 2px 0'}, 'إن لم تتسع المساحة يصغر النص قليلًا ثم تُترك العناصر الأخيرة.'),
         h('div.section-h', 'قوالب جاهزة'), h('div.wd-tpl', ...TEMPLATES.map(t=>h('button.wd-tplb', {onclick:()=>{ d = clean(Object.assign({}, t, {id:d.id, n:d.n})); repaint(); draw(); }},
           h('i', {style:'background:' + t.bg + ';border-color:' + t.ac}), t.n))),
+        h('div.section-h', 'الخط والزخرفة'), h('div.card.pad', h('div.bold.small', 'خط العناوين'), chips(FONTS, d.font, 'font'), h('div.bold.small', {style:'margin-top:10px'}, 'الزخرفة'), chips(ORN, d.orn, 'orn')),
+        h('div.section-h', 'صورة الخلفية'), h('div.card.pad', picRow(),
+          h('button.btn.tonal.sm', {style:'margin-top:10px', onclick:()=>pickFile.click()}, M.ic('image'), d.img.startsWith('dev') ? 'تغيير صورتي' : 'صورة من جهازي'), pickFile,
+          d.img ? h('div.small.muted', {style:'margin-top:6px'}, 'تظهر الصورة معتّمة قليلًا خلف العناصر ويصير النص أبيض.') : ''),
         h('div.section-h', 'الألوان'), h('div.card.pad.cp-box', swatches('bg', 'الخلفية'), swatches('tx', 'النص'), swatches('ac', 'التمييز'),
           h('div.cp-line', h('div.cp-lbl', h('span', 'وضوح الخلفية'), pct), h('input.cp-range', {type:'range', min:20, max:100, step:5, value:d.op, oninput:e=>{ d.op = +e.target.value; pct.textContent = M.n(d.op) + '٪'; repaint(); }}))),
         h('div.section-h', 'المحاذاة'), M.seg([['c', 'في الوسط'], ['s', 'إلى اليمين']], d.al, v=>set('al', v)),
@@ -226,6 +290,8 @@ function editor(d0, onDone){
     const save = ()=>{
       if(!d.b.length){ M.toast('أضف عنصرًا واحدًا على الأقل'); return; }
       const l = list(), i = l.findIndex(x=>x.id === d.id); d = clean(d);
+      if(pend[d.img] && !M.store.set(picKey(d.id), pend[d.img])){ M.toast('تعذّر حفظ الصورة: مساحة التخزين ممتلئة', 3600); return; }
+      if(!d.img.startsWith('dev')) M.store.del(picKey(d.id));
       if(i >= 0) l[i] = d; else l.push(d);
       saveList(l); M.toast('حُفظ التصميم' + (isAndroid() ? ' — وتغيّر في كل ودجت يستخدمه' : '')); v.close(); onDone && onDone(d);
     };
@@ -254,8 +320,8 @@ M.wDesignPane = function(){
         h('div.row-flex.gap-s.wd-item-act',
           isIOS() ? h('button.btn.sm', {onclick:()=>iosSheet(d)}, M.ic('copy'), 'ضعه على الآيفون') : h('button.btn.sm', {onclick:()=>pinDesign(d)}, M.ic('plus'), 'أضف إلى الشاشة'),
           h('button.btn.tonal.sm', {onclick:()=>editor(d, draw)}, M.ic('palette'), 'تعديل'),
-          h('button.icon-btn.sm', {'aria-label':'نسخة', onclick:()=>{ const c = clean(Object.assign({}, d, {id:uid(), n:d.n + ' (نسخة)'})); saveList(list().concat(c)); draw(); }}, M.ic('copy')),
-          h('button.icon-btn.sm', {'aria-label':'حذف', onclick:async()=>{ if(await M.confirm('حذف التصميم «' + d.n + '»؟', 'حذف')){ saveList(list().filter(x=>x.id !== d.id)); draw(); } }}, M.ic('trash')))))));
+          h('button.icon-btn.sm', {'aria-label':'نسخة', onclick:()=>{ const c = clean(Object.assign({}, d, {id:uid(), n:d.n + ' (نسخة)'})); const own = d.img.startsWith('dev') && M.store.get(picKey(d.id), ''); if(own) M.store.set(picKey(c.id), own); saveList(list().concat(c)); draw(); }}, M.ic('copy')),
+          h('button.icon-btn.sm', {'aria-label':'حذف', onclick:async()=>{ if(await M.confirm('حذف التصميم «' + d.n + '»؟', 'حذف')){ saveList(list().filter(x=>x.id !== d.id)); M.store.del(picKey(d.id)); draw(); } }}, M.ic('trash')))))));
     /* Android: the custom widgets already on the home screen, and which design each one shows */
     if(isAndroid() && Android.customWidgets){
       let placed = []; try{ placed = JSON.parse(Android.customWidgets()) || []; }catch(e){}

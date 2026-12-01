@@ -45,8 +45,20 @@ M.screens.more = {
     const MOVE = {khatma:'القرآن والتلاوة'};          // the khatma belongs with the Quran
     const chooser = m=>{
       const list = h('div.list.card.mr-chs');
-      m.ids.map(SEC).filter(Boolean).forEach(x=>list.append(M.item({icon:x[2], title:x[1], onClick:()=>{ try{ sh && sh.close && sh.close(); }catch(e){} setTimeout(()=>M.sectionOpen(x[0]), 120); }, trail:M.ic('fwd')})));
-      const sh = M.sheet({title:m.t, content:list});
+      const paint = ()=>list.replaceChildren(...m.ids.map(SEC).filter(Boolean).map(x=>{
+        let held = false, tm = 0, x0 = 0, y0 = 0;
+        const it = M.item({icon:x[2], title:x[1], onClick:()=>{ if(held){ held = false; return; } try{ sh && sh.close && sh.close(); }catch(e){} setTimeout(()=>M.sectionOpen(x[0]), 120); }, trail:M.ic('fwd')});
+        const stop = ()=>clearTimeout(tm);
+        /* a long press pins the section at the top of «المزيد» itself (or takes it off) */
+        it.addEventListener('pointerdown', e=>{ held = false; x0 = e.clientX; y0 = e.clientY; stop(); tm = setTimeout(()=>{ held = true;
+          const on = M.secPin(x[0]); M.haptic && M.haptic(20); M.toast(on ? 'ثُبّت القسم أعلى «المزيد»' : 'أُزيل التثبيت'); }, 550); });
+        it.addEventListener('pointermove', e=>{ if(Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop(); });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev=>it.addEventListener(ev, stop));
+        it.addEventListener('contextmenu', e=>e.preventDefault());
+        return it;
+      }));
+      paint();
+      const sh = M.sheet({title:m.t, content:h('div', list, h('div.tiny.muted.center', {style:'padding:10px 0 4px'}, 'اضغط مطولًا على قسم لتثبيته أعلى «المزيد»'))});
     };
     const mTile = m=>{ const n = m.ids.filter(id=>SEC(id)).length;
       return h('button.tile.card.sec-tile.mr-merged', {'aria-label':m.t, onclick:()=>chooser(m)}, h('div.ti', {html:M.icon(m.ic)}), h('span.sec-t', m.t), h('span.mr-mn.num', M.n(n))); };
@@ -109,7 +121,7 @@ M.screens.more = {
     const closed = ()=>new Set(M.store.get('mrClosed', []) || []);
     const toggle = (title, sec)=>{ const c = closed(), on = !c.has(title); on ? c.add(title) : c.delete(title); M.store.set('mrClosed', [...c]); sec.classList.toggle('closed', on); sec.querySelector('.mr-gh').setAttribute('aria-expanded', String(!on)); M.haptic && M.haptic(6); };
     const group = (title, secs, cls)=>{ const [ic, hue] = gi(title), shut = cls !== 'res' && closed().has(title);
-      const sec = h('section.mr-g.mg.mr-c'+hue+(cls ? '.'+cls : '')+(shut ? '.closed' : ''), {dataset:{g:title}},
+      const sec = h('section.mr-g.mg.mr-c'+hue+(cls ? '.'+cls : '')+(shut ? '.closed' : ''), {dataset:{g:title, ck:cls === 'res' ? '' : 'grp:' + title}},
         h('button.mr-gh', {'aria-expanded':String(!shut), onclick:()=>{ if(cls !== 'res') toggle(title, sec); }}, h('span.mr-gi', {html:M.icon(ic)}), h('b', title), h('span.mr-gn.num', M.n(secs.length)), cls !== 'res' ? h('span.mr-chev', M.ic('chevDown')) : null),
         h('div.mg-grid.mr-grid', ...secs.map(s=>s && s.key ? mTile(s) : M.secTile(s, {noStar:true}))));
       return sec; };
@@ -123,9 +135,9 @@ M.screens.more = {
         return;
       }
       const pins = M.secPins().map(SEC).filter(Boolean);
-      if(pins.length) box.append(h('section.mr-pins',
+      if(pins.length) box.append(h('section.mr-pins', {dataset:{ck:'page:more'}},
         h('div.mr-ph', h('b', 'المثبّتة'), h('small', 'اضغط مطولًا على أي قسم لتثبيته')),
-        h('div.mr-pgrid', ...pins.map(s=>{ const t = M.secTile(s, {noStar:true}); t.classList.add('mr-pin'); return t; }))));
+        h('div.mr-pgrid', ...pins.map(s=>{ const t = M.secTile(s, {noStar:true}), home = MOVE[s[0]] || (M.orgGroups().find(([, l])=>l.some(x=>x[0] === s[0])) || [])[0]; t.classList.add('mr-pin', 'mr-c' + gi(home)[1]); return t; }))));
       const org = sortOrg(shape(M.orgGroups().map(([g, secs])=>[g, secs.filter(s=>!SKIP.has(s[0]))]))), tools = org.find(x=>x[0] === 'أدوات');
       if(tools) org.forEach(x=>{ if(x !== tools){ const i = x[1].findIndex(s=>s[0] === 'dst'); if(i >= 0) tools[1].push(...x[1].splice(i, 1)); } });
       org.forEach(([g, l])=>{ if(!l.length) return; const sec = group(g, l); box.append(sec);
@@ -195,79 +207,6 @@ M.openDuaName = function(name){
     h('div.tiny.muted', 'صيغة دعاء عامة للتوسّل بالاسم، وليست حديثًا مأثورًا بعينه.'))});
 };
 
-/* ---------------- Ramadan ---------------- */
-M.openRamadan = function(){
-  const today = new Date(); today.setHours(12);
-  let hj = M.hijri(today); let y = hj.y;
-  const r1 = M.hijriToGreg(y, 9, 1), len = M.hijriMonthLen(y, 9);
-  const endR = M.addDays(r1, len - 1);
-  if(today > endR) y++;
-  const start = M.hijriToGreg(y, 9, 1), mlen = M.hijriMonthLen(y, 9);
-  const S = {tab:M.tabMem('ramadan', 'imsak')};
-  const content = h('div');
-  M.openView({title:'رمضان', id:'ramadan', build:b=>{ b.append(content); }});
-  function paint(){
-    content.innerHTML = '';
-    const diff = Math.round((start - today) / 864e5);
-    const inR = diff <= 0 && today <= M.addDays(start, mlen - 1);
-    content.append(h('div.card.accent.pad.ram-hero', h('div.title-font.bold', 'رمضان '+M.n(y)+' هـ'),
-      h('div.small', inR ? 'اليوم '+M.n(-diff + 1)+' من رمضان' : 'يبدأ تقريبًا '+M.WEEKDAYS[start.getDay()]+' '+M.n(start.getDate())+' '+M.GMONTHS[start.getMonth()]+' — بعد '+M.cnt(diff, 'يوم', true, 'يومًا')),
-      h('div.tiny.muted', 'التواريخ فلكية تقريبية؛ يُعمل برؤية الهلال في بلدك.')));
-    content.append(h('div', {style:'margin:12px 0'}, M.seg([['imsak','الإمساكية'],['khatma','ختمة القرآن'],['dua','أدعية وأعمال']], S.tab, v=>{ S.tab = M.tabMem('ramadan', null, v); paint(); })));
-    (S.tab === 'imsak' ? imsak : S.tab === 'khatma' ? khatma : duas)(content, inR ? -diff : -1);
-  }
-  function imsak(el, todayIdx){
-    const rows = h('div.tbl-wrap'); const t = h('table.ptbl');
-    t.append(h('thead', h('tr', ...['رمضان','اليوم','إمساك','الفجر','الظهر','العصر','المغرب','العشاء'].map(x=>h('th', x)))));
-    const tb = h('tbody');
-    for(let i = 0; i < mlen; i++){
-      const d = M.addDays(start, i), p = M.prayerTimes(d);
-      tb.append(h('tr'+(i === todayIdx ? '.today' : ''), h('td.num', M.n(i + 1)), h('td', M.WEEKDAYS[d.getDay()].replace('ال', '')+' '+M.n(d.getDate())+'/'+M.n(d.getMonth() + 1)),
-        h('td.num', M.fmt(new Date(p.fajr.getTime() - 10 * 60000))), h('td.num', M.fmt(p.fajr)), h('td.num', M.fmt(p.dhuhr)), h('td.num', M.fmt(p.asr)), h('td.num', M.fmt(p.maghrib)), h('td.num', M.fmt(p.isha))));
-    }
-    t.append(tb); rows.append(t); el.append(rows);
-    el.append(h('div.small.muted', {style:'margin-top:8px'}, 'المغرب هو وقت الإفطار. الإمساك قبل الفجر بعشر دقائق احتياطًا (وليس واجبًا شرعًا؛ الواجب الإمساك عند طلوع الفجر الصادق). موقعك: '+M.location().name));
-  }
-  function khatma(el, todayIdx){
-    const K = M.store.get('khatma', null);
-    if(!K){
-      const inp = h('input.field', {type:'number', value:30, min:1, max:365, style:'width:100px'});
-      el.append(h('div.card.pad', h('div.bold', 'خطة ختم القرآن'), h('div.small.muted', 'اختر عدد الأيام وسنوزّع المصحف (٦٠٤ صفحة) عليها.'),
-        h('div.row-flex.gap-s', {style:'margin:12px 0'}, inp, h('span', 'يومًا')),
-        h('div.chips', ...[[7, 'أسبوع'], [15, '١٥ يومًا'], [30, 'شهر'], [60, 'شهران']].map(([n, l])=>h('button.chip', {onclick:()=>{ inp.value = n; }}, l))),
-        h('button.btn.block', {style:'margin-top:14px', onclick:()=>{ const n = Math.max(1, Math.min(365, +inp.value || 30)); M.store.set('khatma', {start:M.dkey(), days:n, done:{}}); paint(); }}, 'ابدأ الخطة')));
-      return;
-    }
-    const doneN = Object.keys(K.done).length;
-    const dayIdx = Math.max(0, Math.min(K.days - 1, Math.round((new Date().setHours(12, 0, 0, 0) - M.parseKey(K.start).setHours(12)) / 864e5)));
-    const range = i=>[Math.floor(i * 604 / K.days) + 1, Math.floor((i + 1) * 604 / K.days)];
-    const [a, bb] = range(dayIdx);
-    el.append(h('div.card.pad', h('div.row-flex', h('div.grow', h('div.bold', 'ورد اليوم (اليوم '+M.n(dayIdx + 1)+')'), h('div.small.muted', 'من صفحة '+M.n(a)+' إلى '+M.n(bb)+' — '+M.cnt(bb - a + 1, 'صفحة'))),
-      h('button.btn.sm', {onclick:()=>M.openReader({page:a})}, 'اقرأ')), h('div.bar', {style:'margin-top:12px'}, h('i', {style:'width:'+(doneN / K.days * 100)+'%'})), h('div.tiny.muted', 'أنجزت '+M.n(doneN)+' من '+M.cnt(K.days, 'يوم', true))));
-    const list = h('div.card');
-    for(let i = 0; i < K.days; i++){
-      const [x, y2] = range(i);
-      const row = h('div.trk-row'+(i === dayIdx ? '.now' : ''), h('div.grow', h('div', 'اليوم '+M.n(i + 1)), h('div.tiny.muted', 'صفحة '+M.n(x)+' – '+M.n(y2))),
-        h('button.cb'+(K.done[i] ? '.on' : ''), {onclick:function(){ const v = !this.classList.contains('on'); this.classList.toggle('on', v); if(v) K.done[i] = 1; else delete K.done[i]; M.store.set('khatma', K); M.haptic(12); }}, M.ic('check')));
-      list.append(row);
-    }
-    el.append(list, h('button.btn.danger.sm', {style:'margin-top:12px', onclick:async()=>{ if(await M.confirm('حذف الخطة الحالية؟', 'حذف')){ M.store.del('khatma'); paint(); } }}, M.ic('trash'), 'حذف الخطة'));
-  }
-  function duas(el){
-    const D = [
-      ['دعاء الإفطار','«ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ»','رواه أبو داود وحسّنه الألباني'],
-      ['دعاء ليلة القدر','«اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي»','رواه الترمذي وصححه الألباني (عن عائشة رضي الله عنها)'],
-      ['عند الفطر','«لِلصَّائِمِ عِنْدَ فِطْرِهِ دَعْوَةٌ مَا تُرَدُّ»','رواه ابن ماجه وضعّفه الألباني — فيُستحب الدعاء بما تيسّر عند الفطر'],
-      ['دعاء إذا أفطر عند قوم','«أَفْطَرَ عِنْدَكُمُ الصَّائِمُونَ وَأَكَلَ طَعَامَكُمُ الْأَبْرَارُ وَصَلَّتْ عَلَيْكُمُ الْمَلَائِكَةُ»','رواه أبو داود وصححه الألباني']
-    ];
-    D.forEach(([t, d, s])=>el.append(h('div.card.pad', h('div.bold', t), h('div.qfont.dua-t', d), h('div.tiny.muted', s), h('button.btn.tonal.sm', {onclick:()=>M.copy(d.replace(/[«»]/g, ''))}, M.ic('copy'), 'نسخ'))));
-    const tips = [['السحور','«تَسَحَّرُوا فَإِنَّ فِي السَّحُورِ بَرَكَةً» — متفق عليه'],['تعجيل الفطر','«لَا يَزَالُ النَّاسُ بِخَيْرٍ مَا عَجَّلُوا الْفِطْرَ» — متفق عليه'],['قيام رمضان','«مَنْ قَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ» — متفق عليه'],['العشر الأواخر','كان النبي ﷺ «إِذَا دَخَلَ الْعَشْرُ أَحْيَا اللَّيْلَ وَأَيْقَظَ أَهْلَهُ وَشَدَّ الْمِئْزَرَ» — متفق عليه'],['ليلة القدر','«تَحَرَّوْا لَيْلَةَ الْقَدْرِ فِي الْوِتْرِ مِنَ الْعَشْرِ الْأَوَاخِرِ مِنْ رَمَضَانَ» — رواه البخاري']];
-    el.append(h('div.section-h', 'أعمال مباركة'));
-    const l = h('div.card'); tips.forEach(([t, s])=>l.append(h('div.trk-row', h('div.grow', h('div.bold', t), h('div.small.muted', s))))); el.append(l);
-  }
-  paint();
-};
-
 /* ---------------- Hajj & Umrah ---------------- */
 M.openHajj = function(){
   const S = {tab:M.tabMem('hajj', 'umrah')}; const content = h('div');
@@ -293,49 +232,6 @@ M.openHajj = function(){
     else if(S.tab === 'mist'){ const c = h('div.card'); M.HAJJ.mistakes.forEach(m=>c.append(h('div.trk-row', h('span.badge.warn', '!'), h('div.grow.small', m)))); content.append(c); }
     else { content.append(h('div.small.muted', {style:'margin-bottom:8px'}, 'لم يثبت دعاء مخصوص لكل شوط؛ هذه أدعية عامة مأثورة يُدعى بها في الطواف والسعي وغيرهما، وللمسلم أن يدعو بما شاء.'));
       M.HAJJ.duas.forEach(d=>content.append(h('div.card.pad', h('div.qfont.dua-t', d), h('button.btn.tonal.sm', {onclick:()=>M.copy(d)}, M.ic('copy'), 'نسخ')))); }
-  }
-  paint();
-};
-
-/* ---------------- Kids ---------------- */
-M.openKids = function(){
-  const S = {tab:M.tabMem('kids', 'wudu')}; const content = h('div');
-  const stars = ()=>M.store.get('kidStars', 0);
-  const starEl = h('span.badge.gold', '★ '+M.n(stars()));
-  const view = M.openView({title:'ركن الأطفال', id:'kids', actions:[starEl], build:b=>{ b.append(content); }});
-  const addStar = n=>{ M.store.set('kidStars', stars() + n); starEl.textContent = '★ '+M.n(stars()); };
-  function steps(arr, el){
-    arr.forEach(([e, t, d], i)=>{ const c = h('button.card.pad.kid-step', {onclick:()=>{ c.classList.toggle('open'); M.haptic(8); }}, h('span.kid-e.num', M.n(i + 1)), h('div.grow', h('div.bold', t), h('div.small.muted.kid-d', d))); el.append(c); });
-  }
-  const QUIZ = [
-    ['ماذا نقول قبل الأكل؟', ['بسم الله', 'الحمد لله', 'سبحان الله'], 0],
-    ['كم عدد الصلوات المفروضة في اليوم؟', ['٣', '٥', '٧'], 1],
-    ['ماذا نقول عند الركوع؟', ['سبحان ربي العظيم', 'سبحان ربي الأعلى', 'الله أكبر'], 0],
-    ['كم مرة يُسنّ غسل اليدين في الوضوء؟', ['مرة', 'ثلاث مرات', 'عشر مرات'], 1],
-    ['ما اسم نبينا؟', ['موسى', 'عيسى', 'محمد ﷺ'], 2],
-    ['إلى أين نتجه عند الصلاة؟', ['الشمال', 'الكعبة المشرفة', 'الشرق'], 1],
-    ['أي الأنبياء نجّاه الله من النار فصارت بردًا وسلامًا؟', ['إبراهيم', 'يونس', 'نوح'], 0],
-    ['ماذا نقول عند الاستيقاظ؟', ['الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور', 'بسم الله', 'لا شيء'], 0]
-  ];
-  function quiz(el){
-    let i = 0, score = 0; const box = h('div');
-    function q(){
-      box.innerHTML = '';
-      if(i >= QUIZ.length){ addStar(score); box.append(h('div.card.pad.center', h('div.kid-e.big', {html:M.icon(score >= 6 ? 's:star8' : 's:heart')}), h('div.title-font.bold', 'أحسنت! '+M.n(score)+' من '+M.n(QUIZ.length)), h('div.small.muted', 'حصلت على '+M.n(score)+' نجوم'), h('button.btn', {style:'margin-top:12px', onclick:()=>{ i = 0; score = 0; q(); }}, 'العب مرة أخرى'))); return; }
-      const [t, opts, ans] = QUIZ[i];
-      box.append(h('div.card.pad', h('div.small.muted', 'سؤال '+M.n(i + 1)+' من '+M.n(QUIZ.length)), h('div.bold.title-font', {style:'margin:8px 0 14px'}, t),
-        ...opts.map((o, k)=>h('button.btn.tonal.block.kid-opt', {onclick:function(){ const ok = k === ans; this.classList.add(ok ? 'right' : 'wrong'); if(ok) score++; M.haptic(ok ? 20 : 40); setTimeout(()=>{ i++; q(); }, 700); }}, o))));
-    }
-    q(); el.append(box);
-  }
-  function paint(){
-    content.innerHTML = '';
-    content.append(h('div', {style:'margin:4px 0 12px'}, M.seg([['wudu','الوضوء'],['salah','الصلاة'],['stories','قصص'],['adhkar','أذكار'],['quiz','مسابقة']], S.tab, v=>{ S.tab = M.tabMem('kids', null, v); paint(); })));
-    if(S.tab === 'wudu') steps(M.KIDS.wudu, content);
-    else if(S.tab === 'salah') steps(M.KIDS.salah, content);
-    else if(S.tab === 'stories') M.KIDS.stories.forEach(([t, d])=>content.append(h('div.card.pad', h('div.bold.title-font', t), h('div.small', {style:'margin-top:6px;line-height:1.9'}, d))));
-    else if(S.tab === 'adhkar') M.KIDS.adhkar.forEach(([t, d])=>content.append(h('div.card.pad', h('div.small.muted', t), h('div.bold', d))));
-    else quiz(content);
   }
   paint();
 };

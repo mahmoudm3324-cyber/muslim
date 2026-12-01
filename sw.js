@@ -1,4 +1,4 @@
-const V='muslim-4.9.0-1102';
+const V='muslim-5.4.0-1107';
 // install: keep the page and everything it loads (read from index.html itself, so the list never goes stale) for offline use
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
   try{
@@ -32,7 +32,8 @@ self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||u.origin!==location.origin)return;
   if(u.pathname.includes('/dl/')||e.request.headers.has('range'))return;
   e.respondWith(caches.open(V).then(async c=>{
-    const hit=await c.match(e.request);
+    // a shortcut of the installed app opens index.html?open=…: offline it takes the cached page
+    const hit=await c.match(e.request)||(e.request.mode==='navigate'?await c.match(e.request,{ignoreSearch:true}):undefined);
     const net=fetch(e.request).then(r=>{if(r.status===200&&r.type==='basic')c.put(e.request,r.clone()).catch(()=>{});return r;}).catch(()=>hit||Response.error());
     /* code and pages: the fresh copy wins (so an update shows up on the next launch); heavy files (audio, fonts, images, data) come from the cache first */
     if(/\.(?:js|css|html|webmanifest)$/.test(u.pathname)||u.pathname.endsWith('/'))return net.then(r=>r&&r.ok?r:(hit||r),()=>hit||Response.error());

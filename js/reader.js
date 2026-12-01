@@ -164,8 +164,9 @@ M.openReader = async function(opts){
     const avail = layout.H - headH - footH - 4;
     const fs = Math.min(bodyW / Math.max(mxg, p < 3 ? 13.4 : 16.6), (p < 3 ? avail / 9.4 : avail / 15) / 1.9);   // never taller than its line
     const pitch = p < 3 ? Math.min(avail / 9.4, fs * 3.1) : Math.min(avail / 15, fs * 2.05), bh = pitch * .98;
-    const body = h('div.mp-body.qb'+(p < 3 ? '.few' : ''), {style:'--lh:'+pitch.toFixed(2)+'px;--qfs:'+fs.toFixed(2)+'px;--bw:'+bodyW.toFixed(1)+'px'});
-    lines.forEach(l=>{
+    const naskh = M.qcf.edId() === 'naskh';
+    const body = naskh ? naskhBody(p, fn, lines, avail, bh) : h('div.mp-body.qb'+(p < 3 ? '.few' : ''), {style:'--lh:'+pitch.toFixed(2)+'px;--qfs:'+fs.toFixed(2)+'px;--bw:'+bodyW.toFixed(1)+'px'});
+    if(!naskh) lines.forEach(l=>{
       if(l[0] === 'h'){
         body.append(h('div.ml.qh', {dataset:{s:l[1]}, style:'height:'+bh.toFixed(1)+'px'}, h('div.qbn', nameCanvas(l[2], bodyW, bh))));
       } else if(l[0] === 'b'){
@@ -194,6 +195,34 @@ M.openReader = async function(opts){
         body,
         h('div.mp-foot.qft', h('span.ft-h', hizbTxt(p)), h('button.pn', {onclick:()=>jumpSheet(), 'aria-label':'رقم الصفحة'}, arNum(p)), h('span.ft-r', ''))));
   }
+  /* 5.0 «نسخ واضح»: the page's verses as running text, each closed by the Mushaf's own number medallion */
+  function naskhBody(p, fn, lines, avail, bh){
+    const [cx, sw] = CART[bannerKey()] || CART.green, fam = M.qcf.fam(fn), medals = {};
+    lines.forEach(l=>{ if(l[0] === 'w') l[2].forEach(w=>{ if(w[3] === 1) medals[KEY(w[1], w[2])] = w[0]; }); });
+    const from = PS(p), next = p < 604 ? PS(p + 1) : null, first = M.aid(from[0], from[1]), end = next ? M.aid(next[0], next[1]) : M.Q.total;
+    const inner = h('div.nk-in'); let para = null;
+    for(let id = first; id < end; id++){
+      const [s, a] = M.fromAid(id);
+      if(a === 1){
+        para = null;
+        inner.append(h('div.ml.qh.nk-h', {dataset:{s}, style:'height:' + bh.toFixed(1) + 'px;--nh:' + bh.toFixed(1) + 'px'}, h('div.qbn',
+          h('span.nk-name', {style:'left:' + ((cx - sw * .45) * 100).toFixed(2) + '%;width:' + (sw * 90).toFixed(2) + '%'}, h('b', 'سورة ' + M.sname(s))))));
+        if(s !== 1 && s !== 9) inner.append(h('div.nk-b', 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ'));
+      }
+      if(!para){ para = h('p.nk-t'); inner.append(para); } else para.append(' ');
+      const k = KEY(s, a), g = medals[k];
+      para.append(h('span.nv', {dataset:{k, s, a}}, M.ayahText(s, a).trim() + '\u00a0', g ? h('span.nk-m', {style:'font-family:' + fam}, g) : h('span.nk-n', '﴿' + arNum(a) + '﴾')));
+    }
+    return h('div.mp-body.nk' + (p < 3 ? '.few' : ''), {dataset:{avail:Math.floor(avail)}}, inner);
+  }
+  /* the largest size at which the whole page fits (measured on the page itself) */
+  function fitNaskh(el, nb){
+    if(!nb.isConnected || !nb.firstChild.offsetHeight) return;
+    const room = +nb.dataset.avail - 14; let lo = 8, hi = nb.classList.contains('few') ? 30 : 34;
+    for(let i = 0; i < 10; i++){ const mid = (lo + hi) / 2; nb.style.setProperty('--nfs', mid + 'px'); if(nb.firstChild.offsetHeight <= room) lo = mid; else hi = mid; }
+    nb.style.setProperty('--nfs', lo.toFixed(2) + 'px');
+    el.querySelectorAll('.nk-name b').forEach(b=>{ b.style.transform = ''; const k = b.parentNode.clientWidth / b.offsetWidth; if(k > 0 && k < 1) b.style.transform = 'scale(' + k.toFixed(3) + ')'; });
+  }
   function buildPage(p){
     if(qcfReady(p)) return buildQcfPage(p);
     if(R.qfail){
@@ -206,6 +235,8 @@ M.openReader = async function(opts){
   }
   // after the page is in DOM, centre short lines (end of surah etc.)
   function finishPage(el){
+    const nb = el.querySelector && el.querySelector('.mp-body.nk');
+    if(nb){ fitNaskh(el, nb); if(document.fonts) document.fonts.load('20px "Naskh Clear"').then(()=>fitNaskh(el, nb)).catch(()=>{}); applyMarks(el); return; }
     if(el.classList.contains('qcf')){
       const body = el.querySelector('.qb'); let mxw = 0;
       el.querySelectorAll('.qw').forEach(r=>{ let w = 0; for(const k of r.children){ if(k.classList.contains('hs')) continue; w += k.getBoundingClientRect().width; } if(!r.classList.contains('short') && w > mxw) mxw = w; });
@@ -527,7 +558,7 @@ M.openReader = async function(opts){
   }
   function applyKeyEls(els){
     main.querySelectorAll('.qcf').forEach(paintQcfPage);
-    els = els.filter(e=>!e.closest('.qcf'));
+    els = els.filter(e=>!e.closest('.qcf') || e.classList.contains('nv'));
     const hl = M.QD.highlights, bm = bmSet(), pk = P.key();
     els.forEach(el=>{
       const k = el.dataset.k;
@@ -853,7 +884,7 @@ M.openReader = async function(opts){
   main.addEventListener('pointerdown', e=>{
     const t = e.target.closest('[data-k]'); if(!t) return;
     cancelLong();
-    R.long = setTimeout(()=>{ R.long = null; R.suppress = true; const [s, a] = t.dataset.k.split(':').map(Number); select(t.dataset.k); M.haptic(18); ayahSheet(s, a, 'tafsir'); }, 520);
+    R.long = setTimeout(()=>{ R.long = null; R.suppress = true; const [s, a] = t.dataset.k.split(':').map(Number); select(t.dataset.k); M.haptic(18); if(R.mode !== 'pages') ayahSheet(s, a, 'tafsir'); }, 520);
   });
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>main.addEventListener(ev, cancelLong));
   main.addEventListener('contextmenu', e=>e.preventDefault());
@@ -866,11 +897,14 @@ M.openReader = async function(opts){
     }
     if(R.suppress){ R.suppress = false; return; }
     if(R.pager && R.pager.wasDrag) return;
+    /* on the page a tap brings the header or takes it away (a picked verse is let go first); the verse is picked by a long press */
+    if(R.mode === 'pages'){ if(R.sel) select(null); else setImm(!R.imm); M.haptic(6); return; }
     const t = e.target.closest('[data-k]');
     if(t){ select(R.sel === t.dataset.k ? null : t.dataset.k); M.haptic(6); }
     else if(R.sel) select(null);
-    else { R.imm = !R.imm; root.classList.toggle('imm', R.imm); }
+    else setImm(!R.imm);
   });
+  function setImm(v){ R.imm = v; root.classList.toggle('imm', v); }
 
   /* ---- mode switching ---- */
   function switchMode(){
@@ -882,6 +916,8 @@ M.openReader = async function(opts){
   }
   function mount(s, a){
     main.innerHTML = ''; R.pager = null; R.sc = null;
+    setImm(R.mode === 'pages' && !R.sel);
+    if(R.mode === 'pages' && !M.store.get('rdHint', 0)){ M.store.set('rdHint', 1); M.toast('اضغط الصفحة لإظهار الأدوات، واضغط مطولًا على الآية لخياراتها', 4200); }
     if(R.mode === 'pages'){
       doLayout();
       R.pager = makePager(main, PO(s, a)); onPage(PO(s, a));

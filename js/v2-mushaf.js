@@ -125,12 +125,14 @@ const EDS = [
   {id:'k41c', name:'مصحف المدينة ١٤٤١هـ بالتلوين', desc:'طبعة مجمّع الملك فهد (الخط العثماني للخطاط عثمان طه) بألوان أحكام التجويد، وتتكيّف ألوانها مع المظهر الليلي.', cover:['#1f7a4d', '#0f3d2a'], ring:'#e0c070'},
   {id:'k41p', name:'مصحف المدينة ١٤٤١هـ بدون تلوين', desc:'الطبعة نفسها بحبر واحد هادئ، وهي الطبعة الافتراضية للتطبيق.', cover:['#b08a35', '#6e5518'], ring:'#fff3cf'},
   {id:'k05', name:'مصحف المدينة ١٤٠٥هـ', desc:'الطبعة التاريخية لمجمّع الملك فهد بخط QCF الإصدار الأول؛ توزيع الأسطر فيها يختلف قليلًا عن طبعة ١٤٤١هـ.', cover:['#7a2233', '#3d0f1a'], ring:'#e8c9a0'},
+  {id:'naskh', name:'المصحف بخط النسخ الواضح', desc:'نص المصحف مشكولًا بخط النسخ الواضح الكبير، في صفحات بتقسيم مصحف المدينة نفسه (٦٠٤ صفحات). لا يحتاج تنزيلًا.', cover:['#0f6a72', '#07343a'], ring:'#e6c77a'},
   {id:'text', name:'النص العثماني (تمرير طولي)', desc:'آيات المصحف بالرسم العثماني برواية حفص عن عاصم في قائمة تمرير طويلة مع الترجمة والنقل الحرفي. لا يحتاج تنزيلًا إضافيًا.', cover:['#33475b', '#16202b'], ring:'#cfd8e3'}
 ];
 const modeOf = ()=>M.cfg.readMode === 'scroll' ? 'text' : (M.qcf.ED[M.cfg.mfEd] ? M.cfg.mfEd : 'k41p');
 
 function thumb(ed){
   const box = h('div.mf-th', {style:'--c1:'+ed.cover[0]+';--c2:'+ed.cover[1]+';--rg:'+ed.ring}, h('div.mf-pg', h('span.mf-orn', M.ic('s:mushaf'))));
+  if(ed.id === 'naskh'){ box.firstChild.replaceChildren(h('div.mf-tx.mf-nk', 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ')); return box; }
   if(ed.id === 'text'){ box.firstChild.replaceChildren(h('div.mf-tx.qfont', 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ')); return box; }
   (async()=>{
     try{
@@ -158,7 +160,7 @@ M.openMushafEditions = function(){
     try{
       if(ed.id === 'text'){ M.save('readMode', 'scroll'); M.toast('تم اختيار النص العثماني'); }
       else {
-        if(ed.id !== 'k41p'){ try{ await M.qcf.loadEd(); }catch(e){ M.toast('تعذّر تحميل بيانات هذه الطبعة — تحقق من الاتصال'); return; } }
+        if(ed.id !== 'k41p' && ed.id !== 'naskh'){ try{ await M.qcf.loadEd(); }catch(e){ M.toast('تعذّر تحميل بيانات هذه الطبعة — تحقق من الاتصال'); return; } }
         M.qcf.setEdition(ed.id); M.save('readMode', 'pages'); if(ed.id === 'k41c') M.save('mfTaj', true); M.emit('mf:taj');
         M.toast('تم اختيار: '+ed.name);
       }
@@ -175,7 +177,7 @@ M.openMushafEditions = function(){
     await refreshStats(); draw();
   }
   function card(ed){
-    const cur = modeOf() === ed.id, real = ed.id !== 'text', S = stats[ed.id], def = real ? M.qcf.ED[ed.id] : null;
+    const cur = modeOf() === ed.id, real = ed.id !== 'text' && ed.id !== 'naskh', S = stats[ed.id], def = real ? M.qcf.ED[ed.id] : null;
     const full = real && S && S.count >= def.fonts;
     const bar = h('i'), lab = h('div.small.muted.mf-st');
     let status = 'جارٍ الفحص…';

@@ -148,8 +148,6 @@ S.audio = {title:'الملفات الصوتية', build(b){
   b.append(h('div.list.card', M.item({icon:'t:apps', title:'دائرة التشغيل والمشغّل', sub:'التصغير التلقائي، الحافة، الشفافية', onClick:()=>M.openNavbarCfg && M.openNavbarCfg('np'), trail:M.ic('fwd')})));
   b.append(sec('الوضع الصامت'));
   b.append(h('div.list.card', row('كتم الملفات الصوتية', 'لا تُشغَّل تسجيلات الأذكار والتذكيرات داخل التطبيق', sw('audioMute', false))));
-  b.append(sec('تكرار الأدعية'));
-  b.append(h('div.list.card', row('تكرار الأدعية', 'في أذكار الصباح والمساء يُحتسب عدّ بعض الأدعية (١٠٠) بملف صوتي واحد', sw('audioRepeat', true))));
   b.append(sec('سرعة التشغيل'));
   b.append(M.chips([[0.75, '٠٫٧٥×'], [1, '١×'], [1.25, '١٫٢٥×'], [1.5, '١٫٥×']], M.cfg.audioSpeed || 1, v=>M.save('audioSpeed', +v)));
   b.append(note('تُطبَّق السرعة على تسجيلات الأذكار والمكتبة الصوتية.'));
@@ -165,10 +163,16 @@ S.lang = {title:'تغيير اللغة', build(b){
 
 /* ---- fonts & numbers ---- */
 S.fonts = {title:'الخط والأرقام', build(b){
-  const prev = h('div.card.pad.qfont', {style:'text-align:center;line-height:2.2;font-size:'+(1.3 * (M.cfg.fontScale || 1))+'rem'}, 'اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ');
+  const prev = h('div.card.pad.qfont.dua-prev', {style:'text-align:center;line-height:2.2;font-size:'+(1.3 * (M.cfg.fontScale || 1))+'rem'}, 'اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ');
   b.append(prev);
   b.append(sec('حجم الخط'));
   b.append(M.chips([[0.9, 'صغير'], [1, 'متوسط'], [1.12, 'كبير'], [1.28, 'كبير جدًا']], M.cfg.fontScale || 1, v=>{ M.save('fontScale', +v); prev.style.fontSize = (1.3 * +v)+'rem'; }));
+  b.append(sec('خط الأذكار والأدعية'));
+  b.append(M.chips([['', 'أميري القرآن'], ['naskh', 'نسخ واضح'], ['kufi', 'كوفي'], ['ruqaa', 'رقعة']], M.cfg.duaFont || '', v=>{ M.save('duaFont', v); M.applyTheme(); }));
+  if(M.lang === 'ar'){
+    b.append(sec('خط الواجهة'));
+    b.append(M.chips([['', 'نسخ واضح (افتراضي)'], ['readex', 'ريدكس'], ['messiri', 'المسيري'], ['kufi', 'ريم كوفي']], M.cfg.uiFont || '', v=>{ M.save('uiFont', v); M.applyTheme(); }));
+  }
   b.append(h('div.list.card', {style:'margin-top:14px'},
     M.lang !== 'ar' ? null : row('الأرقام', 'تُطبَّق على كل شاشات التطبيق', M.seg([['hindi', '\u200Bعربية ١٢٣'], ['latin', '\u200BEnglish 123']], M.cfg.digits, v=>{ M.save('digits', v); M.refreshScreen && M.refreshScreen(); })),
     row('نظام الوقت', '١٢ ساعة أو ٢٤ ساعة', M.seg([['0', '١٢ ساعة'], ['1', '٢٤ ساعة']], M.cfg.h24 ? '1' : '0', v=>{ M.save('h24', v === '1'); pv(); M.refreshScreen && M.refreshScreen(); }))));
@@ -353,7 +357,8 @@ M.heroPhotoEl = function(){
   if(x == null){ x = 50; y = c.heroImgPos === 'top' ? 0 : c.heroImgPos === 'bottom' ? 100 : 50; }
   const z = fit ? 1 : (c.heroZoom || 1);
   if(fit){ x = 50; y = 50; }
-  return h('div.hero-photo'+(fit ? '.fit' : ''), {style:'opacity:'+(c.heroImgOp != null ? c.heroImgOp : .45)},
+  const shade = c.heroShade != null ? c.heroShade : 1;
+  return h('div.hero-photo'+(fit ? '.fit' : '')+(c.heroSide === false ? '.noside' : '')+(c.heroBase === 'white' ? '.onwhite' : ''), {style:'opacity:'+(c.heroImgOp != null ? c.heroImgOp : .45)+';--hero-shade:'+shade},
     fit ? h('div.hero-photo-b', {style:'background-image:url("'+c.heroImg+'")'}) : null,
     h('div.hero-photo-i', {style:'background-image:url("'+c.heroImg+'");background-size:'+(fit ? 'contain' : 'cover')+';background-position:'+x+'% '+y+'%;transform:scale('+z+');transform-origin:'+x+'% '+y+'%'}));
 };
@@ -410,6 +415,24 @@ S.heroimg = {title:'صورة بطاقة الصلاة', build(b){
   const mark = ()=>M.$$('.hero-th', gal).forEach(x=>x.classList.toggle('on', M.cfg.heroImg === 'img/hero/'+x.dataset.i+'.webp'));
   for(let i = 1; i <= 34; i++) gal.append(h('button.hero-th', {dataset:{i}, 'aria-label':'صورة '+i, style:'background-image:url("img/hero/t'+i+'.webp")', onclick:()=>{ M.save({heroImg:'img/hero/'+i+'.webp', heroPX:50, heroPY:50, heroZoom:1}); draw(); syncCtl(); mark(); M.haptic && M.haptic(8); }}));
   b.append(h('div.section-h', 'صور جاهزة'), gal); mark();
+  /* the card's colour, and the shading over the photo (one switch closes it whole and brings it back) */
+  const shadeBox = h('div');
+  const drawShade = ()=>{
+    const c = M.cfg, sh = c.heroShade != null ? c.heroShade : 1, side = c.heroSide !== false, on = side || sh > 0;
+    const val = h('b.num', M.n(Math.round(sh * 100)) + '٪');
+    shadeBox.replaceChildren(h('div.section-h', 'لون البطاقة والكلام'),
+      M.seg([['accent', 'اللون الأساسي'], ['white', 'أبيض']], c.heroBase === 'white' ? 'white' : 'accent', v=>{ M.save('heroBase', v); draw(); }),
+      note('الأساسي: بطاقة بلون التطبيق وكلام أبيض. أبيض: بطاقة بيضاء وكلام بلون التطبيق.'),
+      h('div.section-h', 'التظليل'),
+      h('div.list.card',
+        row('التظليل فوق الصورة', on ? 'يبقي الكلام واضحًا' : 'متوقف — الصورة كما هي', M.switchEl(on, v=>{
+          if(v){ const was = M.cfg.heroShadeWas; M.save({heroSide:M.cfg.heroSideWas !== false, heroShade:was > 0 ? was : 1}); }
+          else M.save({heroSideWas:M.cfg.heroSide !== false, heroShadeWas:sh, heroSide:false, heroShade:0});
+          draw(); drawShade(); })),
+        row('تظليل الجانب', 'تتلاشى الصورة تدريجيًا في أحد الجانبين', M.switchEl(side, v=>{ M.save('heroSide', v); draw(); drawShade(); })),
+        row('قوة التعتيم فوق الصورة', 'صفر = بلا تعتيم', h('div.row-flex.gap-s', h('input', {type:'range', min:0, max:1, step:.05, value:sh, oninput:e=>{ M.save('heroShade', +e.target.value); val.textContent = M.n(Math.round(+e.target.value * 100)) + '٪'; draw(); }}), val))));
+  };
+  drawShade(); b.append(shadeBox);
   b.append(h('div.list.card', {style:'margin-top:12px'},
     row('وضوح الصورة', '', h('input', {type:'range', min:.1, max:1, step:.05, value:M.cfg.heroImgOp != null ? M.cfg.heroImgOp : .45, oninput:e=>{ M.save('heroImgOp', +e.target.value); draw(); }})),
     row('تكبير الصورة', '', zoom)),

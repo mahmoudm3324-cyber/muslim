@@ -17,19 +17,44 @@ function dateLine(now, hj){
   const f = M.cfg.dateFmt || 'both';
   return f === 'hijri' ? [hi] : f === 'greg' ? [h('span.badge.gold', M.WEEKDAYS[now.getDay()]+' '+M.n(now.getDate())+' '+M.GMONTHS[now.getMonth()]+' '+M.n(now.getFullYear()))] : [hi, gr];
 }
-/* greeting under «السلام عليكم»: follows the prayer times of the day, not fixed clock hours */
-function greet(){
-  try{
-    const now = new Date(), t = M.prayerTimes(now), x = now.getTime();
-    if(x < t.fajr) return 'ليلة مباركة';
-    if(x < t.sunrise) return 'فجر مبارك';
-    if(x < t.dhuhr - 20 * 60000) return 'صباح الخير';
-    if(x < t.asr) return now.getDay() === 5 ? 'جمعة مباركة' : 'نهارك مبارك';
-    if(x < t.maghrib) return 'عصر مبارك';
-    if(x < t.isha) return 'مساء الخير';
-    return 'ليلة مباركة';
-  }catch(e){ const hr = new Date().getHours(); return hr < 5 ? 'ليلة مباركة' : hr < 12 ? 'صباح الخير' : hr < 17 ? 'نهارك مبارك' : hr < 20 ? 'مساء الخير' : 'ليلة مباركة'; }
+/* the line under «السلام عليكم ورحمة الله»: each owner picks what it says (cfg.greetMode, cfg.greetText) — as in the native app (Greeting.kt) */
+const GREET_MODES = [['time', 'صباح الخير ومساء الخير'], ['dua', 'أدعية متنوعة'], ['dhikr', 'أذكار متنوعة'], ['adhkar', 'أذكار الصباح والمساء'], ['custom', 'عبارة من اختياري']];
+const GREET_DUA = [['رَبِّ اشْرَحْ لِي صَدْرِي', 'طه: ٢٥'], ['رَبِّ زِدْنِي عِلْمًا', 'طه: ١١٤'], ['رَبَّنَا تَقَبَّلْ مِنَّا', 'البقرة: ١٢٧'],
+  ['رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً', 'البقرة: ٢٠١'], ['رَبِّ اغْفِرْ لِي وَلِوَالِدَيَّ', 'نوح: ٢٨'],
+  ['اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَافِيَةَ', 'رواه أبو داود — صحيح'], ['يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ', 'رواه الترمذي — حسن']];
+const GREET_DHIKR = [['سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', 'متفق عليه'], ['سُبْحَانَ اللَّهِ الْعَظِيمِ', 'متفق عليه'], ['لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', 'متفق عليه'],
+  ['أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ', 'رواه البخاري'], ['الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ', 'الفاتحة: ٢'],
+  ['لَا إِلَهَ إِلَّا اللَّهُ', 'رواه الترمذي — حسن'], ['حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ', 'آل عمران: ١٧٣']];
+function greeting(mode){
+  mode = mode || M.cfg.greetMode || 'time';
+  const now = new Date();
+  const between = (from, to, a, b)=>{ try{ const t = M.prayerTimes(now), x = now.getTime(); return x >= t[from] && x < t[to]; }catch(e){ const hr = now.getHours(); return hr >= a && hr < b; } };
+  const turn = Math.floor(now.getTime() / 3600e3);
+  if(mode === 'dua') return GREET_DUA[turn % GREET_DUA.length];
+  if(mode === 'dhikr') return GREET_DHIKR[turn % GREET_DHIKR.length];
+  if(mode === 'adhkar') return [between('fajr', 'asr', 4, 16) ? 'أصبحنا وأصبح الملك لله' : 'أمسينا وأمسى الملك لله', 'رواه مسلم'];
+  if(mode === 'custom'){ const t = String(M.cfg.greetText || '').trim(); return t ? [t, ''] : greeting('time'); }
+  return [between('fajr', 'dhuhr', 4, 12) ? 'صباح الخير' : 'مساء الخير', ''];
 }
+function paintGreet(el){
+  const [t, src] = greeting(), g = el.querySelector('.greet'), s = el.querySelector('.greet-src');
+  if(g){ if(g.textContent !== t) g.textContent = t; g.classList.toggle('long', t.length > 18); }
+  if(s){ if(s.textContent !== src) s.textContent = src; s.hidden = !src; }
+}
+M.openGreeting = function(){
+  const box = h('div.col-flex.greet-sheet');
+  const draw = ()=>{
+    const cur = M.cfg.greetMode || 'time';
+    const redraw = ()=>{ const el = document.getElementById('screen-home'); if(el) paintGreet(el); };
+    box.replaceChildren(...[h('div.small.muted', 'تظهر تحت «السلام عليكم ورحمة الله». اختر ما تحب.'),
+      ...GREET_MODES.map(([id, name])=>{ const [t, src] = greeting(id);
+        return h('button.greet-opt' + (cur === id ? '.on' : ''), {'aria-pressed':String(cur === id), onclick:()=>{ M.save('greetMode', id); M.haptic && M.haptic(6); redraw(); draw(); }},
+          h('div.grow', h('b', name), h('small', id === 'custom' && !String(M.cfg.greetText || '').trim() ? 'اكتب عبارتك في الأسفل' : t + (src ? ' — ' + src : ''))), cur === id ? M.ic('check') : null); }),
+      cur === 'custom' ? h('input.field', {value:M.cfg.greetText || '', maxLength:60, placeholder:'اكتب عبارتك (مثل: بارك الله في يومك)', oninput:e=>{ M.save('greetText', e.target.value); redraw(); }}) : null].filter(Boolean));
+  };
+  draw();
+  M.sheet({title:'التحية في الرئيسية', content:box});
+};
 
 M.screens.home = {
   icon:'s:home', label:'الرئيسية',
@@ -37,10 +62,12 @@ M.screens.home = {
     el.innerHTML = '';
     const now = new Date(), hj = M.hijri(now), B = M.cfg.homeBlocks || {};
     el.append(h('div.page-top.home-top',
-      h('div', h('div.sub', 'السلام عليكم'+(M.cfg.userName ? ' يا '+M.cfg.userName : '')), h('h1.greet', greet()),
+      h('div', h('div.sub', 'السلام عليكم ورحمة الله'+(M.cfg.userName ? ' يا '+M.cfg.userName : '')), h('h1.greet', {role:'button', tabindex:0, title:'تخصيص التحية', onclick:()=>M.openGreeting()}), h('div.greet-src.tiny.muted'),
         h('div.date-line', ...dateLine(now, hj))),
       h('div.row-flex.gap-s', h('button.icon-btn.tonal', {'aria-label':'بحث', onclick:()=>M.openSearch()}, M.ic('search')), h('button.icon-btn.tonal', {'aria-label':'الخلفية والمظهر', onclick:()=>M.openSettings('look')}, M.ic('palette')),
         h('button.icon-btn.tonal', {'aria-label':'الإعدادات', onclick:()=>M.openSettings()}, M.ic('settings')))));
+
+    paintGreet(el);
 
     /* short notices that need the user (travel, reminders that may not arrive…) — v2-system.js */
     if(M.homeNotices) try{ M.homeNotices().forEach(n=>el.append(n)); }catch(e){ console.error(e); }
@@ -50,7 +77,9 @@ M.screens.home = {
       M.SICONS.sunlow = M.SICONS.sunlow || '<path d="M7.5 15.5a4.5 4.5 0 0 1 9 0Z"/><path d="M12 5.4a1 1 0 0 1 1 1v1.6a1 1 0 0 1-2 0V6.4a1 1 0 0 1 1-1Zm6.1 2.4a1 1 0 0 1 0 1.4l-1.1 1.1a1 1 0 1 1-1.4-1.4l1.1-1.1a1 1 0 0 1 1.4 0Zm-12.2 0a1 1 0 0 1 1.4 0l1.1 1.1a1 1 0 0 1-1.4 1.4L5.9 9.2a1 1 0 0 1 0-1.4Z"/><path d="M3 17.3h18v1.6H3z"/>';
       M.SICONS.sunset = M.SICONS.sunset || '<path d="M6.3 15a5.7 5.7 0 0 1 11.4 0Z"/><path d="M2.5 16.3h19v1.6h-19z"/><path d="M12 22.2 8.6 19h6.8Z"/><path d="M11.3 4.4h1.4v2.5h-1.4zM18.15 6.66l.99.99-1.77 1.77-.99-.99zM4.86 7.65l.99-.99 1.77 1.77-.99.99z"/>';
     }
-    if(B.prayer !== false){
+    /* the next prayer and the day's times are two cards (the times followed the prayer card before they had their own) */
+    const showP = B.prayer !== false, showT = B.times === undefined ? showP : B.times !== false;
+    if(showP || showT){
       const info = M.nextPrayer(new Date());
       const nm = h('div.nx-n.title-font'), tm = h('div.nx-t.small'), cd = h('div.cd.num'), bar = h('i'), cap = h('div.small.muted', 'الصلاة القادمة');
       let focus = null, focusT = null; // a prayer picked from the row below: the card shows it for a few seconds
@@ -58,7 +87,7 @@ M.screens.home = {
         h('div.hero-top', h('div.hero-nm', cap, nm), h('div.cd-wrap', cd)), tm,
         h('div.bar.hero-bar', bar), (M.heroImg ? M.heroImg('home') : null));
       const tick = ()=>{
-        const g = el.querySelector('.greet'); if(g){ const gt = greet(); if(g.textContent !== gt) g.textContent = gt; }
+        paintGreet(el);
         if(focus){
           const pt = M.prayerTimes(new Date())[focus], d = pt - new Date();
           cap.textContent = d > 0 ? 'باقي على' : 'مضى على';
@@ -74,11 +103,11 @@ M.screens.home = {
         cd.textContent = M.n(M.fmtDur(n.next.t - new Date())); bar.style.width = Math.max(2, Math.min(100, (1 - (n.next.t - new Date()) / total) * 100))+'%';
       };
       tick(); if(M._homeTick) M._homeTick(); M._homeTick = M.every(()=>{ if(M.curTab !== 'home' || !hero.isConnected){ return; } tick(); });
-      el.append(hero);
+      if(showP) el.append(hero);
       const t = info.times; const rowT = h('div.home-times');
       ['fajr','dhuhr','asr','maghrib','isha'].forEach(k=>{
         const lbl = M.prayerLabel(k, new Date()), tm = h('div.small.bold.num', M.fmt(t[k]).replace(/\s?[صم]$/, ''));
-        const cell = h('div.ht'+(info.next.k === k ? '.next' : ''), {role:'button', tabindex:0, 'aria-label':lbl+' '+M.fmt(t[k])}, h('div.ht-ic', M.ic('s:'+HT_IC[k])), h('div.tiny.muted', lbl), tm);
+        const cell = h('div.ht'+(info.next.k === k ? '.next' : ''), {role:'button', tabindex:0, 'aria-label':lbl+' '+M.fmt(t[k])}, M.cfg.homeIcons === false ? null : h('div.ht-ic', M.ic('s:'+HT_IC[k])), h('div.tiny.muted', lbl), tm);
         // tap: the big card above shows how long until this prayer (or since it) for a few seconds
         const tap = ()=>{
           clearTimeout(focusT); M.$$('.ht', rowT).forEach(x=>x.classList.remove('sel'));
@@ -89,7 +118,7 @@ M.screens.home = {
         cell.addEventListener('click', tap); cell.addEventListener('keydown', e=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); tap(); } });
         rowT.append(cell);
       });
-      el.append(h('div.card.pad.ht-card', rowT));
+      if(showT) el.append(h('div.card.pad.ht-card', rowT));
     }
 
     /* progress */
@@ -152,6 +181,7 @@ function pg(label, pct, txt, fn){
 
 /* ---------------- tab bar ---------------- */
 const TAB_IDS = ['home','quran','prayer','adhkar','more'];
+let lensWatch = null;
 function buildTabbar(){
   const nav = M.$('#tabbar'); nav.innerHTML = '';
   const bar = h('div.bar'); const lens = h('div.lens'); bar.append(lens);
@@ -164,14 +194,17 @@ function buildTabbar(){
   M.$$('#tabbar .tab').forEach(t=>t.classList.toggle('on', !!M.curTab && t.dataset.tab === M.curTab));
   M.navbarAfterBuild && M.navbarAfterBuild(nav, bar);
   moveLens(false);
+  // the items change width when a font arrives, the language or the window changes: the pill follows
+  if(window.ResizeObserver){ if(lensWatch) lensWatch.disconnect(); lensWatch = new ResizeObserver(()=>moveLens(false)); lensWatch.observe(bar); M.$$('#tabbar .tab').forEach(t=>lensWatch.observe(t)); }
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>moveLens(false));
 }
 M.buildTabbar = buildTabbar;
 function moveLens(animate){
   const bar = M.$('#tabbar .bar'), lens = M.$('#tabbar .lens'), t = M.$('#tabbar .tab.on'); if(!bar || !lens) return;
   lens.classList.toggle('none', !t);   // the current tab may not be on the bar at all
   if(!t) return;
-  const br = bar.getBoundingClientRect(), tr = t.getBoundingClientRect();
-  lens.style.setProperty('--lens-w', tr.width+'px'); lens.style.setProperty('--lens-x', (tr.left - br.left)+'px');
+  // layout positions, not screen ones: the bar may be shrunk (a transform) while this runs
+  lens.style.setProperty('--lens-w', t.offsetWidth+'px'); lens.style.setProperty('--lens-x', t.offsetLeft+'px');
   if(animate){ lens.classList.remove('moving'); void lens.offsetWidth; lens.classList.add('moving'); }
 }
 M.moveLens = moveLens;

@@ -42,6 +42,8 @@ M.baseFontScale = function(){
 M.applyTheme = function(){
   const skin = M.resolveSkin(), theme = M.resolveTheme(), dark = theme !== 'light';
   root.dataset.skin = skin; root.dataset.theme = theme; root.dataset.anim = M.cfg.anim ? 'on' : 'off'; root.dataset.astyle = M.cfg.animStyle || 'default';
+  if(M.cfg.uiFont) root.dataset.uifont = M.cfg.uiFont; else delete root.dataset.uifont;
+  if(M.cfg.duaFont) root.dataset.duafont = M.cfg.duaFont; else delete root.dataset.duafont;
   M.applyEdge && M.applyEdge();
   /* the phone's own text size, Reduce Transparency and Increase Contrast (window.__sys from the iPhone app, or the browser's media queries)
      apply while the user has not set these in the app */
@@ -139,7 +141,7 @@ M.applyBg = function(){
     const n = +type.slice(5) || 0, src = n ? 'img/live/v' + n + '.mp4' : 'img/bg/bg9.mp4', poster = n ? 'img/live/v' + n + '.jpg' : 'img/bg/bg9.jpg';
     if(!vid){ vid = M.h('video#bg-vid', {muted:true, loop:true, autoplay:true, playsinline:true, preload:'auto'}); vid.muted = true; bg.insertBefore(vid, img); }
     if(vid.getAttribute('src') !== src){ vid.poster = poster; vid.src = src; }
-    vid.style.display = ''; vid.play && vid.play().catch(()=>{}); css = 'x';
+    vid.style.display = ''; if(M.cfg.bgMove === false){ vid.autoplay = false; vid.pause(); } else if(vid.play) vid.play().catch(()=>{}); css = 'x';
   } else if(vid){ vid.pause(); vid.style.display = 'none'; }
   img.style.backgroundImage = css && css !== 'x' ? css : 'none';
   img.style.backgroundSize = size; img.style.backgroundRepeat = repeat;
