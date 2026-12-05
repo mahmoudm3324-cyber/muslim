@@ -298,6 +298,7 @@ function customCards(){
   return (M.cfg.customCards || []).map(c=>h('div.card.pad.state-card', h('div.small.muted', c.title), h('div.qfont', {style:'line-height:2'}, c.text)));
 }
 M.HOME_ORDER = [
+ ['ramadan', 'رمضان', 'تظهر في شهر رمضان: العدّاد وصلوات اليوم والورد'],
  ['prayer', 'الصلاة القادمة', 'العد التنازلي وصورة البطاقة'], ['times', 'مواقيت اليوم', 'الصلوات الخمس في صف'], ['time', 'وقت العبادة', 'أذكار وعبادات الوقت الحالي'], ['worship', 'عبادات اليوم', 'قائمة تُعلَّم'], ['quranc', 'تابع القراءة', 'آخر صفحة قرأتها'], ['quick', 'اختصاراتي', ''],
  ['progress', 'تقدّم اليوم', 'محاسبة وأذكار وورد'], ['occasion', 'المناسبات', 'رمضان والعيدان'], ['duaday', 'دعاء اليوم', 'دعاء جديد كل يوم بمصدره'], ['ayah', 'آية اليوم', ''],
  ['dhikr', 'ذكر اليوم', ''], ['hadith', 'حديث اليوم', ''], ['state', 'الحالة', 'مناسبة اليوم'],
@@ -308,10 +309,10 @@ M.HOME_ORDER = [
 ];
 const OFF = ['state', 'date', 'prayergrid', 'audio', 'calstrip', 'stats', 'trackweek', 'counter', 'myduas', 'loved'];
 M.homeOn = k=>{ const B = M.cfg.homeBlocks || {}; return B[k] === undefined ? (k === 'times' ? M.homeOn('prayer') : !OFF.includes(k)) : B[k] !== false; };
-const BUILD = {duaday:()=>M.duaDayCard ? M.duaDayCard() : null, occasion:occasionCard, worship:checklistCard, time:timeCard, state:stateCard, date:dateCard, prayergrid:prayerGridCard, audio:audioCard, quranc:quranCard, calstrip:calStripCard, stats:statsCard, trackweek:trackWeekCard, counter:counterCard, myduas:myDuasCard, loved:lovedCard};
+const BUILD = {ramadan:()=>M.ramadanCard ? M.ramadanCard() : null, duaday:()=>M.duaDayCard ? M.duaDayCard() : null, occasion:occasionCard, worship:checklistCard, time:timeCard, state:stateCard, date:dateCard, prayergrid:prayerGridCard, audio:audioCard, quranc:quranCard, calstrip:calStripCard, stats:statsCard, trackweek:trackWeekCard, counter:counterCard, myduas:myDuasCard, loved:lovedCard};
 
 /* ---- home ordering ---- */
-M.homeOrder = ()=>{ const o = (M.cfg.homeOrder || []).filter(k=>M.HOME_ORDER.some(x=>x[0] === k)); if(!o.includes('times') && o.includes('prayer')) o.splice(o.indexOf('prayer') + 1, 0, 'times'); M.HOME_ORDER.forEach(([k])=>{ if(!o.includes(k)) o.push(k); }); if(M.cfg.worshipTop){ o.splice(o.indexOf('worship'), 1); o.unshift('worship'); } return o; };
+M.homeOrder = ()=>{ const o = (M.cfg.homeOrder || []).filter(k=>M.HOME_ORDER.some(x=>x[0] === k)); if(!o.includes('times') && o.includes('prayer')) o.splice(o.indexOf('prayer') + 1, 0, 'times'); if(o.length && !o.includes('ramadan')) o.unshift('ramadan'); M.HOME_ORDER.forEach(([k])=>{ if(!o.includes(k)) o.push(k); }); if(M.cfg.worshipTop){ o.splice(o.indexOf('worship'), 1); o.unshift('worship'); } return o; };
 function reorder(el){
   const kids = Array.from(el.children), g = {};
   const put = (k, n)=>{ n.dataset.ck = k; (g[k] = g[k] || []).push(n); };

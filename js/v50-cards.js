@@ -96,6 +96,7 @@ function stage(key){
   if(home && !home.querySelector('[data-ck]') && M.screens.home) try{ M.screens.home.build(home); }catch(e){}
   const keys = key ? [key] : ['prayer', 'times'];
   keys.forEach(k=>{ if(home) home.querySelectorAll('[data-ck="' + k + '"]').forEach(n=>{ const c = n.cloneNode(true); c.removeAttribute('id'); box.append(c); }); });
+  if(!box.childElementCount && key === 'ramadan' && M.ramadanCard) box.append(M.ramadanCard(true));
   if(!box.childElementCount) box.append(h('div.card.pad', {dataset:{ck:key || ''}}, h('b', nameOf(key) || 'معاينة البطاقة'), h('div.small.muted', 'هكذا يظهر الكلام فوق البطاقة بهذه الإعدادات')));
   return box;
 }
@@ -128,7 +129,9 @@ function hidden(redraw){
 }
 function move(key, d){
   const a = M.homeOrder(), i = a.indexOf(key); if(i < 0) return;
-  let j = i + d; while(j >= 0 && j < a.length && !M.homeOn(a[j])) j += d;
+  // past the cards that are not on screen: the hidden ones, and Ramadan's outside the month
+  const gone = k=>!M.homeOn(k) || (k === 'ramadan' && M.hijri(new Date()).m !== 9);
+  let j = i + d; while(j >= 0 && j < a.length && gone(a[j])) j += d;
   if(j < 0 || j >= a.length){ M.toast(d < 0 ? 'هي أول بطاقة' : 'هي آخر بطاقة'); return; }
   a.splice(i, 1); a.splice(j, 0, key); M.save('homeOrder', a); M.refreshScreen && M.refreshScreen('home');
 }

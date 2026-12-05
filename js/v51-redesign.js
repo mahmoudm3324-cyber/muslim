@@ -184,7 +184,7 @@ function friday(body){
       if(n + 1 === goal){ M.toast('بلغت هدفك، زادك الله فضلًا'); if(isFri && M.T) safe(()=>M.T.check(new Date(), 'fri_salawat', true)); }
       paint();
     }}, h('b.num', M.n(n)), h('small', 'من '+M.n(goal)));
-    count.style.setProperty('--p', Math.min(100, n / goal * 100)+'%');
+    count.style.setProperty('--r5-pct', Math.min(100, n / goal * 100)+'%');
     const [text, ref] = QDUAS[q];
     const rem = [['kahf_eve', 'ليلة الجمعة', 'بعد مغرب الخميس'], ['kahf', 'سورة الكهف', 'صباح الجمعة'], ['fri_salawat', 'الصلاة على النبي ﷺ', 'قبل صلاة الجمعة'], ['ijaba', 'ساعة الإجابة', 'قبل المغرب']];
     box.replaceChildren(
@@ -286,10 +286,11 @@ M.openShortcutsEditor = function(){
 /* ---------- Ramadan on the home screen: only in the month itself ---------- */
 const FIVE = [['fajr', 'الفجر'], ['dhuhr', 'الظهر'], ['asr', 'العصر'], ['maghrib', 'المغرب'], ['isha', 'العشاء']];
 let ramTimer = 0;
-function ramadanCard(){
+/* a home card like the others (js/ideas.js places and orders it); the card screens preview it in any month */
+function ramadanCard(preview){
   const hj = M.hijri(noon());
-  if(hj.m !== 9) return null;
-  const card = h('div.card.accent.pad.r5-ram');
+  if(hj.m !== 9 && !preview) return null;
+  const card = h('div.card.pad.r5-ram', {dataset:{ck:'ramadan'}});
   const key = ()=>'ram'+hj.y+':d'+hj.d;
   const label = h('span'), clock = h('b.num'), soon = h('small');
   function tick(){
@@ -308,7 +309,7 @@ function ramadanCard(){
     const ask = FIVE.filter(p=>t[p[0]] <= now && !log[p[0]]).pop();
     const goal = +M.cfg.wird || 4, read = ((M.QD && M.QD.pagesRead && M.QD.pagesRead[dayKey()]) || []).length, wird = deeds.quran || read >= goal;
     card.replaceChildren(
-      h('div.r5-row.between', h('b.title-font', 'رمضان كريم — اليوم '+M.n(hj.d)), h('button.r5-btn', {type:'button', onclick:()=>M.openRamadan()}, 'القسم')),
+      h('div.r5-row.between', h('b.title-font', hj.m === 9 ? 'رمضان كريم — اليوم '+M.n(hj.d) : 'رمضان — معاينة البطاقة'), h('button.r5-btn', {type:'button', onclick:()=>M.openRamadan()}, 'القسم')),
       h('div.r5-ram-cd', label, clock, soon),
       h('div.r5-five', ...FIVE.map(([k, n])=>h('button.r5-pray'+(prayed(k) ? '.on' : '')+(t[k] > now ? '.soon' : ''), {type:'button', 'aria-label':'صلاة '+n, 'aria-pressed':String(prayed(k)),
         onclick:()=>{ if(t[k] > now) return M.toast('لم يدخل وقت '+n+' بعد'); pray(k, !prayed(k)); }}, h('span', n), h('i', prayed(k) ? '✓' : ''), h('small.num', M.fmt(t[k]))))),
@@ -321,15 +322,12 @@ function ramadanCard(){
     tick();
   }
   paint();
-  clearInterval(ramTimer); ramTimer = setInterval(()=>{ if(!card.isConnected) return; tick(); }, 1000);
+  if(!preview){ clearInterval(ramTimer); ramTimer = setInterval(()=>{ if(!card.isConnected) return; tick(); }, 1000); }
   return card;
 }
-const home = M.screens && M.screens.home;
-if(home){
-  const build = home.build;
-  home.build = function(el){ const r = build.apply(this, arguments); safe(()=>{ const c = ramadanCard(); if(c) el.insertBefore(c, el.children[1] || null); }); return r; };
-  safe(()=>{ if(M.curTab === 'home' && M.hijri(noon()).m === 9) M.refreshScreen('home'); });
-}
+M.ramadanCard = ramadanCard;
+// the home page was drawn before this file loaded
+safe(()=>{ if(M.curTab === 'home' && M.homeOn('ramadan') && M.hijri(noon()).m === 9) M.refreshScreen('home'); });
 
 /* ---------- which page gets what ---------- */
 const DECOR = {nawafil, tasabih, tijan, ruqya2:ruqya, ibook, ad2:hisn, mushaf_editions:editions, radio:radioPage, hajj, friday, zakat, zakat2:zakat, settings};

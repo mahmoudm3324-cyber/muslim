@@ -167,7 +167,7 @@ M.realSky = function(root){
     ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, W, H);
     const screen = (el, az)=>{ const v = 1 - (el - tilt.y * .10 + .025) / 1.225, u = (az - tilt.x * .22) / (1.05 * aspect) + .5; return (u < -.1 || u > 1.1 || v < -.1 || v > 1.1) ? null : [u * W, v * H]; };
     const dot = (x, y, r, fill)=>{ ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fillStyle = fill; ctx.fill(); };
-    const glow = (x, y, r, inner, outer)=>{ const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, inner); g.addColorStop(1, outer); dot(x, y, r, g); };
+    const glow = (x, y, r, inner, outer)=>{ if(!(Number.isFinite(x) && Number.isFinite(y) && r > 0 && Number.isFinite(r))) return; const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, inner); g.addColorStop(1, outer); dot(x, y, r, g); };
     if(n > .05) STARS.forEach(s=>{
       const p = screen(s.el, wrap(s.az - sky.view + time * .0035)); if(!p) return;
       const a = n * Math.max(0, Math.min(1, s.el / .25)) * (.35 + .65 * s.mag) * (.62 + .38 * Math.sin(time * (1.4 + s.mag * 2.2) + s.tw));
