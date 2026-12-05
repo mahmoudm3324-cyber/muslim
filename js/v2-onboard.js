@@ -279,7 +279,7 @@ function build(mode){
       grid.querySelectorAll('.ob-pk').forEach(b=>{ const on = sel.includes(b.dataset.id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); };
     all.forEach(x=>grid.append(h('button.ob-pk', {dataset:{id:x[0]}, onclick:()=>{
       const i = sel.indexOf(x[0]);
-      if(i >= 0) sel.splice(i, 1); else { if(sel.length >= 8){ M.toast('اختر ٨ أقسام على الأكثر'); return; } sel.push(x[0]); }
+      if(i >= 0) sel.splice(i, 1); else { if(sel.length >= 12){ M.toast('اختر ١٢ قسمًا على الأكثر'); return; } sel.push(x[0]); }
       M.save('shortcuts', sel.slice()); paint(); M.haptic && M.haptic(6);
     }}, h('span.ob-pk-i', {html:M.icon(x[2])}), h('span.ob-pk-t', x[1]), h('span.ob-ck', {html:M.icon('check')}))));
     paint();

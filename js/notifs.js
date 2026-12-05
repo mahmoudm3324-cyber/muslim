@@ -31,6 +31,8 @@ const NF = [
   {id:'duarand', g:'adhkar', t:'دعاء عشوائي', ic:'heart', on:false, clock:'13:00', multi:true, custom:true, pool:['r_karb', 'r_hasbuna', 'r_tawakkul', 'r_istighfar1', 'r_istighfar2', 'r_kaffara', 'r_ahabb']},
   {id:'tijan', g:'adhkar', t:'تيجان الذكر السبعة', ic:'s:star8', on:false, clock:'09:00', multi:true, custom:true, pool:['r_dhikr1', 'r_tasbih1', 'r_dhikr2', 'r_tasbih2']},
   {id:'kahf', custom:true, g:'worship', t:'سورة الكهف يوم الجمعة', ic:'mosque', on:false, off:60, offLbl:'بعد الشروق بـ', offMax:300, pool:['r_salawat1', 'r_salawat2']},
+  {id:'kahf_eve', g:'worship', t:'ليلة الجمعة', ic:'mosque', on:false, off:30, offLbl:'بعد مغرب الخميس بـ', offMax:180, quiet:true},
+  {id:'fri_salawat', g:'worship', t:'الصلاة على النبي ﷺ يوم الجمعة', ic:'s:muhammad', on:false, off:60, offLbl:'قبل صلاة الجمعة بـ', offMax:240, quiet:true},
   {id:'ijaba', g:'worship', t:'ساعة الإجابة (الجمعة)', ic:'heart', on:false, off:90, offLbl:'بعد العصر بـ', offMax:180, quiet:true},
   {id:'fast_mon', g:'worship', t:'صيام الاثنين', ic:'moon', on:false, off:60, offLbl:'بعد المغرب (ليلة الصيام) بـ', offMax:300, pool:MON},
   {id:'fast_thu', g:'worship', t:'صيام الخميس', ic:'moon', on:false, off:60, offLbl:'بعد المغرب (ليلة الصيام) بـ', offMax:300, pool:THU},
@@ -123,7 +125,7 @@ M.PRAYER_DHIKR = PRAYER_DHIKR;
 /* ---- build the schedule ---- */
 /* the screen a reminder opens when tapped (see M.openDeep) */
 const OPEN = {challenges:'challenges', suhoor:'ramadan', iftar:'ramadan', duarand:'hal', lastthird:'qiyam', midnight:'qiyam', duha:'duha', morning:'morning', evening:'evening', sleep:'sleep', dhikr:'tasbih', salawat:'tasbih', tijan:'tijan',
-  kahf:'surah_18', ijaba:'duas', wird:'khatma', fast_mon:'fast_week', fast_thu:'fast_week', fast_white:'fast_white', fast_special:'calendar'};
+  kahf:'surah_18', kahf_eve:'friday', fri_salawat:'friday', ijaba:'duas', wird:'khatma', fast_mon:'fast_week', fast_thu:'fast_week', fast_white:'fast_white', fast_special:'calendar'};
 M.buildReminders = function(days){
   if(M.cfg.nfMaster === false) return [];
   const out = [], now = Date.now(), city = M.location().name;
@@ -175,6 +177,8 @@ M.buildReminders = function(days){
           continue;
         }
         case 'kahf': if(dow !== 5) continue; ts = t.sunrise.getTime() + off; title = 'يوم الجمعة'; body = 'سورة الكهف والإكثار من الصلاة على النبي ﷺ'; break;
+        case 'kahf_eve': if(dow !== 4) continue; ts = t.maghrib.getTime() + off; title = 'ليلة الجمعة'; body = 'اقرأ سورة الكهف وأكثر من الصلاة على النبي ﷺ'; break;
+        case 'fri_salawat': if(dow !== 5) continue; ts = t.dhuhr.getTime() - off; title = 'يوم الجمعة'; body = '«فَأَكْثِرُوا عَلَيَّ مِنَ الصَّلَاةِ فِيهِ» — رواه أبو داود'; break;
         case 'ijaba': if(dow !== 5) continue; ts = t.asr.getTime() + off; title = 'ساعة الإجابة'; body = 'آخر ساعة من يوم الجمعة — أكثر من الدعاء'; break;
         case 'challenges': { const cn = M.challengesNote ? M.challengesNote(day) : null; if(!cn) continue; ts = clock(c.clock || d.clock); title = cn.title; body = cn.body; break; }
         case 'suhoor': { if(M.hijri(day).m !== 9) continue; ts = t.fajr.getTime() - off; title = 'السحور'; body = '«تَسَحَّرُوا فَإِنَّ فِي السَّحُورِ بَرَكَةً» — الفجر ' + M.fmt(t.fajr); break; }

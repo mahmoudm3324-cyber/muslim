@@ -342,7 +342,7 @@ M.openReader = async function(opts){
         if(!dl || !dl.timeRemaining || dl.timeRemaining() < 20){ warmSoon(); return; }
       }
       /* the audio context costs a frame on first use: make it now, quietly */
-      if(!actx && M.cfg.qFlipSound !== false && !M.cfg.mute){ try{ const AC = window.AudioContext || window.webkitAudioContext; if(AC) actx = new AC(); }catch(e){} }
+      if(!actx && M.cfg.qFlipSound === true && !M.cfg.mute){ try{ const AC = window.AudioContext || window.webkitAudioContext; if(AC) actx = new AC(); }catch(e){} }
     }
     function trim(){ if(cache.size > 9){ for(const k of cache.keys()){ if(Math.abs(k - cur) > 3){ cache.delete(k); if(cache.size <= 9) break; } } } }
     function setT(on){ Object.values(slides).forEach(s=>s.style.transition = on ? (M.cfg.qFlip ? 'transform .42s cubic-bezier(.3,.1,.3,1)' : 'transform .26s cubic-bezier(.2,.8,.2,1)') : 'none'); }
@@ -446,13 +446,13 @@ M.openReader = async function(opts){
       lastDir = delta > 0 ? 1 : -1;
       if(SPm){
         if(book.active) book.cancel();
-        anim = true; if(M.cfg.qFlipSound !== false) paperSound();
+        anim = true; if(M.cfg.qFlipSound === true) paperSound();
         if(book.auto(delta > 0 ? 1 : -1)) return;
         anim = false;
       }
       if(curlOn() && !SPm){
         try{
-          anim = true; if(M.cfg.qFlipSound !== false) paperSound();
+          anim = true; if(M.cfg.qFlipSound === true) paperSound();
           const c = curl || (curl = M.mushafCurl.make(track, slides, ()=>layout));
           c.start(delta > 0 ? 1 : -1, layout.H * (.55 + Math.random() * .35), 0);
           c.finish(true, ()=>{ cur = np; dx = 0; c.stop(); setT(false); fill(); anim = false; onPage(PG(cur)); }, null);
@@ -460,7 +460,7 @@ M.openReader = async function(opts){
         }catch(e){ curlFail(e); }
       }
       anim = true; setT(true); dx = delta > 0 ? layout.W : -layout.W; place();
-      if(M.cfg.qFlipSound !== false) paperSound();
+      if(M.cfg.qFlipSound === true) paperSound();
       setTimeout(()=>{ if(anim) warmStep(null, np); }, 30);
       setTimeout(()=>{ cur = np; dx = 0; setT(false); fill(); anim = false; onPage(PG(cur)); flushPend(); }, M.cfg.qFlip ? 430 : 270);
     }
@@ -500,7 +500,7 @@ M.openReader = async function(opts){
       if(book.active){
         const dir = book.dir, go = dir > 0 ? (dx > W * .22 || (v > .5 && dx > 30)) : (dx < -W * .22 || (v < -.5 && dx < -30));
         if(go) lastDir = dir;
-        anim = true; if(go && M.cfg.qFlipSound !== false) paperSound();
+        anim = true; if(go && M.cfg.qFlipSound === true) paperSound();
         book.end(go);
         return;
       }
@@ -508,7 +508,7 @@ M.openReader = async function(opts){
         const dir = curl.dir, go = dir > 0 ? (dx > W * 0.2 || (v > 0.5 && dx > 30)) : (dx < -W * 0.2 || (v < -0.5 && dx < -30));
         const np = cur + (go ? dir : 0);
         if(go) lastDir = dir;
-        anim = true; if(go && M.cfg.qFlipSound !== false) paperSound();
+        anim = true; if(go && M.cfg.qFlipSound === true) paperSound();
         try{ curl.finish(go, ()=>{ cur = np; dx = 0; curl.stop(); setT(false); fill(); anim = false; if(go) onPage(PG(cur)); }, v); }catch(er){ curlFail(er); }
         return;
       }
@@ -796,7 +796,9 @@ M.openReader = async function(opts){
           grp('نظام القراءة', h('div.rs-b', M.seg([['pages','صفحات المصحف'],['scroll','تمرير طولي']], R.mode, v=>{ if(v !== R.mode){ switchMode(); setTimeout(draw, 60); } }))),
           pages ? grp('تقليب الصفحات', line('تأثير تقليب الصفحة', 'طيّ الورقة بظلّ ناعم يتبع إصبعك', M.switchEl(M.cfg.qCurl !== false, v=>{ M.save('qCurl', !!v); if(R.pager) R.pager.relayout(); })),
               block('الحركة البديلة (عند إيقاف التأثير)', M.seg([['slide','انزلاق'],['flip','تقليب ورقة'],['cover','بطاقات']], M.cfg.qFlip === 'cover' ? 'cover' : M.cfg.qFlip ? 'flip' : 'slide', v=>{ M.save('qFlip', v === 'flip' ? true : v === 'cover' ? 'cover' : false); if(R.pager) R.pager.relayout(); })),
-              line('صوت تقليب الورق', 'صوت خفيف عند الانتقال بين الصفحات', M.switchEl(M.cfg.qFlipSound !== false, v=>M.save('qFlipSound', v))))
+              line('صوت تقليب الورق', 'صوت خفيف عند الانتقال بين الصفحات', M.switchEl(M.cfg.qFlipSound === true, v=>M.save('qFlipSound', v))),
+              line('التقليب بالضغط على الحافة', 'ضغطة على يمين الصفحة أو يسارها تقلّبها', M.switchEl(!!M.cfg.qTapTurn, v=>M.save('qTapTurn', v))),
+              line('إبقاء الشاشة مضاءة', 'لا تنطفئ الشاشة أثناء القراءة', M.switchEl(M.cfg.qAwake !== false, v=>{ M.save('qAwake', v); if(M.keepAwake) M.keepAwake(!!v); })))
             : grp('التمرير التلقائي', h('div.rs-b', M.seg([[0,'إيقاف'],[1,'بطيء'],[2,'متوسط'],[3,'سريع']], M.cfg.autoScroll || 0, v=>{ M.save('autoScroll', +v); setAutoScroll(); })))];
       } else if(cur === 'look'){
         const pv = h('div.rs-pv.qfont', {style:'font-size:'+(M.cfg.qSize * 1.5).toFixed(2)+'rem'}, 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ');
@@ -898,13 +900,30 @@ M.openReader = async function(opts){
     if(R.suppress){ R.suppress = false; return; }
     if(R.pager && R.pager.wasDrag) return;
     /* on the page a tap brings the header or takes it away (a picked verse is let go first); the verse is picked by a long press */
-    if(R.mode === 'pages'){ if(R.sel) select(null); else setImm(!R.imm); M.haptic(6); return; }
+    if(R.mode === 'pages'){
+      if(R.sel) select(null);
+      else if(M.cfg.qTapTurn && edgeTurn(e)) return;
+      else setImm(!R.imm);
+      M.haptic(6); return;
+    }
     const t = e.target.closest('[data-k]');
     if(t){ select(R.sel === t.dataset.k ? null : t.dataset.k); M.haptic(6); }
     else if(R.sel) select(null);
     else setImm(!R.imm);
   });
   function setImm(v){ R.imm = v; root.classList.toggle('imm', v); }
+  /* a tap on a side edge turns the page (asked for in the settings); the side is the one the matching arrow stands on */
+  function edgeTurn(e){
+    const r = main.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+    if(x > .14 && x < .86) return false;
+    const nx = root.querySelector('.rd-nv.next'), pr = root.querySelector('.rd-nv.prev');
+    const nextLeft = nx && pr ? nx.getBoundingClientRect().left <= pr.getBoundingClientRect().left : true;
+    if(R.pager) R.pager.step((x < .5) === nextLeft ? 1 : -1);
+    return true;
+  }
+  /* the screen stays on while reading unless switched off */
+  if(M.cfg.qAwake !== false && M.keepAwake) M.keepAwake(true);
+  off.push(()=>{ if(M.keepAwake && !M.cfg.keepAwake) M.keepAwake(false); });
 
   /* ---- mode switching ---- */
   function switchMode(){

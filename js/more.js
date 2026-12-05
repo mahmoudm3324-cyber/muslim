@@ -334,7 +334,7 @@ function playRadio(st){
   const kill = ()=>{ clearTimeout(radio.wd); if(radio.hls){ try{ radio.hls.destroy(); }catch(e){} radio.hls = null; } };
   const okMap = M.store.get('radioOk', {}); let list = srcOf(st), tried = 0, rescued = false;
   const first = list.indexOf(okMap[st.url]); if(first > 0){ list.unshift(list.splice(first, 1)[0]); } else if(first < 0 && okUrl(okMap[st.url] || '')) list.unshift(okMap[st.url]); // the source that worked last time goes first
-  kill(); radio.cur = st;
+  kill(); radio.cur = st; M.store.set('radioLast', {name:st.name, url:st.url, urls:st.urls, q:st.q, cat:st.cat});
   el.onerror = ()=>{ if(my === radio.tok && !radio.hls) next(); };
   el.onplaying = ()=>{ if(my !== radio.tok) return; clearTimeout(radio.wd); radioState(''); const m = M.store.get('radioOk', {}); if(m[st.url] !== list[tried]){ m[st.url] = list[tried]; M.store.set('radioOk', m); } };
   function give(){ kill(); el.pause(); radioState('تعذّر تشغيل هذه الإذاعة الآن — جرّب إذاعة أخرى'); M.toast('تعذّر تشغيل هذه الإذاعة الآن'); M.emit('radio'); }
@@ -424,11 +424,12 @@ M.openRadio = function(){
   }
   function sync(){
     const playing = !!(radio.cur && radio.el && !radio.el.paused);
-    nowName.textContent = radio.cur ? radio.cur.name : CAIRO.name;
+    const last = M.store.get('radioLast', null) || CAIRO;
+    nowName.textContent = radio.cur ? radio.cur.name : last.name;
     nowSt.textContent = radio.cur ? (radio.msg || (playing && radio.el.readyState > 2 ? 'جارٍ التشغيل الآن' : playing ? 'جارٍ الاتصال…' : 'متوقفة مؤقتًا')) : 'الإذاعة الأساسية';
     now.classList.toggle('on', playing);
     nowBtn.replaceChildren(M.ic(playing ? 'pause' : 'play')); nowBtn.setAttribute('aria-label', playing ? 'إيقاف مؤقت' : 'تشغيل');
-    nowBtn.onclick = ()=>{ if(!radio.cur) playRadio(CAIRO); else if(/^تعذّر/.test(radio.msg)) playRadio(radio.cur); else if(radio.el.paused) radio.el.play().catch(()=>{}); else radio.el.pause(); sync(); };
+    nowBtn.onclick = ()=>{ if(!radio.cur) playRadio(last); else if(/^تعذّر/.test(radio.msg)) playRadio(radio.cur); else if(radio.el.paused) radio.el.play().catch(()=>{}); else radio.el.pause(); sync(); };
     draw();
   }
   M.openView({title:'الإذاعة والبث المباشر', id:'radio', build:b=>{

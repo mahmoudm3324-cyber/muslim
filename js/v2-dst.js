@@ -63,10 +63,6 @@ function open(){
     function drawCur(){
       cur.replaceChildren();
       const mode = M.cfg.dstMode || 'auto', z = zone(loc.tz);
-      cur.append(h('div.card.pad.dst-now',
-        h('div.small.muted', 'موقعك الحالي'), h('div.bold.dst-city', loc.name+' — '+(NAMES[loc.tz] || loc.tz)),
-        h('div.dst-st', z.uses ? (isDst(loc.tz, new Date()) ? 'التوقيت الصيفي مطبّق الآن' : 'التوقيت الشتوي (القياسي) مطبّق الآن') : 'لا تطبّق هذه المنطقة تغيير التوقيت الصيفي'),
-        h('div.small.muted', z.uses && z.next ? 'التغيير القادم: '+fmtDate(z.next.at)+' ('+(z.next.delta > 0 ? 'تقديم الساعة' : 'تأخير الساعة')+' ساعة)' : '')));
       if(z.uses){
         const seg = h('div.dst-seg');
         [['auto', 'تلقائي'], ['summer', 'صيفي'], ['winter', 'شتوي']].forEach(([k, t])=>seg.append(h('button.chip'+(mode === k ? '.on' : ''), {onclick:()=>{ M.save('dstMode', k); drawCur(); M.emit && M.emit('dstchange'); try{ M.toast(k === 'auto' ? 'تلقائي: حسب توقيت جهازك' : 'تم ضبط عرض الأوقات'); }catch(e){} }}, t)));
@@ -79,13 +75,31 @@ function open(){
     (M.CITIES || []).forEach(c=>{ if(!seen.has(c[3])) seen.set(c[3], c[0]); });
     const rows = [...seen.keys()].map(tz=>({tz, z:zone(tz), nm:NAMES[tz] || tz.split('/').pop().replace(/_/g, ' ')}));
     rows.sort((a, b)=>(b.z.uses - a.z.uses) || a.nm.localeCompare(b.nm, 'ar'));
-    rows.forEach(r=>{
-      const z = r.z, dst = z.uses && isDst(r.tz, new Date());
-      list.append(h('div.dst-it',
-        h('div.grow', h('div.bold', r.nm), h('div.tiny.muted', z.uses ? (z.next ? 'التغيير القادم: '+fmtDate(z.next.at) : 'يطبّق التوقيت الصيفي') : 'توقيت ثابت طوال العام')),
-        h('div.dst-b', h('span.badge', gmt(z.now)), h('span.dst-tag'+(z.uses ? (dst ? '.sum' : '.win') : '.fix'), z.uses ? (dst ? 'صيفي' : 'شتوي') : 'ثابت'))));
-    });
-    body.append(cur, h('h3.pr-h', {style:'margin:18px 0 8px'}, 'الدول والمناطق'), list,
+    /* the summary card, then a search and filters over the countries */
+    const now = new Date(), nx = zc.uses && zc.next, left = nx ? Math.max(0, Math.ceil((nx.at - now) / 864e5)) : null;
+    const clockIn = tz=>{ try{ return now.toLocaleTimeString('ar-EG', {timeZone:tz, hour:'numeric', minute:'2-digit'}); }catch(e){ return ''; } };
+    const top = M.hero ? M.hero({icon:'clock', kicker:'موقعك الآن — '+(NAMES[loc.tz] || loc.name), title:zc.uses ? (isDst(loc.tz, now) ? 'التوقيت الصيفي مطبّق' : 'التوقيت الشتوي مطبّق') : 'توقيت ثابت طوال العام',
+      sub:nx ? (nx.delta > 0 ? 'تُقدَّم' : 'تُؤخَّر')+' الساعة يوم '+fmtDate(nx.at) : '',
+      stats:[[clockIn(loc.tz), 'الساعة الآن'], [gmt(zc.now), 'فرق التوقيت']].concat(left !== null ? [[M.n(left), 'يومًا للتغيير']] : [])}) : null;
+    let filter = 'all', term = '';
+    const draw = ()=>{
+      list.replaceChildren();
+      const k = term.trim();
+      const shown = rows.filter(r=>(!k || r.nm.includes(k)) && (filter === 'all' || (filter === 'sum' && r.z.uses && isDst(r.tz, now)) || (filter === 'chg' && r.z.uses) || (filter === 'fix' && !r.z.uses)));
+      shown.forEach(r=>{
+        const z = r.z, dst = z.uses && isDst(r.tz, now), diff = (z.now - zc.now) / 60;
+        const rel = diff === 0 ? 'مثل توقيتك' : (diff > 0 ? 'تسبقك بـ ' : 'تتأخر عنك بـ ')+M.n(Math.abs(diff))+' س';
+        list.append(h('div.dst-it',
+          h('div.grow', h('div.bold', r.nm), h('div.tiny.muted', clockIn(r.tz)+' • '+rel), h('div.tiny.muted', z.uses ? (z.next ? 'التغيير القادم: '+fmtDate(z.next.at) : 'يطبّق التوقيت الصيفي') : 'توقيت ثابت طوال العام')),
+          h('div.dst-b', h('span.badge', gmt(z.now)), h('span.dst-tag'+(z.uses ? (dst ? '.sum' : '.win') : '.fix'), z.uses ? (dst ? 'صيفي' : 'شتوي') : 'ثابت'))));
+      });
+      if(!shown.length) list.append(h('div.empty', 'لا نتائج'));
+    };
+    const q = h('input.field', {type:'search', placeholder:'ابحث عن دولة', 'aria-label':'ابحث عن دولة', oninput:()=>{ term = q.value; draw(); }});
+    const chips = h('div.r5-row');
+    const drawChips = ()=>chips.replaceChildren(...[['all', 'الكل'], ['sum', 'صيفي الآن'], ['chg', 'تغيّر الساعة'], ['fix', 'ثابتة']].map(([k, t])=>h('button.chip'+(filter === k ? '.on' : ''), {type:'button', onclick:()=>{ filter = k; drawChips(); draw(); }}, t)));
+    drawChips(); draw();
+    body.append(...(top ? [top] : []), cur, h('h3.pr-h', {style:'margin:18px 0 8px'}, 'الدول والمناطق'), q, chips, list,
       h('div.tiny.muted', {style:'margin-top:10px'}, 'تُحسب الحالة ومواعيد التغيير من قاعدة بيانات المناطق الزمنية في جهازك، وقد تتغير قرارات الدول، فتأكد من إعلان بلدك الرسمي.'));
   }});
 }

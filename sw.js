@@ -1,11 +1,11 @@
-const V='muslim-5.4.0-1107';
+const V='muslim-5.7.0-1258';
 // install: keep the page and everything it loads (read from index.html itself, so the list never goes stale) for offline use
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
   try{
     const c=await caches.open(V), r=await fetch('index.html',{cache:'no-cache'}); if(!r.ok) return;
     const html=await r.clone().text(); await c.put('index.html',r);
     const urls=[...html.matchAll(/(?:src|href)="((?:js|css)\/[^"?#]+)"/g)].map(m=>m[1]);
-    await Promise.all(urls.map(u=>c.add(u).catch(()=>{})));
+    await Promise.all(urls.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})));
   }catch(err){}
   await self.skipWaiting();
 })());});

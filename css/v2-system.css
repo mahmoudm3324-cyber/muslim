@@ -83,3 +83,19 @@ span.lead.pl-dot.pl-j,span.lead.pl-dot.pl-q{color:#1d1606}
 .dua-coll .dua-cat.coll .nf-s{opacity:.7}
 .extra-times.forbid[role=button]{cursor:pointer}
 .pl-stat span{hyphens:auto;-webkit-hyphens:auto}
+
+/* «صيام التطوع» */
+.fst-foot{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.fst-count{display:flex;flex-direction:column;align-items:center;padding:10px;border-radius:16px;background:color-mix(in oklab,var(--on-pc) 9%,transparent);font-size:.8rem}
+.fst-count[hidden]{display:none}
+.fst-clock{font-size:1.7rem;line-height:1.4}
+.fst-btn{border:0;cursor:pointer;font:inherit;font-weight:700;min-height:44px;border-radius:99px;color:var(--on-pc);background:color-mix(in oklab,var(--on-pc) 16%,transparent)}
+.fst-btn.on{background:var(--on-pc);color:var(--pc)}
+.fst-month{margin-top:12px}
+.fst-mhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fst-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px 0 6px;justify-items:center;align-items:center}
+.fst-dn{font-size:.72rem;opacity:.65}
+.fst-d{width:100%;max-width:40px;aspect-ratio:1;border-radius:50%;border:1.5px solid transparent;background:none;color:inherit;font:inherit;font-size:.82rem;cursor:pointer;padding:0}
+.fst-d.rec{border-color:color-mix(in oklab,var(--p) 60%,transparent)}
+.fst-d.today{background:var(--pc);color:var(--on-pc);font-weight:800}
+.fst-d.on{background:var(--p);border-color:var(--p);color:var(--on-p);font-weight:800}

@@ -35,32 +35,104 @@ function forbiddenToday(){
     row(ms(+t.dhuhr - 10 * 60000), t.dhuhr, 'عند الاستواء (قبيل الظهر)'), row(t.asr, t.maghrib, 'بعد صلاة العصر حتى الغروب'),
     h('div.tiny.muted', 'تقديرية؛ يُحتاط بنحو ١٥ دقيقة بعد الشروق وقبل الغروب و١٠ قبل الظهر.'));
 }
-/* the next date of a voluntary fast */
-function nextFast(kind){
-  const today = new Date(); today.setHours(12, 0, 0, 0);
-  const fmt = d=>M.WEEKDAYS[d.getDay()]+' '+M.n(d.getDate())+' '+M.GMONTHS[d.getMonth()];
-  try{
-    if(kind === 'fast_week'){
-      const days = []; for(let i = 1; i <= 7 && days.length < 2; i++){ const d = M.addDays(today, i); if(d.getDay() === 1 || d.getDay() === 4) days.push(d); }
-      return 'القادم: '+days.map(fmt).join(' و');
-    }
-    const hj = M.hijri(today);
-    const find = (m, dd)=>{ for(let y = hj.y; y <= hj.y + 1; y++){ const d = M.hijriToGreg(y, m, dd); d.setHours(12, 0, 0, 0); if(d > today) return d; } return null; };
-    if(kind === 'fast_white'){
-      for(let k = 0; k < 2; k++){ const m = ((hj.m - 1 + k) % 12) + 1, y = hj.y + (hj.m - 1 + k >= 12 ? 1 : 0);
-        const d13 = M.hijriToGreg(y, m, 13); d13.setHours(12, 0, 0, 0); const d15 = M.addDays(d13, 2);
-        if(d15 > today){ if(m === 9) continue; return 'القادمة: '+fmt(d13 > today ? d13 : M.addDays(today, 1))+' – '+fmt(d15); } }
-    }
-    if(kind === 'arafa'){ const d = find(12, 9); return d ? 'يوم عرفة القادم: '+fmt(d)+' (تقريبي)' : ''; }
-    if(kind === 'ashura'){ const d = find(1, 10); return d ? 'عاشوراء القادم: '+fmt(d)+' (تقريبي)' : ''; }
-  }catch(e){}
-  return '';
-}
-
 M.openNawafil = tab=>guides('nawafil', 'صلوات النوافل', [['sunan', 'الرواتب'], ['duha', 'الضحى'], ['qiyam', 'قيام الليل'], ['forbidden', 'أوقات النهي']], tab,
   k=>k === 'forbidden' ? forbiddenToday() : null);
-M.openTatawwu = tab=>guides('tatawwu', 'صيام التطوع', [['fast_week', 'الاثنين والخميس'], ['fast_white', 'الأيام البيض'], ['arafa', 'عرفة'], ['ashura', 'عاشوراء']], tab,
-  k=>{ const t = nextFast(k); return t ? h('div.card.pad.accent.uf-next', h('span.lead', {html:M.icon('calendar')}), h('div.grow.bold', t)) : null; });
+/* ===== «صيام التطوع»: today and the next fast, the countdown, a log, the Hijri month, upcoming days, reminders, virtues ===== */
+const TATAWWU = [['fast_week', 'الاثنين والخميس'], ['fast_white', 'الأيام البيض'], ['arafa', 'عرفة'], ['ashura', 'عاشوراء']];
+/* none in Ramadan or on the days fasting is forbidden (the two Eids, al-Tashriq) */
+const noFast = hj=>(hj.m === 10 && hj.d === 1) || (hj.m === 12 && hj.d >= 10 && hj.d <= 13);
+function fastKinds(d, hj){
+  if(hj.m === 9 || noFast(hj)) return [];
+  const o = [];
+  if(hj.m === 12 && hj.d === 9) o.push('عرفة');
+  if(hj.m === 1 && hj.d === 10) o.push('عاشوراء');
+  if(hj.m === 1 && hj.d === 9) o.push('تاسوعاء');
+  if(hj.d >= 13 && hj.d <= 15) o.push('الأيام البيض');
+  if(d.getDay() === 1) o.push('الاثنين');
+  if(d.getDay() === 4) o.push('الخميس');
+  return o;
+}
+const fasts = ()=>M.store.get('fasts', {}) || {};
+function setFasted(d, on){
+  const m = fasts(), k = M.dkey(d);
+  if(on) m[k] = 1; else delete m[k];
+  M.store.set('fasts', m);
+  if((d.getDay() === 1 || d.getDay() === 4) && M.T) try{ M.T.check(d, 'fast', on); }catch(e){}
+}
+const noon = d=>{ const x = new Date(d); x.setHours(12, 0, 0, 0); return x; };
+const inDays = n=>n === 0 ? 'اليوم' : n === 1 ? 'غدًا' : n === 2 ? 'بعد يومين' : 'بعد '+M.cnt(n, 'يوم');
+const gdate = d=>M.n(d.getDate())+' '+M.GMONTHS[d.getMonth()];
+const hdate = hj=>M.n(hj.d)+' '+M.HMONTHS[hj.m - 1];
+function upcomingFasts(today){
+  const out = [], has = k=>out.some(f=>f.kinds.includes(k));
+  for(let i = 0; i <= 400; i++){
+    const d = M.addDays(today, i), hj = M.hijri(d), kinds = fastKinds(d, hj);
+    if(kinds.length && (out.length < 7 || (kinds.includes('عرفة') && !has('عرفة')) || (kinds.includes('عاشوراء') && !has('عاشوراء')))) out.push({d, hj, kinds, n:i});
+    if(out.length >= 7 && has('عرفة') && has('عاشوراء')) break;
+  }
+  return out;
+}
+M.openTatawwu = tab=>{
+  let cur = TATAWWU.some(t=>t[0] === tab) ? tab : TATAWWU[0][0], off = 0, timer = 0;
+  return M.openView({id:'tatawwu', title:'صيام التطوع', onClose:()=>clearInterval(timer), build:b=>{
+    const top = h('div'), month = h('div'), guide = h('div');
+    const today = noon(new Date()), up = upcomingFasts(today), th = M.hijri(today);
+    function paintTop(){
+      clearInterval(timer);
+      const log = fasts(), done = !!log[M.dkey(today)], first = up[0];
+      if(!first) return top.replaceChildren();
+      let streak = 0, inMonth = 0;
+      for(let i = 0; i <= 400; i++){ const d = M.addDays(today, -i); if(!fastKinds(d, M.hijri(d)).length) continue; if(log[M.dkey(d)]) streak++; else if(i) break; }
+      for(let i = 0; i < th.d; i++) if(log[M.dkey(M.addDays(today, -i))]) inMonth++;
+      const label = h('span'), clock = h('b.num.fst-clock'), count = h('div.fst-count', label, clock);
+      const tick = ()=>{
+        if(!count.isConnected && timer) return clearInterval(timer);
+        const t = M.prayerTimes(new Date()), now = Date.now();
+        const to = !(first.n === 0 || done) ? 0 : now < +t.fajr ? +t.fajr : now < +t.maghrib ? +t.maghrib : 0;
+        count.hidden = !to;
+        if(!to) return;
+        const s = Math.floor((to - now) / 1000), two = x=>String(x).padStart(2, '0');
+        label.textContent = to === +t.fajr ? 'باقي على الفجر (آخر السحور)' : 'باقي على أذان المغرب (الإفطار)';
+        clock.textContent = M.n(Math.floor(s / 3600)+':'+two(Math.floor(s / 60) % 60)+':'+two(s % 60));
+      };
+      const btn = h('button.fst-btn'+(done ? '.on' : ''), {type:'button', 'aria-pressed':String(done), onclick:()=>{ setFasted(today, !done); if(!done) M.toast('تقبّل الله صيامك'); paintTop(); paintMonth(); }}, done ? '✓ سجّلت أنك صائم اليوم' : 'أنا صائم اليوم');
+      top.replaceChildren(M.hero({icon:'calendar', kicker:first.n === 0 ? 'اليوم يوم صيام' : 'الصيام القادم '+inDays(first.n), title:first.kinds.join(' • '),
+        sub:M.WEEKDAYS[first.d.getDay()]+' '+gdate(first.d)+' — '+hdate(first.hj),
+        stats:[[M.n(inMonth), 'هذا الشهر الهجري'], [M.n(streak), 'أيام متتالية'], [M.n(Object.keys(log).length), 'كل أيامك']],
+        foot:h('div.fst-foot', count, noFast(th) ? null : btn)}));
+      tick(); timer = setInterval(tick, 1000);
+    }
+    function paintMonth(){
+      const total = th.y * 12 + (th.m - 1) + off, y = Math.floor(total / 12), m = total % 12 + 1;
+      const days = []; let d = noon(M.hijriToGreg(y, m, 1));
+      while(days.length < 30){ const x = M.hijri(d); if(x.m !== m) break; days.push({d, x}); d = M.addDays(d, 1); }
+      const log = fasts(), start = M.cfg.weekStart == null ? 6 : +M.cfg.weekStart, dn = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
+      const grid = h('div.fst-grid');
+      for(let i = 0; i < 7; i++) grid.append(h('span.fst-dn', dn[(start + i) % 7]));
+      for(let i = days.length ? (days[0].d.getDay() - start + 7) % 7 : 0; i > 0; i--) grid.append(h('span'));
+      days.forEach(({d, x})=>{
+        const on = !!log[M.dkey(d)], rec = fastKinds(d, x).length > 0, isToday = M.dkey(d) === M.dkey(today);
+        grid.append(h('button.fst-d'+(on ? '.on' : '')+(rec ? '.rec' : '')+(isToday ? '.today' : ''), {type:'button', 'aria-pressed':String(on), 'aria-label':hdate(x), onclick:()=>{
+          if(+d > +today) return M.toast('لم يأتِ هذا اليوم بعد');
+          if(!on && noFast(x)) return M.toast('لا يُصام هذا اليوم (العيد وأيام التشريق)');
+          setFasted(d, !on); paintTop(); paintMonth();
+        }}, M.n(x.d)));
+      });
+      month.replaceChildren(h('div.card.pad.fst-month',
+        h('div.fst-mhead', h('button.cal-nav', {type:'button', 'aria-label':'الشهر السابق', onclick:()=>{ off--; paintMonth(); }}, M.ic('back')),
+          h('b.title-font', M.HMONTHS[m - 1]+' '+M.n(y)+' هـ'), h('button.cal-nav', {type:'button', 'aria-label':'الشهر التالي', onclick:()=>{ off++; paintMonth(); }}, M.ic('fwd'))),
+        grid, h('div.tiny.muted', 'الدائرة المحاطة: يوم يُستحب صيامه • الممتلئة: صمته. اضغط على أي يوم مضى لتسجيله أو إلغائه.')));
+    }
+    const list = h('div.list.card', ...up.map(f=>h('div.item.static', h('div.grow', h('div.t', f.kinds.join(' • ')), h('div.s', M.WEEKDAYS[f.d.getDay()]+' '+gdate(f.d)+' — '+hdate(f.hj))), h('b.small', inDays(f.n)))));
+    const rem = h('div.list.card', ...[['fast_mon', 'صيام الاثنين'], ['fast_thu', 'صيام الخميس'], ['fast_white', 'الأيام البيض'], ['fast_special', 'عرفة وعاشوراء والمواسم']].map(([id, t])=>
+      h('div.item.static', h('div.grow', h('div.t', t)), M.switchEl(M.nfOn(id), v=>{ M.nfSet(id, {on:v}); if(v && window.Notification && Notification.permission === 'default') Notification.requestPermission(); }))));
+    const seg = M.seg(TATAWWU, cur, v=>{ cur = v; drawGuide(); }); seg.classList.add('uf-seg');
+    function drawGuide(){ guide.replaceChildren(); M.guideInto(guide, cur); }
+    b.append(top, month, h('div.section-h', 'الأيام القادمة'), list, h('div.tiny.muted', 'تواريخ المواسم بالحساب، وقد تختلف يومًا بحسب رؤية الهلال في بلدك.'),
+      h('div.section-h', 'ذكّرني من الليلة السابقة'), rem, h('div.section-h', 'الفضل والأحكام'), seg, guide);
+    paintTop(); paintMonth(); drawGuide();
+  }});
+};
 
 /* ---- favourites of every part of the app, in one screen ---- */
 function favCount(k){ const v = M.store.get(k, []); return Array.isArray(v) ? v.length : v && typeof v === 'object' ? Object.keys(v).length : 0; }
