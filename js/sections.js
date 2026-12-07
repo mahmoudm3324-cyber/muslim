@@ -222,7 +222,7 @@ M.SECTION_ORG = [
  ['الصلاة والمواسم', ['prayer', 'qibla', 'mosques', 'friday', 'sunan', 'duha', 'qiyam', 'forbidden', 'hajj', 'calendar', 'dst']],
  ['الصيام ورمضان', ['ramadan', 'suhoor', 'iftar', 'qada_ram', 'fast_week', 'fast_white', 'arafa', 'ashura']],
  ['تعلّم وكتب', ['sunnah', 'prophets', 'names', 'kids', 'quiz']],
- ['الصوتيات والبث', ['radio', 'tv', 'sounds', 'sleep_timer', 'downloads']],
+ ['الصوتيات والبث', ['radio', 'tv', 'sounds', 'podcasts', 'sleep_timer', 'downloads']],
  ['أدوات', ['zakat', 'search', 'random', 'cards']],
  ['الإعدادات والأمان', ['notifs', 'health', 'look', 'navbar_cfg', 'v2_security', 'settings']]
 ];
@@ -236,7 +236,7 @@ M.SECTION_KW = {
  prayer:'مواقيت أذان صلاة', qibla:'قبلة اتجاه بوصلة', friday:'جمعة كهف', sunan:'سنن رواتب نوافل', duha:'ضحى', qiyam:'قيام تهجد وتر ليل', forbidden:'أوقات النهي كراهة', hajj:'حج عمرة مناسك', calendar:'تقويم هجري قمر تاريخ مناسبات',
  ramadan:'رمضان صيام تراويح', suhoor:'سحور', iftar:'إفطار', qada_ram:'قضاء رمضان', fast_week:'صيام اثنين خميس', fast_white:'أيام بيض صيام', arafa:'عرفة', ashura:'عاشوراء محرم',
  sunnah:'حديث كتب السنة بخاري مسلم', prophets:'قصص أنبياء سيرة', names:'أسماء الله الحسنى', kids:'أطفال تعليم', quiz:'مسابقة اختبار أسئلة',
- radio:'إذاعة بث قرآن', tv:'بث مباشر مكة المدينة الحرمين', sounds:'أذان أصوات تلاوات مكتبة صوتية', sleep_timer:'مؤقت نوم إيقاف', downloads:'تنزيلات تحميل ملفات بدون إنترنت',
+ radio:'إذاعة بث قرآن', tv:'بث مباشر مكة المدينة الحرمين', sounds:'أذان أصوات تلاوات مكتبة صوتية', podcasts:'بودكاست محاضرات دروس سيرة تفسير حديث شيخ استماع', sleep_timer:'مؤقت نوم إيقاف', downloads:'تنزيلات تحميل ملفات بدون إنترنت',
  zakat:'زكاة مال ذهب نصاب', zakat2:'زكاة تفصيلية', search:'بحث آية', random:'منوعة عشوائي', cards:'بطاقات منشورات مشاركة صورة',
  notifs:'إشعارات تنبيه تذكير', health:'فحص صحة التطبيق مشكلة الأذان لا يصل لا يعمل إشعارات بطارية تقرير أخطاء تشخيص', mosques:'مساجد قريبة مسجد جامع خريطة', dst:'توقيت صيفي شتوي ساعة منطقة زمنية', plog:'سجل الصلوات صليت فائتة جماعة', look:'مظهر سمة ثيم ألوان خلفية وضع ليلي', navbar_cfg:'شريط سفلي دائرة عائمة تخصيص', v2_security:'أمان قفل كلمة سر نسخ احتياطي', settings:'إعدادات ضبط لغة'
 };

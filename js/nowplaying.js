@@ -17,6 +17,9 @@ function state(){
   if(P && P.s && (P.playing || P.a && !P.a.ended && P.a.currentSrc)) list.push({k:'quran', playing:!!P.playing && !P.a.paused, title:'سورة '+M.sname(P.s)+' • آية '+M.arNum(P.ayah), sub:((M.RECITERS || []).find(x=>x[0] === M.cfg.reciter) || [])[1] || 'تلاوة', glyph:'s:mushaf', toggle:()=>P.toggle(), stop:()=>P.stop(), prev:()=>P.prev(), next:()=>P.next(),
     prog:()=>{ try{ const n = M.Q.surahs[P.s - 1].n, q = M.audioPos ? M.audioPos(P.a) : {t:P.a.currentTime, d:P.a.duration}, f = q.d > 0 && isFinite(q.d) ? Math.min(1, q.t / q.d) : 0; return ((P.ayah - 1) + f) / n; }catch(e){ return 0; } }});
   if(M.radio && M.radio.cur && r) list.push({k:'radio', playing:!r.paused, title:M.radio.cur.name, sub:'إذاعة مباشرة', glyph:'s:radio', toggle:()=>{ if(r.paused) r.play().catch(()=>{}); else r.pause(); }, stop:()=>M.radioStop(), prog:null});
+  const D = M.pod;
+  if(D && D.cur && D.el) list.push({k:'pod', playing:!D.el.paused, title:D.cur.title, sub:D.cur.show, glyph:'mic', toggle:()=>D.toggle(), stop:()=>D.stop(), prev:()=>D.skip(-15), next:()=>D.skip(30),
+    prog:()=>{ const d = D.el.duration; return d > 0 && isFinite(d) ? D.el.currentTime / d : 0; }});
   if(sndId) list.push({k:'sound', playing:true, title:sndName(sndId), sub:'المكتبة الصوتية', glyph:'s:minaret', stop:()=>M.stopSound(), prog:null});
   if(!list.length) return null;
   return list.find(x=>x.k === last && x.playing) || list.find(x=>x.playing) || list.find(x=>x.k === last) || list[0];
@@ -153,10 +156,10 @@ function build(){
   const prog = pill.querySelector('.np2-prog');
   /* the scrubber: drag to seek inside the verse (or the track) */
   prog.addEventListener('pointerdown', e=>{
-    const P = M.player; if(!cur || cur.k !== 'quran' || !P || !P.a) return;
+    const P = cur && cur.k === 'pod' ? {a:M.pod.el} : M.player; if(!cur || (cur.k !== 'quran' && cur.k !== 'pod') || !P || !P.a) return;
     e.stopPropagation(); prog.classList.add('drag');
     const seek = ev=>{ const r0 = prog.getBoundingClientRect(), f = Math.max(0, Math.min(1, (ev.clientX - r0.left) / r0.width));
-      try{ const q = M.audioPos ? M.audioPos(P.a) : {t:P.a.currentTime, d:P.a.duration}; if(q.d > 0 && isFinite(q.d)){ const base = P.a.currentTime - q.t; P.a.currentTime = base + f * q.d; } }catch(_){}
+      try{ const q = M.audioPos && cur.k === 'quran' ? M.audioPos(P.a) : {t:P.a.currentTime, d:P.a.duration}; if(q.d > 0 && isFinite(q.d)){ const base = P.a.currentTime - q.t; P.a.currentTime = base + f * q.d; } }catch(_){}
       prog.firstChild.style.width = (f * 100) + '%'; };
     seek(e); try{ prog.setPointerCapture(e.pointerId); }catch(_){}
     const mv = ev=>seek(ev), up = ()=>{ prog.classList.remove('drag'); prog.removeEventListener('pointermove', mv); prog.removeEventListener('pointerup', up); prog.removeEventListener('pointercancel', up); };
@@ -245,6 +248,7 @@ function progress(){
   if(pill && open){
     const bar = pill.querySelector('.np2-prog'), fmt = x=>{ x = Math.max(0, Math.floor(x || 0)); return M.n(M.pad(Math.floor(x / 60)) + ':' + M.pad(x % 60)); };
     let t = 0, d = 0; const P = M.player;
+    if(cur.k === 'pod' && M.pod.el){ t = M.pod.el.currentTime; d = M.pod.el.duration; }
     if(cur.k === 'quran' && P && P.a){ try{ const q = M.audioPos ? M.audioPos(P.a) : {t:P.a.currentTime, d:P.a.duration}; t = q.t; d = q.d; }catch(e){} }
     const live = !(d > 0 && isFinite(d));
     bar.classList.toggle('ind', live);
@@ -288,6 +292,7 @@ function bindRadio(){
 }
 M.on('player', ()=>{ last = 'quran'; render(); });
 M.on('radio', ()=>{ last = 'radio'; bindRadio(); render(); });
+M.on('pod', ()=>{ last = 'pod'; render(); });
 M.on('sound', id=>{ sndId = id; if(id) last = 'sound'; render(); });
 setTimeout(()=>{ try{ if(M.player && M.player.a){ ['play', 'pause', 'ended'].forEach(e=>M.player.a.addEventListener(e, render)); } }catch(e){} render(); }, 1500);
 // the older Quran-only mini player is replaced by this one

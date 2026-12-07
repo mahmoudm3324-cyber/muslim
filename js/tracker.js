@@ -7,7 +7,15 @@ const T = M.T = {};
 const load = ()=>M.store.get('trk', {});
 const saveAll = d=>M.store.set('trk', d);
 const keyOf = d=>typeof d === 'string' ? d : M.dkey(d);
-const ALL = ()=>[].concat(...M.TRACKER.map(s=>s.items));
+/* what the user follows: the sheet without what they switched off (trkHide), then their own items (trkMine) */
+function secs(){
+  const off = M.store.get('trkHide', []), mine = M.store.get('trkMine', []);
+  const out = M.TRACKER.map(s=>({id:s.id, name:s.name, icon:s.icon, items:s.items.filter(i=>!off.includes(i.id))})).filter(s=>s.items.length);
+  if(mine.length) out.push({id:'mine', name:'بنودي', icon:'star', items:mine});
+  return out;
+}
+const ALL = ()=>[].concat(...secs().map(s=>s.items));
+const esc = t=>String(t).replace(/[&<>"]/g, c=>({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
 const ITEMS = {}; M.TRACKER.forEach(s=>s.items.forEach(i=>{ ITEMS[i.id] = i; i.sec = s.id; }));
 
 T.get = (date, id)=>!!((load()[keyOf(date)] || {})[id]);
@@ -104,14 +112,14 @@ M.openTracker = function(opts){
   /* day */
   function dayView(el){
     const dow = S.date.getDay(), sc = T.dayScore(S.date), isToday = M.dkey(S.date) === M.dkey();
-    const secs = M.TRACKER.map(sec=>sec.items.filter(i=>M.itemEnabled(i, dow))).filter(x=>x.length), full = secs.filter(its=>its.every(i=>T.get(S.date, i.id))).length;
+    const shown = secs().map(sec=>sec.items.filter(i=>M.itemEnabled(i, dow))).filter(x=>x.length), full = shown.filter(its=>its.every(i=>T.get(S.date, i.id))).length;
     const ring = M.ring(sc.pct, 84, 8, h('div.bold.num', M.n(Math.round(sc.pct * 100))+'٪'));
     const nav = h('div.trk-nav', h('button', {'aria-label':'اليوم السابق', onclick:e=>{ e.stopPropagation(); S.date = M.addDays(S.date, -1); paint(); }}, M.ic('back')),
       h('button.trk-nav-d', {onclick:e=>{ e.stopPropagation(); if(!isToday){ S.date = new Date(); paint(); } }}, isToday ? 'اليوم' : 'العودة إلى اليوم'),
       h('button', {'aria-label':'اليوم التالي', onclick:e=>{ e.stopPropagation(); S.date = M.addDays(S.date, 1); paint(); }, disabled:isToday}, M.ic('fwd')));
     el.append(M.hero({kicker:(isToday ? 'اليوم — ' : '')+DOWN(S.date)+' '+fmtDay(S.date), title:'درجتك اليوم', sub:M.n(sc.pts)+' من '+M.cnt(sc.max, 'درجة', true, 'درجة'), side:ring,
-      stats:[[M.n(T.streak()), 'أيام متتالية'], [M.n(full)+'/'+M.n(secs.length), 'أقسام مكتملة'], [M.n(sc.pts), 'درجة']], foot:nav}));
-    M.TRACKER.forEach(sec=>{
+      stats:[[M.n(T.streak()), 'أيام متتالية'], [M.n(full)+'/'+M.n(shown.length), 'أقسام مكتملة'], [M.n(sc.pts), 'درجة']], foot:nav}));
+    secs().forEach(sec=>{
       const its = sec.items.filter(i=>M.itemEnabled(i, dow)); if(!its.length) return;
       const done = its.filter(i=>T.get(S.date, i.id)).length;
       const card = h('div.card.trk-sec'+(done === its.length ? '.full' : ''));
@@ -125,6 +133,33 @@ M.openTracker = function(opts){
       });
       el.append(card);
     });
+    el.append(h('button.btn.tonal.block', {style:'margin-top:4px', onclick:customize}, M.ic('settings'), 'تخصيص البنود'));
+  }
+
+  /* switch off what you do not follow, and add your own */
+  function customize(){
+    const box = h('div.col-flex');
+    let name = '', points = '1';
+    function draw(){
+      box.innerHTML = '';
+      const off = M.store.get('trkHide', []), mine = M.store.get('trkMine', []);
+      box.append(h('div.small.muted', 'أوقف ما لا يهمك، وأضف بنودك الخاصة. ما سجّلته من قبل يبقى محفوظًا.'), h('div.section-h', 'بنودي'));
+      mine.forEach(it=>box.append(h('div.card.pad.row-flex.gap-s', h('div.grow', it.t), h('span.trk-w.num', '\u2066+'+M.n(it.w)+'\u2069'),
+        h('button.icon-btn', {'aria-label':'حذف', onclick:()=>{ M.store.set('trkMine', mine.filter(x=>x.id !== it.id)); draw(); paint(); }}, M.ic('trash')))));
+      const input = h('input.field', {type:'text', placeholder:'اسم البند…', 'aria-label':'اسم البند', value:name, maxlength:60, oninput:e=>{ name = e.target.value; }});
+      box.append(input, h('div.small.muted', 'درجته'), M.seg([['1', M.n(1)], ['2', M.n(2)], ['3', M.n(3)], ['5', M.n(5)]], points, v=>{ points = v; }),
+        h('button.btn.block', {onclick:()=>{
+          const t = name.trim();
+          if(!t){ M.toast('اكتب اسم البند أولًا'); return; }
+          M.store.set('trkMine', mine.concat([{id:'my_'+Date.now(), t, w:+points}])); name = ''; draw(); paint();
+        }}, 'إضافة البند'));
+      M.TRACKER.forEach(sec=>{
+        box.append(h('div.section-h', sec.name), h('div.list.card', sec.items.map(it=>h('div.row-flex.gap-s', {style:'padding:10px 14px'}, h('div.grow', it.t),
+          M.switchEl(!off.includes(it.id), on=>{ const now = M.store.get('trkHide', []).filter(x=>x !== it.id); if(!on) now.push(it.id); M.store.set('trkHide', now); paint(); })))));
+      });
+    }
+    draw();
+    M.sheet({title:'تخصيص البنود', content:box});
   }
 
   /* week — mirrors the printed sheet: Saturday → Friday, weights, row totals, grand total */
@@ -144,7 +179,7 @@ M.openTracker = function(opts){
     tbl.append(h('thead', head));
     const tb = h('tbody');
     const colPts = days.map(()=>0), colMax = days.map(()=>0);
-    M.TRACKER.forEach(sec=>{
+    secs().forEach(sec=>{
       tb.append(h('tr.sec', h('th', {colspan:9}, h('span', {html:M.icon(sec.icon || 'check')}), ' '+sec.name)));
       sec.items.forEach(it=>{
         const tr = h('tr'); tr.append(h('th.nm', it.t, h('span.wt', M.n(it.w))));
@@ -179,7 +214,7 @@ M.openTracker = function(opts){
 
   function shareWeek(days, ws){
     let s = 'جدول المحاسبة — '+fmtDay(days[0])+' إلى '+fmtDay(days[6])+'\n';
-    M.TRACKER.forEach(sec=>{
+    secs().forEach(sec=>{
       s += '\n'+sec.name+'\n';
       sec.items.forEach(it=>{ const n = days.filter(d=>M.itemEnabled(it, d.getDay()) && T.get(d, it.id)).length, m = days.filter(d=>M.itemEnabled(it, d.getDay())).length; if(m) s += '• '+it.t+': '+M.n(n)+'/'+M.n(m)+'\n'; });
     });
@@ -188,12 +223,12 @@ M.openTracker = function(opts){
   }
   function printWeek(days, ws){
     const rows = [];
-    M.TRACKER.forEach(sec=>{
+    secs().forEach(sec=>{
       rows.push('<tr class="s"><th colspan="9">'+sec.name+'</th></tr>');
       sec.items.forEach(it=>{
         let rp = 0, rm = 0;
         const cells = days.map(d=>{ if(!M.itemEnabled(it, d.getDay())) return '<td class="x"></td>'; rm += it.w; const on = T.get(d, it.id); if(on) rp += it.w; return '<td>'+(on ? '✓' : '')+'</td>'; }).join('');
-        rows.push('<tr><th>'+it.t+' <small>('+it.w+')</small></th>'+cells+'<td><b>'+rp+'/'+rm+'</b></td></tr>');
+        rows.push('<tr><th>'+esc(it.t)+' <small>('+it.w+')</small></th>'+cells+'<td><b>'+rp+'/'+rm+'</b></td></tr>');
       });
     });
     const html = '<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><title>جدول المحاسبة</title><style>body{font-family:system-ui,sans-serif;padding:14px}table{border-collapse:collapse;width:100%;font-size:12px}td,th{border:1px solid #888;padding:4px;text-align:center}th:first-child{text-align:start}tr.s th{background:#ddd}td.x{background:repeating-linear-gradient(45deg,#ccc,#ccc 3px,#fff 3px,#fff 6px)}h2{text-align:center}</style><h2>جدول المحاسبة الأسبوعي</h2><table><tr><th>العبادة</th>'+days.map(d=>'<th>'+DOWN(d)+'<br>'+d.getDate()+'/'+(d.getMonth() + 1)+'</th>').join('')+'<th>المجموع</th></tr>'+rows.join('')+'<tr class="s"><th>المجموع الكلي</th><th colspan="8">'+ws.pts+' / '+ws.max+' ('+Math.round(ws.pct * 100)+'٪)</th></tr></table><script>setTimeout(function(){print()},300)<\/script></html>';
@@ -218,7 +253,7 @@ M.openTracker = function(opts){
     // per-section completion this week
     const sec = h('div.card.pad', h('div.bold', {style:'margin-bottom:8px'}, 'أداء الأقسام هذا الأسبوع'));
     const days = M.TRACKER_DAYS.map((_, i)=>M.addDays(T.weekStart(new Date()), i));
-    M.TRACKER.forEach(s=>{
+    secs().forEach(s=>{
       let p = 0, m = 0; s.items.forEach(it=>days.forEach(dd=>{ if(M.itemEnabled(it, dd.getDay())){ m += it.w; if(T.get(dd, it.id)) p += it.w; } }));
       sec.append(h('div.sec-p', h('div.small', s.name, h('b.num', {style:'float:inline-end'}, M.n(m ? Math.round(p / m * 100) : 0)+'٪')), h('div.bar.sm', h('i', {style:'width:'+(m ? p / m * 100 : 0)+'%'}))));
     });
