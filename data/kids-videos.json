@@ -1,0 +1,215 @@
+{
+ "version": 1,
+ "sections": [
+  {
+   "id": "wudu",
+   "title": "تعلّم الوضوء",
+   "videos": [
+    {
+     "id": "y3Hd5srW_ak",
+     "title": "تعليم الوضوء للأطفال بطريقة سهلة",
+     "channel": "تعلم مع زكريا",
+     "url": "https://www.youtube.com/watch?v=y3Hd5srW_ak"
+    },
+    {
+     "id": "5Abk7EU5EJI",
+     "title": "تعلم كيفية الوضوء مع رامي",
+     "channel": "قناة أسرتنا",
+     "url": "https://www.youtube.com/watch?v=5Abk7EU5EJI"
+    },
+    {
+     "id": "9wMaki2aiC8",
+     "title": "تعليم الوضوء للأطفال (تطبيق عملي)",
+     "channel": "المجد للأطفال",
+     "url": "https://www.youtube.com/watch?v=9wMaki2aiC8"
+    },
+    {
+     "id": "RWTVNHG4_jA",
+     "title": "تعليم فرائض الوضوء للأطفال",
+     "channel": "ولاء وعلاء",
+     "url": "https://www.youtube.com/watch?v=RWTVNHG4_jA"
+    }
+   ]
+  },
+  {
+   "id": "salah",
+   "title": "تعلّم الصلاة",
+   "videos": [
+    {
+     "id": "edL3W38ODd4",
+     "title": "تعليم الصلاة للأطفال بطريقة سهلة",
+     "channel": "تعلم مع زكريا",
+     "url": "https://www.youtube.com/watch?v=edL3W38ODd4"
+    },
+    {
+     "id": "Fm2RFyK3TEw",
+     "title": "تعلم كيفية الصلاة مع رامي",
+     "channel": "قناة أسرتنا",
+     "url": "https://www.youtube.com/watch?v=Fm2RFyK3TEw"
+    },
+    {
+     "id": "6igAEyfSKAI",
+     "title": "تعليم الصلاة خطوة بخطوة — يلا نصلي مع آدم",
+     "channel": "على الساهل",
+     "url": "https://www.youtube.com/watch?v=6igAEyfSKAI"
+    }
+   ]
+  },
+  {
+   "id": "adhan",
+   "title": "الأذان والإقامة",
+   "videos": [
+    {
+     "id": "zcK1IlRlWnk",
+     "title": "تعليم الأذان ودعاء ما بعد الأذان للأطفال",
+     "channel": "Karmosh TV",
+     "url": "https://www.youtube.com/watch?v=zcK1IlRlWnk"
+    },
+    {
+     "id": "RYvQnheEqTg",
+     "title": "تعليم الأذان للأطفال",
+     "channel": "ABO MALEK",
+     "url": "https://www.youtube.com/watch?v=RYvQnheEqTg"
+    }
+   ]
+  },
+  {
+   "id": "fives",
+   "title": "الصلوات الخمس وعدد ركعاتها",
+   "videos": [
+    {
+     "id": "LWGcbtO_mYw",
+     "title": "تعليم الصلوات الخمس وعدد ركعاتها",
+     "channel": "تعلم وامرح",
+     "url": "https://www.youtube.com/watch?v=LWGcbtO_mYw"
+    },
+    {
+     "id": "SbQ9EQ_Vnjg",
+     "title": "عدد الصلوات المفروضة وعدد الركعات",
+     "channel": "كيدز يتوبيا",
+     "url": "https://www.youtube.com/watch?v=SbQ9EQ_Vnjg"
+    }
+   ]
+  },
+  {
+   "id": "fatiha",
+   "title": "الفاتحة والتشهد",
+   "videos": [
+    {
+     "id": "rJIsyMuk5rU",
+     "title": "سورة الفاتحة للأطفال",
+     "channel": "قناة داوود للأطفال",
+     "url": "https://www.youtube.com/watch?v=rJIsyMuk5rU"
+    },
+    {
+     "id": "iByJZaiZslk",
+     "title": "سورة الفاتحة بأحكام التجويد",
+     "channel": "تعلم القرآن مع طاهر",
+     "url": "https://www.youtube.com/watch?v=iByJZaiZslk"
+    },
+    {
+     "id": "4ZZTm5hY6EM",
+     "title": "التشهد والصلاة الإبراهيمية للأطفال",
+     "channel": "سكر ونونا",
+     "url": "https://www.youtube.com/watch?v=4ZZTm5hY6EM"
+    },
+    {
+     "id": "BFigc6W8f0o",
+     "title": "التشهد الأول والأخير للأطفال",
+     "channel": "كوكب تون",
+     "url": "https://www.youtube.com/watch?v=BFigc6W8f0o"
+    }
+   ]
+  },
+  {
+   "id": "adab",
+   "title": "الآداب والأخلاق",
+   "videos": [
+    {
+     "id": "qnHlgT5EcpA",
+     "title": "آداب الطعام",
+     "channel": "إسلام ويب",
+     "url": "https://www.youtube.com/watch?v=qnHlgT5EcpA"
+    },
+    {
+     "id": "kVhiczyq3BU",
+     "title": "آداب تحية الإسلام",
+     "channel": "محمد جلال",
+     "url": "https://www.youtube.com/watch?v=kVhiczyq3BU"
+    },
+    {
+     "id": "1wclOy6fo08",
+     "title": "آداب الطعام — برنامج عمر وإخوته",
+     "channel": "مركز الدعوة الإسلامية",
+     "url": "https://www.youtube.com/watch?v=1wclOy6fo08"
+    }
+   ]
+  },
+  {
+   "id": "ramadan",
+   "title": "الصيام ورمضان",
+   "videos": [
+    {
+     "id": "Xvo3Lfk6A3M",
+     "title": "فقه الصيام للأطفال: متى يبدأ الطفل الصيام؟",
+     "channel": "حكايات القرآن والسيرة للأطفال",
+     "url": "https://www.youtube.com/watch?v=Xvo3Lfk6A3M"
+    },
+    {
+     "id": "SzmzC3ueRDQ",
+     "title": "ما هو الصوم في الإسلام؟",
+     "channel": "نافذة",
+     "url": "https://www.youtube.com/watch?v=SzmzC3ueRDQ"
+    }
+   ]
+  },
+  {
+   "id": "dua",
+   "title": "الأدعية والأذكار",
+   "videos": [
+    {
+     "id": "SfkiBOJP51o",
+     "title": "تعليم الأدعية والأذكار للأطفال",
+     "channel": "تعلم مع زكريا",
+     "url": "https://www.youtube.com/watch?v=SfkiBOJP51o"
+    },
+    {
+     "id": "yRydlWbD2dY",
+     "title": "٢٥ دعاء سهل الحفظ للأطفال",
+     "channel": "Adnan Quran",
+     "url": "https://www.youtube.com/watch?v=yRydlWbD2dY"
+    },
+    {
+     "id": "KxNoWofJTZc",
+     "title": "أذكار الصباح والمساء للأطفال",
+     "channel": "Adnan Quran",
+     "url": "https://www.youtube.com/watch?v=KxNoWofJTZc"
+    }
+   ]
+  },
+  {
+   "id": "prophets",
+   "title": "قصص الأنبياء",
+   "videos": [
+    {
+     "id": "FRgCU5z-HVM",
+     "title": "قصة نملة سيدنا سليمان",
+     "channel": "Kids Zone",
+     "url": "https://www.youtube.com/watch?v=FRgCU5z-HVM"
+    },
+    {
+     "id": "M1veaJ81bo4",
+     "title": "قصة سيدنا يونس عليه السلام",
+     "channel": "Kids Zone",
+     "url": "https://www.youtube.com/watch?v=M1veaJ81bo4"
+    },
+    {
+     "id": "DW9yfwguBlY",
+     "title": "قصة سيدنا يوسف",
+     "channel": "Kids Zone",
+     "url": "https://www.youtube.com/watch?v=DW9yfwguBlY"
+    }
+   ]
+  }
+ ]
+}

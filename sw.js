@@ -1,4 +1,4 @@
-const V='muslim-6.2.0-1268';
+const V='muslim-6.3.0-1269';
 // install: keep the page and everything it loads (read from index.html itself, so the list never goes stale) for offline use
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
   try{

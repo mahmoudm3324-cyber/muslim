@@ -222,7 +222,7 @@ M.SECTION_ORG = [
  ['الصلاة والمواسم', ['prayer', 'qibla', 'mosques', 'friday', 'sunan', 'duha', 'qiyam', 'forbidden', 'hajj', 'calendar', 'dst']],
  ['الصيام ورمضان', ['ramadan', 'suhoor', 'iftar', 'qada_ram', 'fast_week', 'fast_white', 'arafa', 'ashura']],
  ['تعلّم وكتب', ['sunnah', 'prophets', 'names', 'kids', 'quiz']],
- ['الصوتيات والبث', ['radio', 'tv', 'sounds', 'podcasts', 'sleep_timer', 'downloads']],
+ ['الصوتيات والبث', ['radio', 'tv', 'sounds', 'podcasts', 'adhkaraudio', 'sleep_timer', 'downloads']],
  ['أدوات', ['zakat', 'search', 'random', 'cards']],
  ['الإعدادات والأمان', ['notifs', 'health', 'look', 'navbar_cfg', 'v2_security', 'settings']]
 ];
