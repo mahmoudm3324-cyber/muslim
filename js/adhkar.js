@@ -79,7 +79,6 @@ M.screens.adhkar = {
     const today = prog()[M.dkey()] || {};
     el.append(h('div.page-top', h('div', h('h1', 'الأذكار والأدعية'), h('div.sub', 'حصن المسلم — مع المصدر ودرجة الحديث')),
       h('button.icon-btn.tonal', {'aria-label':'المسبحة', onclick:()=>M.openTasbih()}, M.ic('s:counter'))));
-    el.append(h('button.card.accent.pad.tasbih-promo', {onclick:()=>M.openTasbih()}, h('div.row-flex', h('div.grow', h('div.bold.title-font', 'المسبحة الإلكترونية'), h('div.small.muted', 'عدّاد بالاهتزاز والصوت مع أهداف يومية')), h('div.promo-ic', {html:M.icon('beads')}))));
     const grid = h('div.grid2.catgrid');
     CATS.forEach(c=>{
       let pct = null;
@@ -89,6 +88,8 @@ M.screens.adhkar = {
         pct != null ? h('div.bar.sm', h('i', {style:'width:'+Math.round(pct*100)+'%'})) : null));
     });
     el.append(grid);
+    el.append(h('div.bold.title-font', {style:'margin:6px 4px 10px'}, 'المسبحة والاستماع'));
+    el.append(h('button.card.accent.pad.tasbih-promo', {onclick:()=>M.openTasbih()}, h('div.row-flex', h('div.grow', h('div.bold.title-font', 'المسبحة الإلكترونية'), h('div.small.muted', 'عدّاد بالاهتزاز والصوت مع أهداف يومية')), h('div.promo-ic', {html:M.icon('beads')}))));
     el.append(h('button.card.pad', {style:'margin-bottom:12px', onclick:()=>M.sectionOpen('adhkaraudio')}, h('div.row-flex', h('div.cat-ic', {html:M.icon('play')}), h('div.grow', h('div.bold', 'أذكار بأصوات القرّاء'), h('div.tiny.muted', 'استمع لأذكار الصباح والمساء أو نزّلها')))));
     el.append(h('div.bold.title-font', {style:'margin:6px 4px 10px'}, 'الأدعية وأقسام أخرى'));
     const more = h('div.grid2.catgrid');
