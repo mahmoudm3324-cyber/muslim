@@ -73,6 +73,27 @@ function logVerses(list, day){
   try{ wirdPush(); }catch(e){}
   return lt;
 }
+/* the mushaf shows page p (its first verse is `first`): the verse khatma stands on that page too. Turning forward (up to ten pages) counts what was
+   left behind as read; any other move puts the khatma at the start of the page, so both always stand together */
+M.khatmaFollow = function(p, first){
+  try{
+    const c = wcfg(); if(!c.on && !c.ts) return;
+    let ts = first[0], ta = first[1];
+    if(M.pageOf(ts, ta) < p && M.aid(ts, ta) < TOTAL - 1){ const n = M.fromAid(M.aid(ts, ta) + 1); ts = n[0]; ta = n[1]; }
+    if(c.s === ts && c.a === ta) return;
+    const from = M.pageOf(c.s, c.a);
+    if(p > from && p - from <= 10){
+      const list = []; let id = M.aid(c.s, c.a);
+      while(id < TOTAL && list.length < 400 && M.pageOf(...M.fromAid(id)) < p){ list.push(M.fromAid(id)); id++; }
+      if(list.length){
+        logVerses(list);
+        if(id >= TOTAL){ wset({s:1, a:1, khatmas:(c.khatmas | 0) + 1}); M.toast && M.toast('مبارك! أتممت ختمة الآيات — تقبّل الله منك'); return; }
+        M.toast && M.toast('سُجّلت في الختمة: ' + M.n(list.length) + ' آية');
+      }
+    }
+    wset({s:ts, a:ta});
+  }catch(e){}
+};
 /* the home-screen widget (Android) shares the position: push ours, take back what was read on the widget */
 function wirdPush(){
   if(!(A() && A().wirdPut)) return;

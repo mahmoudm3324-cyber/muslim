@@ -582,6 +582,7 @@ M.openReader = async function(opts){
     subEl.textContent = 'الجزء '+juzAr(p)+' • صفحة '+arNum(p);
     const first = PS(p) || [ss[0], 1];
     M.QD.last = {page:p, sura:first[0], ayah:first[1]};
+    try{ M.khatmaFollow && M.khatmaFollow(p, first); }catch(e){}
     const pr = M.QD.pagesRead, tk = M.dkey(); const arr = pr[tk] || []; if(!arr.includes(p)){ arr.push(p); pr[tk] = arr; M.QD.pagesRead = pr; }
     bmBtn.classList.toggle('on', M.QD.bookmarks.some(b=>b.page === p && !b.sura));
     if(R.sel){ /* keep selection only when on the same page */ const sp = PO(...R.sel.split(':').map(Number)); if(sp !== p && !(layout.spread && sp === p + 1)) select(null); }
@@ -1025,6 +1026,7 @@ M.openReader = async function(opts){
       scState.cur = KEY(s, a); R.page = p; setProg(p);
       titleEl.textContent = 'سورة '+M.sname(s); subEl.textContent = 'آية '+arNum(a)+' • الجزء '+juzAr(p)+' • صفحة '+arNum(p);
       M.QD.last = {page:p, sura:s, ayah:a};
+      try{ M.khatmaFollow && M.khatmaFollow(p, [s, a]); }catch(e){}
       const pr = M.QD.pagesRead, tk = M.dkey(); const arr = pr[tk] || []; if(!arr.includes(p)){ arr.push(p); pr[tk] = arr; M.QD.pagesRead = pr; }
       bmBtn.classList.toggle('on', M.QD.bookmarks.some(x=>x.page === p && !x.sura));
     }

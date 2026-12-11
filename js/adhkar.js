@@ -71,6 +71,7 @@ function allItemsMap(){
 }
 
 /* ---- screen ---- */
+const MORE = [["duas", "مكتبة الأدعية", "s:dua", "أكثر من ٦٠ دعاءً"], ["hal", "أدعية لكل حال", "heart", "حسب الموقف"], ["quranduas", "أدعية من القرآن", "s:tafsir", "من الآيات"], ["jami", "أدعية شاملة", "s:names", "جوامع الدعاء"], ["topics", "أدعية بالمواضيع", "s:list", "مرتّبة حسب الحاجة"], ["yusr", "أدعية التيسير", "s:dua", "عند الهم"], ["sick", "أدعية المريض", "s:heart", "للمريض وعائده"], ["loved", "أذكار الأحبة", "heart", "للأهل والأصدقاء"], ["tijan", "تيجان الذكر", "s:star8", "الأذكار السبعة"], ["tasabih", "تسابيح", "s:beads", "تسبيح وتهليل"], ["istighfar", "الاستغفار", "s:dua", "صيغ الاستغفار"], ["hamd", "الحمد والثناء", "s:quatrefoil", "حمد وثناء"], ["names", "أسماء الله الحسنى", "s:allah", "معانيها وأدعيتها"], ["ruqya2", "الرقية الشرعية", "s:ruqya", "آيات وأدعية"], ["adhkar2_hisn", "حصن المسلم", "s:dua", "كامل مع المصدر"], ["ibook", "موسوعة الأذكار", "note", "قراءة وبحث"]];
 M.screens.adhkar = {
   icon:'s:beads', label:'الأذكار',
   build(el){
@@ -88,6 +89,11 @@ M.screens.adhkar = {
         pct != null ? h('div.bar.sm', h('i', {style:'width:'+Math.round(pct*100)+'%'})) : null));
     });
     el.append(grid);
+    el.append(h('button.card.pad', {style:'margin-bottom:12px', onclick:()=>M.sectionOpen('adhkaraudio')}, h('div.row-flex', h('div.cat-ic', {html:M.icon('play')}), h('div.grow', h('div.bold', 'أذكار بأصوات القرّاء'), h('div.tiny.muted', 'استمع لأذكار الصباح والمساء أو نزّلها')))));
+    el.append(h('div.bold.title-font', {style:'margin:6px 4px 10px'}, 'الأدعية وأقسام أخرى'));
+    const more = h('div.grid2.catgrid');
+    MORE.forEach(([id, t, ic, sub])=>{ if(M.SECTIONS && !M.SECTIONS.some(x=>x[0] === id)) return; more.append(h('button.card.cat', {onclick:()=>M.sectionOpen(id)}, h('div.cat-ic', {html:M.icon(ic)}), h('div.bold', t), h('div.tiny.muted', sub))); });
+    el.append(more);
   }
 };
 
