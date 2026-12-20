@@ -424,7 +424,7 @@ M.openTajweed = function(){
   function homeTab(){
     const tot = totalStars(), mx = maxStars();
     content.append(
-      h('div.card.accent.tj-hero', h('div.tj-hero-t', h('div', h('div.small', 'دورة متدرجة وفق رواية حفص عن عاصم'), h('div.title-font.bold.tj-hero-h', 'دروس التجويد')), h('div.tj-big', h('b.num', M.n(tot)), h('small', 'من '+M.n(mx)+' نجمة'))),
+      h('div.card.accent.tj-hero', h('div.tj-hero-t', h('div', h('div.small', 'دورة متدرجة وفق رواية حفص عن عاصم'), h('div.title-font.bold.tj-hero-h', 'دروس التجويد')), h('div.tj-big', h('b.num', M.n(tot)), h('small', 'من '+M.cnt(mx, 'نجمة', true)))),
         h('div.bar.tj-bar', h('i', {style:'width:'+(mx ? Math.min(100, tot / mx * 100) : 0)+'%'}))),
       legend(),
       h('div.section-h', 'الدروس'),

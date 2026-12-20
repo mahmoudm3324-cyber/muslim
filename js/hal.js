@@ -51,7 +51,7 @@ M.openHal = function(start){
       });
     }
     q.addEventListener('input', M.debounce(draw, 160));
-    b.append(h('div.card.pad.small.muted', M.n(total) + ' دعاءً وذكرًا لكل أحوال اليوم: السفر، والكرب والهم والحزن، والمرض، والطعام، والصلاة، والمطر وغيرها، مع من رواه ودرجته.'), q, chips, box);
+    b.append(h('div.card.pad.small.muted', M.n(total) + ' من الأدعية والأذكار لكل أحوال اليوم: السفر، والكرب والهم والحزن، والمرض، والطعام، والصلاة، والمطر وغيرها، مع من رواه ودرجته.'), q, chips, box);
     draw();
   }});
 };

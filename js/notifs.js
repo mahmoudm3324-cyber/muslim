@@ -396,7 +396,7 @@ M.openNotifs = function(){
       const msw = M.switchEl(master, v=>{ M.save('nfMaster', v); if(v) askPerm(); draw(); });
       root.append(h('div.card.nfx-hero'+(master && onCount ? '.on' : ''),
         h('div.nfx-hr', h('span.nfx-bell', {html:M.icon(master && onCount ? 's:bell' : 'bell')}),
-          h('div.grow', h('b.title-font', !master ? 'الإشعارات متوقفة' : onCount ? M.cnt(onCount, 'تنبيه', true, 'تنبيهات')+' مفعّلة' : 'لا شيء مفعّل بعد'),
+          h('div.grow', h('b.title-font', !master ? 'الإشعارات متوقفة' : onCount ? 'التنبيهات المفعّلة: '+M.n(onCount) : 'لا شيء مفعّل بعد'),
             h('small', M.platform !== 'web' || (M.webNotifState && M.webNotifState().push) ? 'تعمل في الخلفية والتطبيق مغلق' : 'تعمل والتطبيق مفتوح — فعّل «إشعارات والتطبيق مغلق» بالأسفل')), msw),
         master && nx ? h('button.nfx-next', {onclick:()=>M.openUpcoming()}, h('span.nfx-nl', 'التالي'), h('span.grow', nx.title), h('b.num', M.n(M.fmt(new Date(nx.ts)))), M.ic('fwd')) : null,
         master && !onCount ? h('div.small.muted.nfx-tip', 'ابدأ بالأذان أو اقتراب الصلاة من الأسفل، ثم اختر الصوت والوقت لكل تنبيه.') : null));

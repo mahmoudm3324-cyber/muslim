@@ -18,7 +18,7 @@ M.openReader = async function(opts){
   M.readerR = R;     // the iPhone's native page turns through it (v2-native.js)
   document.documentElement.classList.add('in-reader');
   let ro = null;
-  const view = M.openView({id:'reader', noHead:true, nopad:true, bg:'transparent', onClose:()=>{ document.documentElement.classList.remove('in-reader'); off.forEach(f=>f()); ro && ro.disconnect(); M.bgScopeApply(); }});
+  const view = M.openView({id:'reader', noHead:true, nopad:true, bg:'transparent', onClose:()=>{ setTimeout(()=>M.khatmaAskExit && M.khatmaAskExit(), 350); document.documentElement.classList.remove('in-reader'); off.forEach(f=>f()); ro && ro.disconnect(); M.bgScopeApply(); }});
   view.body.style.cssText = 'overflow:hidden;padding:0';
   const off = [];
   const root = h('div.reader', {dataset:{rt:M.cfg.qTheme || 'auto', fr:frameKey(), sf:bannerKey(), taj:M.cfg.mfTaj === false ? 'off' : 'on'}});
@@ -769,6 +769,10 @@ M.openReader = async function(opts){
       item('settings', 'إعدادات القراءة', 'القراءة، المظهر، التلاوة، الترجمة، التنزيل', ()=>readerSettings()),
       item('volume', 'اختيار القارئ', (M.RECITERS.find(r=>r[0] === M.cfg.reciter) || [])[1], ()=>reciterSheet()),
       item('moon', 'الوضع الليلي للصفحة', M.cfg.qTheme === 'dark' ? 'مفعّل' : '', ()=>{ const n = M.cfg.qTheme === 'dark' ? 'auto' : 'dark'; M.save('qTheme', n); root.dataset.rt = n; }));
+    /* 6.4 the khatma and the Mushaf, as in the app */
+    list.append(h('div.small.muted.bold', {style:'padding:12px 6px 4px'}, 'ربط الختمة بالمصحف'),
+      h('div.item', h('span.lead', {html:M.icon('s:khatma')}), h('div.grow', h('div.t', 'القراءة تحرّك الختمة'), h('div.s', 'ما تقرؤه في المصحف يُسجَّل في الختمة')), M.switchEl(M.cfg.mushafToKh !== false, v=>M.save('mushafToKh', v))),
+      h('div.item', h('span.lead', {html:M.icon('info')}), h('div.grow', h('div.t', 'اسألني قبل التسجيل'), h('div.s', 'عند القراءة بعيدًا عن مكان ختمتك يسألك المصحف عند إغلاقه')), M.switchEl(M.cfg.khAskExit !== false, v=>M.save('khAskExit', v))));
     const ms = M.sheet({title:'خيارات المصحف', content:list});
   }
   let asT = null;

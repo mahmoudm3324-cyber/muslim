@@ -253,6 +253,11 @@ S.adhkarset = {title:'صفحات الأذكار', build(b){
    ['dua100', 'دعاء لا إله إلا الله (١٠٠ مرة)', 'اجعل عدّ التهليل ١٠٠ بدل ١٠ في الصباح والمساء', false],
    ['keepAwake', 'تعطيل الإغلاق التلقائي للشاشة', 'تبقى الشاشة مضاءة أثناء الأذكار', false],
    ['pageNumRight', 'رقم الصفحة يمين الشاشة', 'ترقيم الأذكار على اليمين', false]];
+  const cm = h('div');
+  const paintCm = ()=>cm.replaceChildren(sec('طريقة العدّ'), M.seg([['down', 'الباقي ويتناقص'], ['up', 'بالترتيب ويتزايد']], M.cfg.cntMode || 'down', v=>{ M.save('cntMode', v); paintCm(); }),
+    h('div.small.muted', {style:'margin:6px 4px 4px'}, M.cfg.cntMode === 'up' ? 'يظهر في حلقة كل ذكر ما قرأته: ١ ثم ٢ … حتى يكتمل العدد' : 'يظهر في حلقة كل ذكر ما بقي: ٣٣ ثم ٣٢ … حتى الصفر'));
+  paintCm(); b.append(cm);
+  b.append(sec('العرض'));
   const l = h('div.list.card'); items.forEach(([k, t, s, d])=>l.append(row(t, s, sw(k, d)))); b.append(l);
 }};
 
@@ -328,6 +333,10 @@ S.randset = {title:'الأذكار المنوعة', build(b){
 
 /* ---- counter ---- */
 S.counterset = {title:'إعدادات العدّاد', build(b){
+  const cm = h('div');
+  const paintCm = ()=>cm.replaceChildren(sec('طريقة العدّ'), M.seg([['down', 'الباقي ويتناقص'], ['up', 'بالترتيب ويتزايد']], M.cfg.cntMode || 'down', v=>{ M.save('cntMode', v); paintCm(); }),
+    h('div.small.muted', {style:'margin:6px 4px 4px'}, M.cfg.cntMode === 'up' ? 'يظهر في حلقة كل ذكر ما قرأته: ١ ثم ٢ … حتى يكتمل العدد' : 'يظهر في حلقة كل ذكر ما بقي: ٣٣ ثم ٣٢ … حتى الصفر'));
+  paintCm(); b.append(cm);
   b.append(h('div.list.card',
     row('العدّ بصوتك (الميكروفون)', 'يظهر زر الميكروفون في صفحات الأذكار: انطق الذكر فيُعدّ وحده، دون إنترنت', sw('voiceCount', false)),
     row('نغمة مع كل عدّة', 'صوت قصير عند كل عدّة', sw('cntSound', false)),

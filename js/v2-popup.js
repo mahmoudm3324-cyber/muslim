@@ -73,6 +73,33 @@ function logVerses(list, day){
   try{ wirdPush(); }catch(e){}
   return lt;
 }
+/* 6.4 pages read away from the khatma's own place, waiting for the answer to «سجّل في الختمة؟» when the Mushaf closes */
+const KhOff = {first:null, firstPage:0, lastPage:0, seen:new Set(),
+  clear(){ this.first = null; this.firstPage = 0; this.lastPage = 0; this.seen.clear(); },
+  accept(p, v){ if(!this.first){ this.first = [v[0], v[1]]; this.firstPage = p; } this.lastPage = p; this.seen.add(p); },
+  ask(){
+    const f = this.first; if(!f) return;
+    const pages = this.seen.size, a = this.firstPage, b = this.lastPage;
+    this.clear();
+    if(pages < 2 || M.cfg.khAskExit === false || !M.Q || !M.Q.ready) return;
+    let endAid = TOTAL - 1;
+    if(b < 604){ try{ for(let id = M.aid(f[0], f[1]); id < TOTAL; id++){ if(M.pageOf(...M.fromAid(id)) > b){ endAid = id - 1; break; } } }catch(e){ return; } }
+    const startAid = M.aid(f[0], f[1]); if(endAid < startAid) return;
+    const h = M.h;
+    const sh = M.sheet({title:'سجّل في الختمة؟', content:h('div.col-flex', {style:'gap:10px'},
+      h('div.muted', 'قرأت من صفحة ' + M.n(Math.min(a, b)) + ' إلى صفحة ' + M.n(Math.max(a, b)) + ' (' + M.sname(f[0]) + ') خارج مكان ختمتك. هل تُحسب في الختمة وتكمل منها؟'),
+      h('button.btn.block', {onclick:()=>{
+        const list = []; let id = startAid;
+        while(id <= endAid && list.length < 700){ list.push(M.fromAid(id)); id++; }
+        logVerses(list);
+        const c = wcfg();
+        if(id >= TOTAL) wset({s:1, a:1, khatmas:(c.khatmas | 0) + 1});
+        else { const n = M.fromAid(id); wset({s:n[0], a:n[1]}); }
+        M.toast && M.toast('سُجّلت في الختمة'); sh.close();
+      }}, M.ic('check'), 'نعم، سجّلها وأكمل من هنا'),
+      h('button.btn.tonal.block', {onclick:()=>sh.close()}, 'لا، اترك الختمة كما هي'))});
+  }};
+M.khatmaAskExit = ()=>{ try{ KhOff.ask(); }catch(e){ console.error(e); } };
 /* the mushaf shows page p (its first verse is `first`): the verse khatma stands on that page too. Turning forward (up to ten pages) counts what was
    left behind as read; any other move puts the khatma at the start of the page, so both always stand together */
 M.khatmaFollow = function(p, first){
@@ -82,13 +109,17 @@ M.khatmaFollow = function(p, first){
     if(M.pageOf(ts, ta) < p && M.aid(ts, ta) < TOTAL - 1){ const n = M.fromAid(M.aid(ts, ta) + 1); ts = n[0]; ta = n[1]; }
     if(c.s === ts && c.a === ta) return;
     const from = M.pageOf(c.s, c.a);
+    if(M.cfg.mushafToKh === false) return;
+    // 6.4: reading somewhere else than the khatma stands: the khatma stays where it is, and the Mushaf asks on the way out whether to count it
+    if(M.cfg.khAskExit !== false && p !== from && !(p > from && p - from <= 10)){ KhOff.accept(p, first); return; }
+    if(p === from) KhOff.clear();
     if(p > from && p - from <= 10){
       const list = []; let id = M.aid(c.s, c.a);
       while(id < TOTAL && list.length < 400 && M.pageOf(...M.fromAid(id)) < p){ list.push(M.fromAid(id)); id++; }
       if(list.length){
         logVerses(list);
         if(id >= TOTAL){ wset({s:1, a:1, khatmas:(c.khatmas | 0) + 1}); M.toast && M.toast('مبارك! أتممت ختمة الآيات — تقبّل الله منك'); return; }
-        M.toast && M.toast('سُجّلت في الختمة: ' + M.n(list.length) + ' آية');
+        M.toast && M.toast('سُجّلت في الختمة: ' + M.cnt(list.length, 'آية'));
       }
     }
     wset({s:ts, a:ta});

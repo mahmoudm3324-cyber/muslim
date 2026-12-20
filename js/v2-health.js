@@ -136,7 +136,7 @@ function open(){
       const bad = list.filter(c=>c.st === 'bad').length, warn = list.filter(c=>c.st === 'warn').length;
       host.append(h('div.card.pad.hc-sum'+(bad ? '.bad' : warn ? '.warn' : ''),
         h('div.hc-badge', {html:M.icon(bad ? 'close' : warn ? 'bell' : 'check')}),
-        h('div.grow', h('div.title-font.bold', bad ? M.n(bad)+' مشكلة تحتاج إصلاحًا' : warn ? M.n(warn)+' تنبيه' : 'كل شيء يعمل جيدًا'),
+        h('div.grow', h('div.title-font.bold', bad ? 'مشكلات تحتاج إصلاحًا: '+M.n(bad) : warn ? 'تنبيهات: '+M.n(warn) : 'كل شيء يعمل جيدًا'),
           h('div.small.muted', bad || warn ? 'اضغط على الزر بجانب كل بند لإصلاحه.' : 'الإشعارات والبيانات والموقع سليمة على هذا الجهاز.'))));
       GROUPS.forEach(([g, name])=>{
         const items = list.filter(c=>c.g === g); if(!items.length) return;

@@ -72,6 +72,13 @@ function allItemsMap(){
 
 /* ---- screen ---- */
 const MORE = [["duas", "مكتبة الأدعية", "s:dua", "أكثر من ٦٠ دعاءً"], ["hal", "أدعية لكل حال", "heart", "حسب الموقف"], ["quranduas", "أدعية من القرآن", "s:tafsir", "من الآيات"], ["jami", "أدعية شاملة", "s:names", "جوامع الدعاء"], ["topics", "أدعية بالمواضيع", "s:list", "مرتّبة حسب الحاجة"], ["yusr", "أدعية التيسير", "s:dua", "عند الهم"], ["sick", "أدعية المريض", "s:heart", "للمريض وعائده"], ["loved", "أذكار الأحبة", "heart", "للأهل والأصدقاء"], ["tijan", "تيجان الذكر", "s:star8", "الأذكار السبعة"], ["tasabih", "تسابيح", "s:beads", "تسبيح وتهليل"], ["istighfar", "الاستغفار", "s:dua", "صيغ الاستغفار"], ["hamd", "الحمد والثناء", "s:quatrefoil", "حمد وثناء"], ["names", "أسماء الله الحسنى", "s:allah", "معانيها وأدعيتها"], ["ruqya2", "الرقية الشرعية", "s:ruqya", "آيات وأدعية"], ["adhkar2_hisn", "حصن المسلم", "s:dua", "كامل مع المصدر"], ["ibook", "موسوعة الأذكار", "note", "قراءة وبحث"]];
+/* «تثبيت في الأعلى»: the ids kept in cfg.adhkarPins, shown under the tasbih in the order they were pinned.
+   A group card's key: «duas» is also a daily list, so the library one is kept apart as «g:duas» */
+const groupKey = id=>CATS.some(c=>c.id === id) ? 'g:' + id : id;
+const pinIds = ()=>Array.isArray(M.cfg.adhkarPins) ? M.cfg.adhkarPins : [];
+const togglePin = k=>{ const a = pinIds().slice(), i = a.indexOf(k); if(i >= 0) a.splice(i, 1); else a.push(k); M.save('adhkarPins', a); M.haptic && M.haptic(8); };
+/* «طريقة العدّ» (cfg.cntMode): "down" shows what is left, "up" counts up in order */
+M.countsUp = ()=>M.cfg.cntMode === 'up';
 M.screens.adhkar = {
   icon:'s:beads', label:'الأذكار',
   build(el){
@@ -79,20 +86,44 @@ M.screens.adhkar = {
     const today = prog()[M.dkey()] || {};
     el.append(h('div.page-top', h('div', h('h1', 'الأذكار والأدعية'), h('div.sub', 'حصن المسلم — مع المصدر ودرجة الحديث')),
       h('button.icon-btn.tonal', {'aria-label':'المسبحة', onclick:()=>M.openTasbih()}, M.ic('s:counter'))));
-    el.append(h('button.card.accent.pad.tasbih-promo', {onclick:()=>M.openTasbih()}, h('div.row-flex', h('div.grow', h('div.bold.title-font', 'المسبحة الإلكترونية'), h('div.small.muted', 'عدّاد بالاهتزاز والصوت مع أهداف يومية')), h('div.promo-ic', {html:M.icon('beads')}))));
+    // the tasbih and the reciters first, as small as the dua cards; then what was pinned, then the daily adhkar
+    const pins = pinIds(), all = CATS.map(c=>[c.id, c.title, c.icon, c.desc]).concat(MORE.map(m=>[groupKey(m[0])].concat(m.slice(1)).concat([m[0]])));
+    const small = (m, pk, strong)=>{
+      const go = ()=>{ if(held) { held = false; return; } const cat = CATS.find(c=>c.id === m[0]); if(cat && pk && pk.indexOf('g:') !== 0) openCategory(cat.id); else if(m[0] === 'tasbih') M.openTasbih(); else M.sectionOpen(m[4] || m[0]); };
+      const b = h('button.card.cat.ad-sm' + (strong ? '.accent' : ''), {onclick:go}, h('div.cat-ic', {html:M.icon(m[2])}), h('div.grow', h('div.bold', m[1]), h('div.tiny.muted', m[3])), pk && pins.includes(pk) ? h('span.ad-pin', M.ic('pin')) : null);
+      if(pk) holdToPin(b, pk, m[1]);
+      return b;
+    };
+    let held = false;
+    const holdToPin = (b, pk, title)=>{
+      let tm, x0, y0; const stop = ()=>clearTimeout(tm);
+      b.addEventListener('pointerdown', e=>{ held = false; x0 = e.clientX; y0 = e.clientY; stop(); tm = setTimeout(async()=>{ held = true; M.haptic && M.haptic(20);
+        const on = pinIds().includes(pk);
+        if(await M.confirm(on ? 'يُزال من «المثبّتة» أعلى الصفحة' : 'يظهر تحت المسبحة أعلى صفحة الأذكار', on ? 'إلغاء التثبيت' : 'تثبيت في الأعلى', title)){ togglePin(pk); M.refreshScreen ? M.refreshScreen('adhkar') : this.build(el); } }, 550); });
+      b.addEventListener('pointermove', e=>{ if(Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop(); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev=>b.addEventListener(ev, stop));
+      b.addEventListener('contextmenu', e=>e.preventDefault());
+    };
+    const head = (t, sub)=>h('div.row-flex.ad-head', h('div.bold.title-font.grow', t), sub ? h('div.tiny.muted', sub) : null);
+    el.append(h('div.grid2.catgrid', small(['tasbih', 'المسبحة', 'beads', 'عدّاد بالاهتزاز والصوت'], null, true), small(['adhkaraudio', 'بأصوات القرّاء', 'play', 'استمع واضغط أي ذكر'], null, false)));
+    const pinned = pins.map(k=>all.find(m=>m[0] === k)).filter(Boolean);
+    if(pinned.length){ el.append(head('المثبّتة', 'اضغط مطولًا لإلغاء التثبيت')); el.append(h('div.grid2.catgrid', ...pinned.map(m=>small(m, m[0])))); }
+    el.append(head('أذكار اليوم', 'حصن المسلم — مع المصدر ودرجة الحديث'));
     const grid = h('div.grid2.catgrid');
     CATS.forEach(c=>{
       let pct = null;
       if(c.id === 'morning' || c.id === 'evening'){ const its = itemsFor(c.id); const done = its.filter(i=>(today[i.id] || 0) >= i.n).length; pct = its.length ? done / its.length : 0; }
-      grid.append(h('button.card.cat', {onclick:()=>openCategory(c.id)},
-        h('div.cat-ic', {html:M.icon(c.icon)}), h('div.bold', c.title), h('div.tiny.muted', c.desc),
-        pct != null ? h('div.bar.sm', h('i', {style:'width:'+Math.round(pct*100)+'%'})) : null));
+      const b = h('button.card.cat', {onclick:()=>{ if(held){ held = false; return; } openCategory(c.id); }},
+        h('div.cat-ic', {html:M.icon(c.icon)}), pins.includes(c.id) ? h('span.ad-pin', M.ic('pin')) : null, h('div.bold', c.title), h('div.tiny.muted', c.desc),
+        pct != null ? h('div.bar.sm', h('i', {style:'width:'+Math.round(pct*100)+'%'})) : null);
+      holdToPin(b, c.id, c.title);
+      grid.append(b);
     });
     el.append(grid);
-    el.append(h('button.card.pad', {style:'margin-bottom:12px', onclick:()=>M.sectionOpen('adhkaraudio')}, h('div.row-flex', h('div.cat-ic', {html:M.icon('play')}), h('div.grow', h('div.bold', 'أذكار بأصوات القرّاء'), h('div.tiny.muted', 'استمع لأذكار الصباح والمساء أو نزّلها')))));
-    el.append(h('div.bold.title-font', {style:'margin:6px 4px 10px'}, 'الأدعية وأقسام أخرى'));
+    if(!pinned.length) el.append(h('div.row-flex.ad-hint', M.ic('pin'), h('div.tiny.muted', 'اضغط مطولًا على أي قسم واختر «تثبيت في الأعلى» ليظهر تحت المسبحة')));
+    el.append(head('الأدعية وأقسام أخرى'));
     const more = h('div.grid2.catgrid');
-    MORE.forEach(([id, t, ic, sub])=>{ if(M.SECTIONS && !M.SECTIONS.some(x=>x[0] === id)) return; more.append(h('button.card.cat', {onclick:()=>M.sectionOpen(id)}, h('div.cat-ic', {html:M.icon(ic)}), h('div.bold', t), h('div.tiny.muted', sub))); });
+    MORE.forEach(m=>{ if(M.SECTIONS && !M.SECTIONS.some(x=>x[0] === m[0])) return; const pk = groupKey(m[0]); if(pins.includes(pk)) return; more.append(small([pk].concat(m.slice(1)).concat([m[0]]), pk)); });
     el.append(more);
   }
 };
@@ -156,7 +187,7 @@ function openCategory(cat, ctx){
           h('button.icon-btn', {'aria-label':'مشاركة', onclick:e=>{ e.stopPropagation(); if(M.shareCard) M.shareCard(txt.trim(), it.src); else M.share(txt.trim()+'\n['+it.src+']'); }}, M.ic('share')),
           h('span.grow'), countBtn));
       if(favSet.has(it.id)) card.querySelector('[aria-label="مفضلة"]').classList.add('on');
-      const paint = ()=>{ const l = left(), f = it.n ? 1 - l / it.n : 1; countBtn.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" class="dc-t"/><circle cx="24" cy="24" r="21" class="dc-f" style="stroke-dashoffset:'+(132 * (1 - f)).toFixed(1)+'"/></svg>' + (l === 0 ? M.icon('check') : '<b class="num">'+M.n(l)+'</b>'); card.classList.toggle('done', l === 0); countBtn.style.visibility = M.cfg.cntOnlyNeeded && it.n <= 1 && l > 0 ? 'hidden' : ''; };
+      const paint = ()=>{ const l = left(), f = it.n ? 1 - l / it.n : 1; countBtn.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" class="dc-t"/><circle cx="24" cy="24" r="21" class="dc-f" style="stroke-dashoffset:'+(132 * (1 - f)).toFixed(1)+'"/></svg>' + (l === 0 ? M.icon('check') : M.countsUp() ? '<b class="num">'+M.n(it.n - l)+'</b><small class="num dc-of">'+M.n(it.n)+'</small>' : '<b class="num">'+M.n(l)+'</b>'); card.classList.toggle('done', l === 0); countBtn.style.visibility = M.cfg.cntOnlyNeeded && it.n <= 1 && l > 0 ? 'hidden' : ''; };
       paint();
       card.addEventListener('click', ()=>{
         if(left() === 0) return;

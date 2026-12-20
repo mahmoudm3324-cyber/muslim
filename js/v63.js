@@ -42,7 +42,7 @@ M.openLoved = function(){
       body.append(h('div.bold', {style:'margin:14px 0 6px'}, 'إضافة شخص عزيز'), inp, relRow, sexRow,
         h('button.btn.block', {style:'margin:10px 0', onclick:()=>{ const v = inp.value.trim(); if(!v) return; const a = people(); a.push({name:v, rel, f:fem}); M.store.set('loved', a); M.toast('أُضيف '+v); home(); }}, M.ic('plus'), 'إضافة'),
         h('div.bold', {style:'margin:14px 0 6px'}, 'أدعية حسب الفئة'));
-      D.forEach(gr=>body.append(h('div.card.pad.row-flex', {onclick:()=>showGroup(gr.id)}, h('div.grow', h('div.bold', gr.title), h('div.small.muted', M.n(gr.duas.length)+' دعاء')), M.ic('fwd'))));
+      D.forEach(gr=>body.append(h('div.card.pad.row-flex', {onclick:()=>showGroup(gr.id)}, h('div.grow', h('div.bold', gr.title), h('div.small.muted', M.cnt(gr.duas.length, 'دعاء'))), M.ic('fwd'))));
     }
     home();
   }});

@@ -74,12 +74,12 @@ const GROUPS = [
     ['backup', 't:cloud-upload', 'نسخ احتياطية', 'تلقائية يوميًا واستعادة', 'backup', 'backup restore snapshot نسخ احتياطي استعادة'],
     ['data', 't:file-export', 'تصدير واستيراد البيانات', 'ملف واحد، وإعادة الضبط', 'data', 'export import reset data file تصدير استيراد اعادة ضبط']]],
   ['about', 't:info-circle', 'عام', [
-    ['general', 't:settings-cog', 'الاهتزاز والمؤثرات', 'اهتزاز اللمس وأصوات الأزرار', 'general', 'haptics vibration sound effects اهتزاز صوت مؤثرات'],
+    ['general', 't:device-mobile-vibration', 'الاهتزاز والمؤثرات', 'اهتزاز اللمس وأصوات الأزرار', 'general', 'haptics vibration sound effects اهتزاز صوت مؤثرات'],
     ['help', 't:lifebuoy', 'مساعدة', 'أسئلة شائعة', 'help', 'help faq support مساعدة اسئلة'],
     ['about', 't:info-circle', 'مزايا التطبيق', ()=>'الإصدار '+(M.VERSION || '1.0'), 'about', 'about features version licenses sources حول مزايا اصدار تراخيص مصادر'],
     ['share', 't:share-3', 'انشر التطبيق', 'ساهم في الأجر بمشاركته', 'share', 'share app نشر مشاركة'],
     ['news', 't:sparkles', 'ما الجديد', ()=>'في الإصدار '+M.n(M.VERSION || ''), 'news', 'whats new changelog update version جديد تحديث اصدار'],
-    ['tour', 'compass', 'جولة تعريفية', 'تعرّف على أقسام التطبيق في دقيقة', 'tour', 'tour guide intro onboarding جولة شرح تعريف']]]
+    ['tour', 't:map-2', 'جولة تعريفية', 'تعرّف على أقسام التطبيق في دقيقة', 'tour', 'tour guide intro onboarding جولة شرح تعريف']]]
 ];
 
 /* single settings (deeper than a screen): [screen, title, keywords, tab?] — the screen opens and the row flashes */
@@ -280,7 +280,10 @@ S.look = {title:'المظهر والخلفية', build(b){ look(b); }};
 S.quran = {title:'المصحف', build(b){ quran(b); }};
 S.prayer = {title:'مواقيت الصلاة', build(b){ prayer(b); }};
 S.home = {title:'الواجهة الرئيسية', build(b){ homeCfg(b); }};
-S.general = {title:'الاهتزاز والصوت', build(b){ general(b); }};
+S.general = {title:'الاهتزاز والصوت', build(b){ general(b);
+  // the welcome steps again, as in the app
+  b.append(h('div.list.card', {style:'margin-top:12px'}, M.item({icon:'t:hand-click', title:'شاشة الترحيب', sub:'أعد خطوات التجهيز الأولى', onClick:()=>{ M.closeAllViews && M.closeAllViews(); M.openOnboarding && M.openOnboarding(); }, trail:M.ic('fwd')})));
+}};
 S.data = {title:'تصدير واستيراد', build(b){ data(b); }};
 S.about = {title:'مزايا التطبيق', build(b){ about(b); }};
 

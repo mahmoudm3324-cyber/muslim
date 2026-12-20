@@ -164,8 +164,11 @@ M.screens.quran = {
       h('div.grow', h('div.bold', 'الورد اليومي'), h('div.small.muted', M.n(wd.read)+' من '+M.cnt(wd.goal, 'صفحة', true)+' اليوم')),
       h('span.qx-go', M.ic('fwd'))));
     /* --- the surahs read most: two rows that wrap, never cut at the screen edge --- */
-    const QS = [[18,'الكهف'],[36,'يس'],[67,'الملك'],[55,'الرحمن'],[56,'الواقعة'],[2,'البقرة'],[32,'السجدة'],[112,'الإخلاص']];
-    el.append(h('div.section-h.qx-h', 'سور تقرأها كثيرًا'), h('div.qx-quick.qx-row', ...QS.map(([id, n])=>h('button.qx-chip', {onclick:()=>M.openReader({sura:id, ayah:1})}, h('b', n), h('small.num', M.arNum(id))))));
+    /* 6.4: the owner picks these surahs («تعديل»), as in the app */
+    const QS = M.favSuras().map(id=>[id, ready ? M.sname(id) : M.arNum(id)]);
+    el.append(h('div.section-h.qx-h', h('span.grow', 'سور تقرأها كثيرًا'), h('button.btn.sm.tonal', {onclick:()=>M.favSurasSheet(()=>M.screens.quran.build(el))}, M.ic('edit'), 'تعديل')),
+      QS.length ? h('div.qx-quick.qx-row', ...QS.map(([id, n])=>h('button.qx-chip', {onclick:()=>M.openReader({sura:id, ayah:1})}, h('b', n), h('small.num', M.arNum(id)))))
+        : h('div.small.muted', {style:'padding:4px 6px 10px'}, 'لم تختر سورًا بعد — اضغط «تعديل» لتختار ما تقرؤه كثيرًا.'));
     /* --- every tool of the mushaf in one even grid --- */
     const tile = (ic, t, fn, badge)=>h('button.qx-tile', {onclick:fn}, h('span.qx-ic', {html:M.icon(ic)}), h('span.qx-tt', t), badge ? h('span.fav-n', M.n(badge > 99 ? 99 : badge)) : null);
     const tools = [

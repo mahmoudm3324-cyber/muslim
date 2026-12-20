@@ -1,0 +1,143 @@
+/* ===== 6.4 home: card sizes, edit mode, one shortcuts card (js/v64-home.js) ===== */
+
+/* sizes: --hw is half the row (set from the page's width) */
+#screen-home .hs{ display:flex; flex-direction:column; justify-content:center; overflow:hidden; box-sizing:border-box; }
+#screen-home .hs.hs-top{ justify-content:flex-start; }
+#screen-home .hs > .hs-in{ width:100%; transform-origin:50% 0; }
+#screen-home .hs-s, #screen-home .hs-m{ height:var(--hw, 170px) !important; min-height:0 !important; }
+#screen-home .hs-l{ height:calc(var(--hw, 170px) * 2 + 12px) !important; min-height:0 !important; }
+#screen-home .hs-pair{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+#screen-home .hs-pair > *{ margin:0 !important; min-width:0; }
+
+/* «اختصاراتي»: one card, the tiles on a soft ground */
+#screen-home .card.q64{ padding:14px 12px 12px; }
+.q64-h{ display:flex; align-items:center; justify-content:space-between; margin:0 4px 10px; }
+.q64-h b{ font-size:1.02rem; }
+.q64-links{ display:flex; gap:4px; }
+.q64-links .link{ font-weight:700; color:var(--p-ink, var(--p)); padding:4px 8px; border-radius:8px; }
+#screen-home .q64 .grid4.quick{ display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin:0; }
+#screen-home .q64 .tile.q64-t{ background:color-mix(in srgb, var(--on-s, currentColor) 4.5%, transparent) !important; box-shadow:none !important; border:0 !important;
+  border-radius:18px !important; padding:10px 2px !important; min-height:0; -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  display:flex; flex-direction:column; align-items:center; gap:6px; font-size:.74rem; font-weight:600; line-height:1.3; }
+html.dark #screen-home .q64 .tile.q64-t, [data-theme="dark"] #screen-home .q64 .tile.q64-t{ background:rgba(255,255,255,.06) !important; }
+#screen-home .q64 .tile.q64-t .ti{ width:40px; height:40px; border-radius:14px; display:grid; place-items:center; background:var(--pc); color:var(--on-pc, var(--p)); margin:0; }
+#screen-home .q64 .tile.q64-t .ti svg{ width:22px; height:22px; }
+
+/* edit mode */
+.he-bar{ display:flex; align-items:center; gap:8px; padding:12px 14px !important; margin-bottom:12px; }
+.he-bar .small{ opacity:.85; line-height:1.5; }
+.he-bar .btn.sm{ flex:none; }
+html.home-editing #screen-home .he-card{ position:relative; overflow:visible !important; animation:he-wob .32s ease-in-out infinite alternate; }
+html.home-editing #screen-home .hs-pair > .he-card:nth-child(2), html.home-editing #screen-home > .he-card:nth-child(even){ animation-delay:-.16s; }
+@keyframes he-wob{ from{ rotate:-.45deg; } to{ rotate:.45deg; } }
+@media (prefers-reduced-motion: reduce){ html.home-editing #screen-home .he-card{ animation:none; } }
+html.home-editing #screen-home .he-card *{ pointer-events:none; }
+html.home-editing #screen-home .he-card .he-x, html.home-editing #screen-home .he-card .he-size{ pointer-events:auto; }
+.he-x{ position:absolute; top:-8px; inset-inline-end:-6px; z-index:3; width:26px; height:26px; border-radius:50%; border:0;
+  background:#e5484d; color:#fff; font:700 18px/1 system-ui; display:grid; place-items:center; box-shadow:0 2px 8px rgba(0,0,0,.3); cursor:pointer; }
+.he-size{ position:absolute; top:-9px; inset-inline-start:-4px; z-index:3; border:0; border-radius:999px; padding:3px 10px;
+  background:var(--pc); color:var(--on-pc, var(--p)); font:700 .72rem/1.4 inherit; box-shadow:0 2px 8px rgba(0,0,0,.25); cursor:pointer; }
+#screen-home .he-drag{ z-index:20; position:relative; animation:none !important; box-shadow:0 18px 40px -10px rgba(0,0,0,.55) !important; scale:1.02; transition:scale .15s; }
+/* the floating circle steps aside while editing, and under a sheet or a dialog */
+html.home-editing .nb-bub, body:has(#sheet-root .scrim) .nb-bub, body:has(.tr-root) .nb-bub{ display:none !important; }
+/* the controls of a card in edit mode sit on its corners, whatever the card's own layout */
+#screen-home .he-card > .he-x, #screen-home .he-card > .he-size{ position:absolute !important; width:auto !important; height:auto; margin:0 !important; flex:none !important; inset-block-end:auto !important; }
+#screen-home .he-card > .he-x{ width:26px !important; height:26px !important; padding:0 !important; }
+
+/* ===== 6.4 onboarding (js/v2-onboard.js): the night welcome, a named step with one bar, the last page ===== */
+.ob.ob3 .ob-top{ display:flex; align-items:center; gap:8px; }
+.ob .ob-ttl{ flex:1; display:flex; flex-direction:column; align-items:center; line-height:1.3; min-width:0; }
+.ob .ob-ttl b{ font-size:.98rem; }
+.ob .ob-ttl small{ font-size:.72rem; opacity:.7; }
+.ob .ob-skip{ min-width:52px; }
+.ob > .ob-bar{ flex:none !important; height:4px !important; min-height:0 !important; width:auto !important; position:static !important; margin:2px 22px 6px; border-radius:99px; background:color-mix(in srgb, var(--on-s) 10%, transparent); overflow:hidden; display:block; }
+.ob > .ob-bar > i{ flex:none !important; display:block; height:100%; border-radius:99px; background:var(--p); transition:width .4s ease; }
+.ob.ob-night > .ob-bar, .ob.ob-night .ob-top{ display:none !important; }
+
+/* the night ground: the app's colour deepened, with a field of faint gold eight-pointed stars fading downward */
+.ob.ob-night{ --gold:#E2C27A; color:#fff;
+  background:linear-gradient(180deg, color-mix(in oklab, var(--p) 50%, #06121A), color-mix(in oklab, var(--p) 20%, #040A10)) !important; }
+.ob.ob-night .ob-bgx{ opacity:1; }
+.ob.ob-night .ob-bgx::before{ content:''; position:absolute; inset:0 0 38% 0; pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='none' stroke='%23E2C27A' stroke-opacity='.5' stroke-width='1'%3E%3Crect x='21' y='21' width='22' height='22'/%3E%3Crect x='21' y='21' width='22' height='22' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E");
+  -webkit-mask-image:linear-gradient(#000 0%, transparent 100%); mask-image:linear-gradient(#000 0%, transparent 100%); opacity:.22; }
+.ob.ob-night .ob-lattice{ display:none; }
+.ob.ob-night .ob-foot .ob-go{ background:#fff !important; color:color-mix(in oklab, var(--p) 30%, #000) !important; height:54px; border-radius:18px; font-weight:800; box-shadow:0 10px 30px -12px rgba(0,0,0,.6); }
+.ob.ob-night .ob-foot .ob-sec{ background:transparent !important; color:rgba(255,255,255,.85) !important; box-shadow:none !important; }
+.ob.ob-night .ob-legal, .ob.ob-night .ob-legal a{ color:rgba(255,255,255,.55); }
+
+.ob-nw{ display:flex; flex-direction:column; align-items:center; text-align:center; padding-top:min(6vh, 48px) !important; }
+.ob-nw-emb{ position:relative; width:210px; height:210px; display:grid; place-items:center; }
+.ob-nw-glow{ position:absolute; inset:0; border-radius:50%; background:radial-gradient(closest-side, color-mix(in srgb, var(--p) 55%, transparent), transparent); }
+.ob-nw-s1, .ob-nw-s2{ position:absolute; display:grid; place-items:center; }
+.ob-nw-s1{ width:152px; height:152px; animation:ob-turn 60s linear infinite; }
+.ob-nw-s2{ width:184px; height:184px; opacity:.4; animation:ob-turn 90s linear infinite reverse; }
+.ob-nw-s1 svg, .ob-nw-s2 svg{ width:100%; height:100%; }
+.ob-nw-s1 .st-line, .ob-nw-s2 .st-line{ fill:none; stroke:var(--gold); stroke-width:1.4; }
+@keyframes ob-turn{ to{ transform:rotate(360deg); } }
+html[data-anim="off"] .ob-nw-s1, html[data-anim="off"] .ob-nw-s2{ animation:none; }
+@media (prefers-reduced-motion: reduce){ .ob-nw-s1, .ob-nw-s2{ animation:none; } }
+.ob-nw-icon{ position:relative; width:96px; height:96px; border-radius:28px; box-shadow:0 0 0 1.5px var(--gold), 0 14px 34px -10px rgba(0,0,0,.6); }
+.ob-nw-hi{ color:var(--gold); font-size:.95rem; margin-top:6px; }
+.ob-nw-t{ font-size:2.8rem !important; font-weight:900; margin:0 !important; color:#fff !important; line-height:1.25; }
+.ob-nw-p{ color:rgba(255,255,255,.82); margin:2px 0 0; }
+.ob-nw-tiles{ display:flex; gap:10px; justify-content:center; margin-top:22px; }
+.ob-nw-tiles > div{ width:70px; display:flex; flex-direction:column; align-items:center; gap:6px; }
+.ob-nw-tiles span{ width:50px; height:50px; border-radius:16px; display:grid; place-items:center; color:var(--gold); background:rgba(255,255,255,.1); box-shadow:inset 0 0 0 1px rgba(255,255,255,.16); }
+.ob-nw-tiles span svg{ width:24px; height:24px; }
+.ob-nw-tiles b{ font-size:.78rem; color:rgba(255,255,255,.9); font-weight:600; }
+.ob-nw-next{ display:inline-flex; align-items:center; gap:8px; margin-top:22px; padding:8px 16px; border-radius:99px; background:rgba(255,255,255,.1); color:rgba(255,255,255,.9); font-size:.82rem; }
+.ob-nw-next span{ color:var(--gold); display:grid; } .ob-nw-next svg{ width:16px; height:16px; }
+.ob-nw-pr{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:auto; padding-top:22px; font-size:.76rem; color:rgba(255,255,255,.7); }
+
+/* the last page */
+.ob-done{ display:flex; flex-direction:column; align-items:center; text-align:center; padding-top:min(7vh, 56px) !important; }
+.ob-done-ck{ width:96px; height:96px; border-radius:50%; display:grid; place-items:center; color:var(--gold); background:rgba(255,255,255,.12); box-shadow:inset 0 0 0 1.5px var(--gold);
+  animation:ob-pop .5s cubic-bezier(.3,1.6,.5,1) both; }
+.ob-done-ck svg{ width:40px; height:40px; stroke-width:2.4; }
+@keyframes ob-pop{ from{ transform:scale(.6); opacity:0; } }
+.ob-done .ob-h{ color:#fff !important; font-size:2rem !important; font-weight:900; margin:18px 0 4px !important; }
+.ob-done .ob-p{ color:rgba(255,255,255,.8) !important; }
+.ob-sum{ align-self:stretch; margin-top:22px; padding:6px 0; border-radius:22px; background:rgba(255,255,255,.08); box-shadow:inset 0 0 0 1px rgba(255,255,255,.12); text-align:start; }
+.ob-sum-r{ display:flex; align-items:center; gap:12px; padding:11px 16px; color:rgba(255,255,255,.92); font-size:.9rem; }
+.ob-sum-r > span:first-child{ color:var(--gold); display:grid; } .ob-sum-r svg{ width:20px; height:20px; }
+
+/* tour (js/v3-tour.js): a step with nothing to point at stands centred, its tile above the words, like the app */
+.tr-tip.tr-center .tr-head{ flex-direction:column; text-align:center; gap:10px; position:relative; }
+.tr-tip.tr-center .tr-head .tr-ic{ width:58px; height:58px; border-radius:19px; }
+.tr-tip.tr-center .tr-head .tr-ic svg{ width:28px; height:28px; }
+.tr-tip.tr-center .tr-head b{ font-size:1.3rem; display:block; }
+.tr-tip.tr-center .tr-skip{ position:absolute; top:-4px; inset-inline-end:-4px; }
+.tr-tip.tr-center > p{ text-align:center; }
+
+/* «سورك المفضلة» */
+.qx-h{ display:flex; align-items:center; gap:8px; }
+.fs-list{ display:flex; flex-direction:column; gap:6px; margin-top:6px; }
+.fs-r{ display:flex; align-items:center; gap:10px; padding:10px 12px; border:0; border-radius:12px; background:var(--s1, color-mix(in srgb, var(--on-s) 5%, transparent)); color:var(--on-s); font:inherit; text-align:start; cursor:pointer; }
+.fs-r .fs-n{ width:30px; font-weight:700; opacity:.7; }
+.fs-r .fs-ck{ font-weight:900; visibility:hidden; }
+.fs-r.on{ background:var(--pc); color:var(--on-pc, var(--p)); }
+.fs-r.on .fs-ck{ visibility:visible; }
+
+/* the adhkar page: the folded reminders at the end */
+.adx-wrap{ margin-top:14px; }
+.adx-fold{ width:100%; display:flex; align-items:center; gap:12px; border:0; font:inherit; color:inherit; text-align:start; cursor:pointer; }
+.adx-ic{ width:40px; height:40px; flex:none; border-radius:13px; display:grid; place-items:center; background:var(--pc); color:var(--on-pc, var(--p)); }
+.adx-chev{ display:grid; opacity:.7; }
+.adx-body{ margin-top:10px; }
+
+/* 6.4.7 the adhkar page: small tasbih / reciters cards on top, pinned sections under them */
+#screen-adhkar .card.cat.ad-sm{display:flex;flex-direction:row;align-items:center;gap:9px;padding:12px;text-align:start;min-height:0}
+#screen-adhkar .ad-sm .cat-ic{width:36px;height:36px;border-radius:12px;margin:0;flex:none}
+#screen-adhkar .ad-sm .grow{min-width:0}
+#screen-adhkar .ad-sm .bold{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#screen-adhkar .ad-sm.accent .cat-ic{background:rgba(255,255,255,.2);color:var(--on-p)}
+#screen-adhkar .ad-sm.accent .tiny.muted{color:var(--on-p);opacity:.85}
+#screen-adhkar .card.cat{position:relative}
+#screen-adhkar .ad-pin{color:var(--p);display:inline-grid;width:14px;height:14px}
+#screen-adhkar .card.cat:not(.ad-sm)>.ad-pin{position:absolute;top:12px;inset-inline-end:12px}
+#screen-adhkar .ad-pin svg{width:14px;height:14px}
+#screen-adhkar .ad-head{margin:10px 4px 10px;gap:8px;align-items:baseline}
+#screen-adhkar .ad-hint{gap:8px;margin:2px 4px 12px;color:var(--p)}
+#screen-adhkar .ad-hint svg{width:16px;height:16px;flex:none}
+.dh-count .dc-of{position:absolute;bottom:9px;left:0;right:0;font-size:.55rem;opacity:.7;font-weight:600}

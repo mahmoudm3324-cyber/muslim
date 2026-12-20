@@ -70,7 +70,7 @@ M.openDreams = function(){
     const list = (arr, title)=>{
       const l = h('div.dr-list');
       arr.slice(0, shown).forEach(d=>l.append(row(d)));
-      return [h('div.dr-sh', h('b', title), h('small', M.n(arr.length) + ' رؤيا')), arr.length ? l : h('div.dr-empty', h('span', {html:M.icon('moon')}), h('b', 'لم نجد هذه الرؤيا'), h('small', 'جرّب كلمة أقصر أو مرادفًا، مثل «حية» بدل «ثعبان»')),
+      return [h('div.dr-sh', h('b', title), h('small', M.cnt(arr.length, 'رؤيا'))), arr.length ? l : h('div.dr-empty', h('span', {html:M.icon('moon')}), h('b', 'لم نجد هذه الرؤيا'), h('small', 'جرّب كلمة أقصر أو مرادفًا، مثل «حية» بدل «ثعبان»')),
         arr.length > shown ? h('button.btn.tonal.block', {onclick:()=>{ shown += 40; draw(); }}, 'عرض المزيد') : null];
     };
     function draw(){
@@ -92,7 +92,7 @@ M.openDreams = function(){
         h('div.dr-sh', h('b', 'تصفّح بالحرف')),
         h('div.dr-abc', ...LETTERS.map(l=>h('button.dr-l', {onclick:()=>{ letter = l; shown = 40; draw(); b.closest('.view-body') && (b.closest('.view-body').scrollTop = 0); }}, l))),
         h('div.dr-sh', h('b', 'الكتب')),
-        h('div.dr-books', ...BOOKS.map((bk, i)=>h('div.dr-bk.dr-h' + i, h('i'), h('b', bk), h('small', M.n(M.DREAMS.filter(d=>d[1].some(e=>bookHue(e[0]) === i)).length) + ' رؤيا')))),
+        h('div.dr-books', ...BOOKS.map((bk, i)=>h('div.dr-bk.dr-h' + i, h('i'), h('b', bk), h('small', M.cnt(M.DREAMS.filter(d=>d[1].some(e=>bookHue(e[0]) === i)).length, 'رؤيا'))))),
         adab());
     }
     q.addEventListener('input', M.debounce(()=>{ shown = 40; draw(); }, 160));
