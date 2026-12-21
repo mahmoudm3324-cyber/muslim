@@ -38,7 +38,7 @@ M.dhikrPager = function(title, items, opts){
       act('refresh', 'تصفير هذا الذكر', ()=>{ counts[i] = 0; draw(); }));
     const ring = h('div.dp-ring', {html:'<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="'+R+'" class="dp-rt"/><circle cx="60" cy="60" r="'+R+'" class="dp-rf" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C * (1 - Math.min(1, c / n))).toFixed(1)+'"/></svg>'});
     const counter = h('button.dp-count'+(done ? '.done' : ''), {'aria-label':done ? 'تمّ' : 'عُدّ — بقي '+left, onclick:()=>count(1)}, ring,
-      h('span.dp-cin', done ? h('span.dp-ok', M.ic('check')) : h('b.num', M.n(left)), h('small', done ? 'تمّت' : n > 1 ? 'من '+M.n(n) : 'مرة')));
+      h('span.dp-cin', done ? h('span.dp-ok', M.ic('check')) : h('b.num', M.n(M.countsUp && M.countsUp() ? c : left)), h('small', done ? 'تمّت' : n > 1 ? 'من '+M.n(n) : 'مرة')));
     const nav = (dir)=>h('button.dp-nav', {'aria-label':dir < 0 ? 'السابق' : 'التالي', disabled:dir < 0 ? i === 0 : i === items.length - 1, onclick:()=>go(dir)}, ...(dir < 0 ? [M.ic('back'), h('span', 'السابق')] : [h('span', 'التالي'), M.ic('fwd')]));   // the arrow on the outer side
     const bar = h('div.dp-bar', nav(-1), counter, nav(1));
     root.replaceChildren(...[steps, card, acts, vbar, bar].filter(Boolean));

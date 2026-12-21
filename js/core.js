@@ -18,7 +18,7 @@ const M = window.M = window.M || {};
   if(window.visualViewport) visualViewport.addEventListener('resize', function(){ setTimeout(back, 60); });
   document.addEventListener('focusout', function(){ setTimeout(back, 120); });
 }catch(e){} })();
-M.VERSION = '6.4.7';
+M.VERSION = '6.4.8';
 M.$ = (s,r)=>(r||document).querySelector(s);
 M.$$ = (s,r)=>Array.from((r||document).querySelectorAll(s));
 
@@ -268,7 +268,8 @@ M.haptic = function(ms){
   if(!M.cfg.haptics) return;
   try{
     if(window.Android && window.Android.vibrate) window.Android.vibrate(ms || 12);
-    else if(navigator.vibrate) navigator.vibrate(Math.max(20, ms || 12));
+    // the browser refuses (and logs it) until the page was first touched
+    else if(navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(Math.max(20, ms || 12));
   }catch(e){}
 };
 let actx;

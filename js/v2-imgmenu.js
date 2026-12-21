@@ -18,7 +18,7 @@ function bgUrl(el){
   }catch(e){ return null; }
 }
 function find(t, x, y){
-  if(!t || !t.closest || t.closest('[data-nolp],input,textarea,.keyboard,.mpage,.vscroll,.pg-slide')) return null;
+  if(!t || !t.closest || t.closest('[data-nolp],[data-hold],input,textarea,.keyboard,.mpage,.vscroll,.pg-slide')) return null;
   const im = t.closest('img');
   if(im){ const r = im.getBoundingClientRect(); if(r.width >= MINSZ && r.height >= MINSZ && im.currentSrc && !/\.svg(\?|$)/i.test(im.currentSrc)) return {url:im.currentSrc || im.src, el:im}; return null; }
   /* pictures sitting under non-interactive overlays (hero photo + scrim) */

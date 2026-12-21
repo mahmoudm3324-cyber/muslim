@@ -97,6 +97,7 @@ M.screens.adhkar = {
     let held = false;
     const holdToPin = (b, pk, title)=>{
       let tm, x0, y0; const stop = ()=>clearTimeout(tm);
+      b.dataset.hold = '1';
       b.addEventListener('pointerdown', e=>{ held = false; x0 = e.clientX; y0 = e.clientY; stop(); tm = setTimeout(async()=>{ held = true; M.haptic && M.haptic(20);
         const on = pinIds().includes(pk);
         if(await M.confirm(on ? 'يُزال من «المثبّتة» أعلى الصفحة' : 'يظهر تحت المسبحة أعلى صفحة الأذكار', on ? 'إلغاء التثبيت' : 'تثبيت في الأعلى', title)){ togglePin(pk); M.refreshScreen ? M.refreshScreen('adhkar') : this.build(el); } }, 550); });

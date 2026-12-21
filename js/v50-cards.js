@@ -205,7 +205,8 @@ function cardAt(t){
   const host = t.closest && t.closest('#screen-home, #screen-adhkar, #screen-prayer, #screen-quran, #screen-more'); if(!host) return null;
   /* in «المزيد» a section's card opens from its icon (a long press on a tile pins the section) */
   const icon = t.closest('.mr-gi'); if(icon){ const g = icon.closest('.mr-g'); return g && g.dataset.ck ? g : null; }
-  if(t.closest('input, textarea, select, .tile, .sec-tile, .reorder')) return null;
+  /* a card with a long press of its own (the adhkar tiles pin) keeps it */
+  if(t.closest('input, textarea, select, .tile, .sec-tile, .reorder, [data-hold]')) return null;
   let c = t.closest('.card'); if(!c || !host.contains(c)) return null;
   for(let up = c.parentElement.closest('.card'); up && host.contains(up); up = up.parentElement.closest('.card')) c = up;
   return c;

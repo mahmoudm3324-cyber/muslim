@@ -282,7 +282,7 @@ S.prayer = {title:'مواقيت الصلاة', build(b){ prayer(b); }};
 S.home = {title:'الواجهة الرئيسية', build(b){ homeCfg(b); }};
 S.general = {title:'الاهتزاز والصوت', build(b){ general(b);
   // the welcome steps again, as in the app
-  b.append(h('div.list.card', {style:'margin-top:12px'}, M.item({icon:'t:hand-click', title:'شاشة الترحيب', sub:'أعد خطوات التجهيز الأولى', onClick:()=>{ M.closeAllViews && M.closeAllViews(); M.openOnboarding && M.openOnboarding(); }, trail:M.ic('fwd')})));
+  b.append(h('div.list.card', {style:'margin-top:12px'}, M.item({icon:'t:hand-click', title:'شاشة الترحيب', sub:'أعد خطوات التجهيز الأولى', onClick:()=>{ M.views.slice().reverse().forEach(v=>v.close()); setTimeout(()=>M.openOnboarding && M.openOnboarding(), 350); }, trail:M.ic('fwd')})));
 }};
 S.data = {title:'تصدير واستيراد', build(b){ data(b); }};
 S.about = {title:'مزايا التطبيق', build(b){ about(b); }};
