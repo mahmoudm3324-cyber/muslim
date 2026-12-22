@@ -146,6 +146,8 @@ function advance(force){
   if(!force && P.eachLeft > 0){ P.eachLeft--; again(); return; }
   if(M.cfg.repeat === 0 && !force){ again(); return; }
   const nx = nextAyah(P.s, P.ayah);
+  // the sleep timer «حتى نهاية السورة»: it ends here, before the next surah is heard
+  if(!force && (!nx || nx[0] !== P.s) && M.sleepTimer && M.sleepTimer.mode === 'surah') return M.sleepTimer.fire();
   if((P.queue || P.loopSurah) && (!nx || nx[0] !== P.s)) return P.surahEnded();
   if(!nx || (!M.cfg.autoNext && nx[0] !== P.s)){ P.playing = false; P.s = 0; P.ayah = 0; emitP(); return; }
   P.play(nx[0], nx[1]);

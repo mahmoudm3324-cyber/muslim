@@ -271,7 +271,7 @@ M.openCards = function(init){
     if(!thumbs){ setTimeout(()=>{ makeThumbs(); drawPresets(); }, 90); return; }   // 4.9 the 12 thumbnails took ~350 ms: the page opens first, they follow
     const th = makeThumbs();
     presets.replaceChildren(...PRESETS.map(p=>h('button.cd-pre'+(st.bg === p.bg && st.frame === p.frame && st.font === p.font ? '.on' : ''), {style:'background-image:url("'+th[p.bg]+'")', 'aria-label':'نمط '+p.n, onclick:()=>{ Object.assign(st, {bg:p.bg, font:st.source === 'ayah' ? 'Amiri Quran' : p.font, color:p.color, frame:p.frame, view:{x:0, y:0, z:1}}); drawPresets(); if(st.tab !== 'text') drawPanel(); redraw(); }},
-      h('span.cd-pre-a', {style:'font-family:"'+p.font+'",serif'}, 'بسم الله'), h('span.cd-pre-n', p.n))));
+      h('span.cd-pre-a', {style:'font-family:"'+p.font+'",serif'+(b=>b && !b.dark ? ';color:'+b.fg+';text-shadow:none' : '')(BGS.find(x=>x.id === p.bg))}, 'بسم الله'), h('span.cd-pre-n', p.n))));
   }
   const numSel = (n, v, on)=>{ const el = h('select.field', {onchange:e=>on(+e.target.value)}); for(let i = 1; i <= n; i++) el.append(h('option', {value:i}, M.n(i))); el.value = v; return el; };
   const range = (min, max, step, v, lbl, on, fmt)=>{ const b = h('b.num', fmt ? fmt(v) : M.n(v)); return h('div.col-flex', {style:'gap:4px'}, h('div.cp-lbl', h('span', lbl), b), h('input.cp-range', {type:'range', min, max, step, value:v, 'aria-label':lbl, oninput:e=>{ b.textContent = fmt ? fmt(+e.target.value) : M.n(e.target.value); on(+e.target.value); }})); };

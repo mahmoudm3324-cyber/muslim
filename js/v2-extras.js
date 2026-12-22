@@ -26,7 +26,7 @@ function startSleep(min, mode){
   }, 1000);
   M.emit('sleep', st);
 }
-M.sleepTimer = {start:startSleep, stop:stopSleep, get active(){ return !!st; }, get end(){ return st ? st.end : 0; }};
+M.sleepTimer = {start:startSleep, stop:stopSleep, fire:fireSleep, get mode(){ return st ? st.mode : ''; }, get active(){ return !!st; }, get end(){ return st ? st.end : 0; }};
 M.openSleepTimer = function(){
   const body = h('div.sheet-body.slp');
   let sh, clockT = null;

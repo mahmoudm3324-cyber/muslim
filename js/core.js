@@ -18,7 +18,7 @@ const M = window.M = window.M || {};
   if(window.visualViewport) visualViewport.addEventListener('resize', function(){ setTimeout(back, 60); });
   document.addEventListener('focusout', function(){ setTimeout(back, 120); });
 }catch(e){} })();
-M.VERSION = '6.4.9';
+M.VERSION = '6.4.11';
 M.$ = (s,r)=>(r||document).querySelector(s);
 M.$$ = (s,r)=>Array.from((r||document).querySelectorAll(s));
 
@@ -441,6 +441,8 @@ M.openView = function(o){
 };
 // Android hardware back
 M.onBack = function(){
+  // a question opened over a sheet closes before the sheet under it
+  const top = [...document.querySelectorAll('#sheet-root .dialog.in, #sheet-root .sheet.in')].pop(); if(top && top.classList.contains('dialog')){ top.click(); return true; }
   if(M.sheetStack.length){ M.sheetStack[M.sheetStack.length-1].close(); return true; }
   const dlg = M.$('#sheet-root .dialog'); if(dlg){ dlg.click(); return true; }
   if(M.views.length){ const v = M.views[M.views.length-1]; if(v.onBack && v.onBack()) return true; v.close(); return true; }
