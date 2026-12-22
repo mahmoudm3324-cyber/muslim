@@ -79,6 +79,24 @@ const pinIds = ()=>Array.isArray(M.cfg.adhkarPins) ? M.cfg.adhkarPins : [];
 const togglePin = k=>{ const a = pinIds().slice(), i = a.indexOf(k); if(i >= 0) a.splice(i, 1); else a.push(k); M.save('adhkarPins', a); M.haptic && M.haptic(8); };
 /* «طريقة العدّ» (cfg.cntMode): "down" shows what is left, "up" counts up in order */
 M.countsUp = ()=>M.cfg.cntMode === 'up';
+/* the counter's own switch (on the adhkar, duas and Hisn pages): from counting down to counting up, and back */
+M.flipCount = ()=>{
+  const up = !M.countsUp(); M.save('cntMode', up ? 'up' : 'down'); M.haptic(8);
+  M.toast(up ? 'العدّ تصاعدي: ١ ثم ٢ … حتى يكتمل العدد' : 'العدّ تنازلي: يظهر الباقي ويتناقص حتى الصفر');
+  return up;
+};
+/* the switch as a button: «dh-dir» is the pill on a category's head card (arrow and words), else a round icon button;
+   after() repaints the counters on the page */
+M.countDirBtn = (cls, after)=>{
+  const b = h('button.'+cls);
+  const paint = ()=>{
+    const up = M.countsUp();
+    b.setAttribute('aria-label', up ? 'العدّ تصاعدي — اضغط ليصير تنازليًا' : 'العدّ تنازلي — اضغط ليصير تصاعديًا');
+    b.replaceChildren(M.ic(up ? 'arrowUp' : 'arrowDown'), ...(cls === 'dh-dir' ? [h('span', up ? 'العدّ تصاعدي' : 'العدّ تنازلي')] : []));
+  };
+  b.onclick = e=>{ e.stopPropagation(); M.flipCount(); paint(); if(after) after(); };
+  paint(); return b;
+};
 M.screens.adhkar = {
   icon:'s:beads', label:'الأذكار',
   build(el){
@@ -159,8 +177,10 @@ function openCategory(cat, ctx){
     const key = i=>cat === 'after' ? i.id+'@'+ctx.prayer : i.id;
     const doneN = ()=>items.filter(i=>(day[key(i)] || 0) >= i.n).length;
     const ring = M.ring(items.length ? doneN() / items.length : 0, 62, 6, M.n(doneN())+'/'+M.n(items.length));
+    const painters = [];   // each card's counter, repainted when the way of counting is switched
     const hdr = h('div.dh-hrow', h('span.dh-hic', {html:M.icon(meta.icon)}),
-      h('div.grow', h('div.dh-ht.title-font', meta.title), h('div.small.dh-hs', 'تم '+M.n(doneN())+' من '+M.n(items.length))), ring);
+      h('div.grow', h('div.dh-ht.title-font', meta.title), h('div.small.dh-hs', 'تم '+M.n(doneN())+' من '+M.n(items.length)),
+        M.countDirBtn('dh-dir', ()=>painters.forEach(p=>p()))), ring);
     const tool = (ic, label, fn)=>h('button.dh-tool', {'aria-label':label, onclick:fn}, M.ic(ic), h('span', label));
     const tools = h('div.dh-tools',
       tool('layers', 'واحدًا واحدًا', async()=>{ const list = []; for(const i of items) list.push([await textOf(i, i.v), i.n || 1, [i.src, i.g].filter(Boolean).join(' — ')]); M.dhikrPager(meta.title, list, {start:Math.max(0, items.findIndex(i=>(day[key(i)] || 0) < i.n))}); }),
@@ -189,7 +209,7 @@ function openCategory(cat, ctx){
           h('span.grow'), countBtn));
       if(favSet.has(it.id)) card.querySelector('[aria-label="مفضلة"]').classList.add('on');
       const paint = ()=>{ const l = left(), f = it.n ? 1 - l / it.n : 1; countBtn.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" class="dc-t"/><circle cx="24" cy="24" r="21" class="dc-f" style="stroke-dashoffset:'+(132 * (1 - f)).toFixed(1)+'"/></svg>' + (l === 0 ? M.icon('check') : M.countsUp() ? '<b class="num">'+M.n(it.n - l)+'</b><small class="num dc-of">'+M.n(it.n)+'</small>' : '<b class="num">'+M.n(l)+'</b>'); card.classList.toggle('done', l === 0); countBtn.style.visibility = M.cfg.cntOnlyNeeded && it.n <= 1 && l > 0 ? 'hidden' : ''; };
-      paint();
+      paint(); painters.push(paint);
       card.addEventListener('click', ()=>{
         if(left() === 0) return;
         day[k] = (day[k] || 0) + 1; saveProg(P); if(left() === 0){ if(M.cfg.cntVibEnd !== false) M.haptic(30); } else if(M.cfg.cntVib !== false) M.haptic(10); if(M.cfg.cntSound) M.beep(880, .04, .08); paint();

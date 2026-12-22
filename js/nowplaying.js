@@ -294,7 +294,7 @@ M.on('player', ()=>{ last = 'quran'; render(); });
 M.on('radio', ()=>{ last = 'radio'; bindRadio(); render(); });
 M.on('pod', ()=>{ last = 'pod'; render(); });
 M.on('sound', id=>{ sndId = id; if(id) last = 'sound'; render(); });
-setTimeout(()=>{ try{ if(M.player && M.player.a){ ['play', 'pause', 'ended'].forEach(e=>M.player.a.addEventListener(e, render)); } }catch(e){} render(); }, 1500);
+setTimeout(()=>{ try{ if(M.player && M.player.a){ (M.player.els || [M.player.a]).forEach(el=>['play', 'pause', 'ended'].forEach(e=>el.addEventListener(e, render))); } }catch(e){} render(); }, 1500);
 // the older Quran-only mini player is replaced by this one
 const st = document.createElement('style'); st.textContent = '.miniplayer{display:none!important}'; document.head.appendChild(st);
 })();

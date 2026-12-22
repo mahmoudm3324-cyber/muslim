@@ -7,19 +7,47 @@ const AR = M.AR_DIGITS;
 M.arNum = n=>M.n(n); // follows the digits setting everywhere
 
 /* =================== Global audio player =================== */
+/* two <audio> elements: one says the ayah, the other already holds the next one, loaded, and takes over the moment the first
+   ends — so there is no silence between ayahs. P.a is always the one saying the ayah now; P.els lists both. */
+const EL = [new Audio(), new Audio()];
+let cur = EL[0], spare = EL[1];
 const P = M.player = {
-  a: new Audio(), s:0, ayah:0, playing:false, loading:false,
+  s:0, ayah:0, playing:false, loading:false,
   eachLeft:0, range:null, // {s, from, to, each, loops, loopsLeft}
-  queue:null, loopAyah:false, loopSurah:false, queueLoop:false, // set by the Quran player (v2-qplayer.js)
-  _pre: null
+  queue:null, loopAyah:false, loopSurah:false, queueLoop:false // set by the Quran player (v2-qplayer.js)
 };
-P.a.preload = 'auto';
-if(M.segArm) M.segArm(P.a);   // reciters recorded by surah: a verse is a slice of the file
+Object.defineProperty(P, 'a', {get:()=>cur, enumerable:true});
+P.els = EL;
+EL.forEach(el=>{ el.preload = 'auto'; if(M.segArm) M.segArm(el); });   // reciters recorded by surah: a verse is a slice of the file
+/* Safari lets an <audio> start without a tap only after a tap has started it once: the spare one gets that first start here
+   (it has no file yet, so nothing sounds; pausing at once keeps it from playing when its file arrives) */
+function unlockSpare(){
+  if(spare.__tapped) return; spare.__tapped = 1;
+  try{ const p = spare.play(); if(p && p.catch) p.catch(()=>{}); spare.pause(); }catch(e){}
+}
+/* the ayah asked for is the one waiting in the spare element: it becomes the player's and starts at once.
+   true: playing; 'abort': stopped or skipped meanwhile; false: not waiting there (or not allowed to start), load it the usual way */
+async function swapTo(url){
+  if(spare.__want !== url || spare.error || !spare.currentSrc && !spare.src) return false;
+  const old = cur;
+  cur = spare; spare = old;
+  cur.__want = null; spare.__want = null;
+  cur.playbackRate = M.cfg.speed || 1;
+  cur.volume = old.volume; cur.muted = old.muted;
+  try{ if(!old.paused) old.pause(); }catch(e){}
+  try{ await cur.play(); return true; }
+  catch(e){
+    if(e && e.name === 'AbortError') return 'abort';
+    spare = cur; cur = old;   // this browser would not start it without a tap: the element that plays says it
+    return false;
+  }
+}
 function label(){ return P.s ? 'سورة '+M.sname(P.s)+' • آية '+M.arNum(P.ayah) : ''; }
 P.label = label;
 P.key = ()=>P.s ? P.s+':'+P.ayah : null;
 function emitP(){ M.emit('player', P); updateMini(); }
 P.play = async function(s, a, opts){
+  unlockSpare();
   await M.loadQuran();
   opts = opts || {};
   P.s = s; P.ayah = a; P.playing = true; P.loading = true;
@@ -27,10 +55,15 @@ P.play = async function(s, a, opts){
   P.eachLeft = (P.range ? P.range.each : M.cfg.repeat) - 1;
   if(M.recReady) await M.recReady();
   if(P.s !== s || P.ayah !== a) return;   // moved on while the timings loaded
-  P.a.src = M.audioURL(s, a);
-  P.a.playbackRate = M.cfg.speed || 1;
-  try{ await P.a.play(); }catch(e){ if(e && e.name === 'AbortError') return;   /* stopped or skipped while buffering */
-    if(e && e.name === 'NotAllowedError'){ P.playing = false; } else { M.toast('تعذّر تشغيل التلاوة — تحقق من الاتصال بالإنترنت'); P.playing = false; } }
+  const url = M.audioURL(s, a);
+  const swapped = await swapTo(url);
+  if(swapped === 'abort') return;
+  if(!swapped){
+    P.a.src = url;
+    P.a.playbackRate = M.cfg.speed || 1;
+    try{ await P.a.play(); }catch(e){ if(e && e.name === 'AbortError') return;   /* stopped or skipped while buffering */
+      if(e && e.name === 'NotAllowedError'){ P.playing = false; } else { M.toast('تعذّر تشغيل التلاوة — تحقق من الاتصال بالإنترنت'); P.playing = false; } }
+  }
   P.loading = false;
   prefetch();
   setMedia();
@@ -43,12 +76,34 @@ function nextAyah(s, a){
   if(s < 114) return [s+1, 1];
   return null;
 }
+/* the ayah P.play will be asked for when this one ends, as advance() decides it (null: this one again, or nothing) */
+function following(){
+  if(!P.s) return null;
+  if(P.range){
+    const r = P.range;
+    if(P.eachLeft > 0) return null;
+    if(P.ayah < r.to) return [P.s, P.ayah + 1];
+    return r.loopsLeft > 0 || r.loops === 0 ? [r.s, r.from] : null;
+  }
+  if(P.loopAyah || P.eachLeft > 0 || M.cfg.repeat === 0) return null;
+  const nx = nextAyah(P.s, P.ayah);
+  if((P.queue || P.loopSurah) && (!nx || nx[0] !== P.s)){
+    if(P.loopSurah) return [P.s, 1];
+    const i = P.queue.indexOf(P.s), q = P.queue[i + 1];
+    return q ? [q, 1] : P.queueLoop && P.queue.length ? [P.queue[0], 1] : null;
+  }
+  if(!nx || (!M.cfg.autoNext && nx[0] !== P.s)) return null;
+  return nx;
+}
+/* load that ayah into the spare element now, so it is ready the moment this one ends */
 function prefetch(){
-  const nx = nextAyah(P.s, P.ayah); if(!nx) return;
-  if(M.isSegReciter && M.isSegReciter()) return;   // one file per surah: the next verse is already in it
-  try{ if(!P._pre) P._pre = new Audio(); P._pre.preload = 'auto'; P._pre.src = M.audioURL(nx[0], nx[1]); }catch(e){}
+  const nx = following(); if(!nx) return;
+  // a surah missing from a reciter recorded by surah: its notice («تُتلى بصوت…») waits until it really begins
+  if(nx[0] !== P.s && M.isSegReciter && M.isSegReciter() && !(M.segOf && M.segOf(nx[0], nx[1], M.cfg.reciter))) return;
+  try{ const url = M.audioURL(nx[0], nx[1]); if(spare.__want === url && !spare.error) return; spare.__want = url; spare.src = url; }catch(e){}
 }
 P.toggle = function(){
+  unlockSpare();
   if(!P.s){ const l = M.store.get('lastAudio'); const q = M.QD.last; return P.play((l && l.s) || q.sura, (l && l.a) || q.ayah); }
   if(P.a.paused){ P.a.play().catch(()=>{}); P.playing = true; } else { P.a.pause(); P.playing = false; }
   emitP();
@@ -77,26 +132,30 @@ P.playRange = function(s, from, to, each, loops){
   P.range = {s, from, to, each: each || 1, loops: loops || 1, loopsLeft: (loops || 1) - 1};
   P.play(s, from, {keepRange:true});
 };
+/* the same ayah once more, from its start (then the spare element gets what comes after it) */
+function again(){ (M.segRestart ? M.segRestart(P.a) : (P.a.currentTime = 0)); P.a.play().catch(()=>{}); prefetch(); }
 function advance(force){
   if(P.range){
     const r = P.range;
-    if(!force && P.eachLeft > 0){ P.eachLeft--; (M.segRestart ? M.segRestart(P.a) : (P.a.currentTime = 0)); P.a.play().catch(()=>{}); return; }
+    if(!force && P.eachLeft > 0){ P.eachLeft--; again(); return; }
     if(P.ayah < r.to){ return P.play(P.s, P.ayah + 1, {keepRange:true}); }
     if(r.loopsLeft > 0 || r.loops === 0){ if(r.loops !== 0) r.loopsLeft--; return P.play(r.s, r.from, {keepRange:true}); }
     P.stop(); return;
   }
-  if(P.loopAyah && !force){ (M.segRestart ? M.segRestart(P.a) : (P.a.currentTime = 0)); P.a.play().catch(()=>{}); return; }
-  if(!force && P.eachLeft > 0){ P.eachLeft--; (M.segRestart ? M.segRestart(P.a) : (P.a.currentTime = 0)); P.a.play().catch(()=>{}); return; }
-  if(M.cfg.repeat === 0 && !force){ (M.segRestart ? M.segRestart(P.a) : (P.a.currentTime = 0)); P.a.play().catch(()=>{}); return; }
+  if(P.loopAyah && !force){ again(); return; }
+  if(!force && P.eachLeft > 0){ P.eachLeft--; again(); return; }
+  if(M.cfg.repeat === 0 && !force){ again(); return; }
   const nx = nextAyah(P.s, P.ayah);
   if((P.queue || P.loopSurah) && (!nx || nx[0] !== P.s)) return P.surahEnded();
   if(!nx || (!M.cfg.autoNext && nx[0] !== P.s)){ P.playing = false; P.s = 0; P.ayah = 0; emitP(); return; }
   P.play(nx[0], nx[1]);
 }
-P.a.addEventListener('ended', ()=>advance(false));
-P.a.addEventListener('error', ()=>{ if(P.s && P.playing){ P.playing = false; M.toast('تعذّر تحميل التلاوة — تحقق من الاتصال'); emitP(); } });
-P.a.addEventListener('pause', ()=>{ if(!P.a.ended){ P.playing = !P.a.paused; emitP(); } });
-P.a.addEventListener('play', ()=>{ P.playing = true; emitP(); });
+/* only the element saying the ayah speaks for the player (the spare one loads quietly) */
+const onCur = (ev, fn)=>EL.forEach(el=>el.addEventListener(ev, e=>{ if(e.target === cur) fn(e); }));
+onCur('ended', ()=>advance(false));
+onCur('error', ()=>{ if(P.s && P.playing){ P.playing = false; M.toast('تعذّر تحميل التلاوة — تحقق من الاتصال'); emitP(); } });
+onCur('pause', ()=>{ if(!P.a.ended){ P.playing = !P.a.paused; emitP(); } });
+onCur('play', ()=>{ P.playing = true; emitP(); });
 function setMedia(){
   try{
     if('mediaSession' in navigator){

@@ -35,7 +35,9 @@ M.dhikrPager = function(title, items, opts){
       act('share', 'مشاركة', ()=>M.share(it[0]+(it[2] ? '\n['+it[2]+']' : ''))),
       M.voiceBar ? act('mic', vbar ? 'إخفاء العدّ بالصوت' : 'العدّ بالصوت', ()=>{ if(vbar){ try{ vbar.stop(); }catch(e){} vbar = null; } else vbar = M.voiceBar(()=>count(1), {phrase:()=>items[i][0], autostart:true}); draw(); }, !!vbar) : null,
       act('undo', 'تراجع عدّة', ()=>count(-1)),
-      act('refresh', 'تصفير هذا الذكر', ()=>{ counts[i] = 0; draw(); }));
+      act('refresh', 'تصفير هذا الذكر', ()=>{ counts[i] = 0; draw(); }),
+      // counting down (what is left) or up (what was read)
+      M.flipCount && items.some(x=>(x[1] || 1) > 1) ? act(M.countsUp() ? 'arrowUp' : 'arrowDown', M.countsUp() ? 'العدّ تصاعدي — اضغط ليصير تنازليًا' : 'العدّ تنازلي — اضغط ليصير تصاعديًا', ()=>{ M.flipCount(); draw(); }) : null);
     const ring = h('div.dp-ring', {html:'<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="'+R+'" class="dp-rt"/><circle cx="60" cy="60" r="'+R+'" class="dp-rf" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C * (1 - Math.min(1, c / n))).toFixed(1)+'"/></svg>'});
     const counter = h('button.dp-count'+(done ? '.done' : ''), {'aria-label':done ? 'تمّ' : 'عُدّ — بقي '+left, onclick:()=>count(1)}, ring,
       h('span.dp-cin', done ? h('span.dp-ok', M.ic('check')) : h('b.num', M.n(M.countsUp && M.countsUp() ? c : left)), h('small', done ? 'تمّت' : n > 1 ? 'من '+M.n(n) : 'مرة')));

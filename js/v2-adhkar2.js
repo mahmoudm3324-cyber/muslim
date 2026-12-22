@@ -233,7 +233,7 @@ function card(it, cat, opts){
   heart.onclick = ()=>{ const f = favs(); f.has(it.id) ? f.delete(it.id) : f.add(it.id); saveFavs(f); heart.classList.toggle('on', f.has(it.id)); M.haptic(8); if(opts.onFav) opts.onFav(); };
   function paint(){
     const l = left(); el.classList.toggle('done', l === 0);
-    cnt.textContent = l === 0 ? '✓' : (it.n || 1) > 1 ? M.n(l) : 'تم';
+    cnt.textContent = l === 0 ? '✓' : (it.n || 1) > 1 ? (M.countsUp && M.countsUp() ? M.n((it.n || 1) - l)+' من '+M.n(it.n || 1) : M.n(l)) : 'تم';
     cnt.setAttribute('aria-label', l === 0 ? 'أُتمّ' : 'عدّ');
   }
   cnt.onclick = ()=>{
@@ -242,7 +242,7 @@ function card(it, cat, opts){
     day[it.id] = (day[it.id] || 0) + 1; saveProg(P); paint();
     if(left() === 0){ vib([30, 40, 60]); M.toast('تقبّل الله منك'); } else vib(12);
   };
-  paint();
+  paint(); el.__paint = paint;
   const fill = async ()=>{
     const t = await textOf(it);
     if(t === null){ txtEl.textContent = ''; txtEl.append(h('span.small.muted', 'تعذّر تحميل نص الآية. '), h('button.btn.sm.tonal', {onclick:()=>{ txtEl.textContent = '…'; fill(); }}, M.ic('refresh'), 'إعادة المحاولة')); return; }
@@ -255,7 +255,9 @@ function card(it, cat, opts){
 /* ---------- screens ---------- */
 function openCat(cat){
   const offs = [];
-  M.openView({title:cat.title, id:'ad2cat', onClose:()=>offs.forEach(f=>f()), build:b=>{
+  // a page with counted items gets the counter's switch in its bar; it repaints the cards' counters
+  const dir = M.countDirBtn && cat.items.some(i=>(i.n || 1) > 1) ? [M.countDirBtn('icon-btn', ()=>document.querySelectorAll('.ad2-card').forEach(c=>c.__paint && c.__paint()))] : [];
+  M.openView({title:cat.title, id:'ad2cat', actions:dir, onClose:()=>offs.forEach(f=>f()), build:b=>{
     const done = ()=>{ const P = prog(), day = P[M.dkey()] || {}; return cat.items.filter(i=>(day[i.id] || 0) >= (i.n || 1)).length; };
     const head = h('div.card.pad.ad2-head', h('div.grow', h('div.bold', cat.title), h('div.small.muted', M.n(cat.items.length)+' من الأذكار والأدعية')));
     b.append(head);
