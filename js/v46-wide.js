@@ -10,31 +10,36 @@
   const WIDE = matchMedia('(min-width: 980px) and (min-aspect-ratio: 5/4)');
   const ROW = 4;                                   // grid row unit (px): the board is measured in these
   const GAP = 14;                                  // space under a card
-  const FULL = '.page-top,.prayer-hero,.home-top,.catgrid';  // across both columns
+  const FULL = '.page-top,.prayer-hero,.home-top,.catgrid,.mr-hero,.mr-jump,.mr-tip,.adx-wrap,.hero2,.ch-hero,.dl-hero,.dl-quick,.dl-coll,.dl-needs,.dr-hero,.qz-hero,.qz-grid,.kh-plans,.rel,.seg,.tabs2,.guide-intro,.pops-hero,.cal-hero,.dd-card,.btn.block,.wb>.row-flex:first-child,.wb-full';  // across both columns
   const BOARDS = '#screen-home,#screen-prayer,#screen-adhkar,#screen-more .mr-box';
   const calm = ()=>M.cfg.anim === false || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const placed = new WeakMap();                    // element -> {c, r, n} last placement
-  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(es=>es.forEach(e=>{ const b = e.target.closest(BOARDS); if(b) soon(b); })) : null;
-  const mo = typeof MutationObserver === 'function' ? new MutationObserver(ms=>ms.forEach(m=>{ const b = m.target.closest && m.target.closest(BOARDS); if(b) soon(b); })) : null;
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(es=>es.forEach(e=>{ const b = e.target.closest('.wb') || e.target.closest(BOARDS), up = e.target.parentElement && e.target.parentElement.closest('.wb'); if(b) soon(b); if(up && up !== b) soon(up); })) : null;
+  const mo = typeof MutationObserver === 'function' ? new MutationObserver(ms=>ms.forEach(m=>{ const b = m.target.closest && (m.target.closest('.wb') || m.target.closest(BOARDS)); if(b) soon(b); })) : null;
   const watched = new WeakSet(), pending = new Set();
   let raf = 0;
   function soon(b){ pending.add(b); if(!raf) raf = requestAnimationFrame(()=>{ raf = 0; const l = [...pending]; pending.clear(); l.forEach(x=>lay(x)); }); }
 
   const shown = e=>{ const cs = getComputedStyle(e); return cs.display !== 'none' && cs.position !== 'absolute' && cs.position !== 'fixed'; };
   /* a heading travels with what follows it */
-  const isHead = e=>e.classList.contains('section-h');
+  const isHead = e=>e.matches('.section-h,.ad-head,.ad-hint,.dl-sh,.dr-sh,.pr-h');
+  /* a small note belongs to the card above it */
+  const isNote = e=>e.matches('.tiny.muted,.ch-foot,.qz-note,.cal-leg') && !e.querySelector('button,input');
 
   function lay(b){
     if(!root.hasAttribute('data-wide') || !b.isConnected || !b.offsetWidth) return;
     const kids = [...b.children].filter(shown);
-    const colH = [0, 0];
+    const cols = colsFor(b), colH = new Array(cols).fill(0);
+    if(b.style.getPropertyValue('--wb') !== String(cols)) b.style.setProperty('--wb', cols);
+    let prev = 0;                                  // the column of the card before (0: it was across all of them)
     for(let i = 0; i < kids.length; i++){
       const grp = [kids[i]];
       while(isHead(grp[grp.length - 1]) && i + 1 < kids.length) grp.push(kids[++i]);
-      const full = grp.some(e=>e.matches(FULL));
-      const c = full ? 0 : (colH[1] < colH[0] - 2 ? 2 : 1);
-      let r = full ? Math.max(colH[0], colH[1]) : colH[c - 1];
+      const full = grp.some(e=>e.matches(FULL)) || kids.length === 1;
+      const low = colH.reduce((m, x, k)=>x < colH[m] - 2 ? k : m, 0);   // the shortest column, the first of equals
+      const c = full ? 0 : isNote(grp[0]) && prev ? prev : low + 1;
+      let r = full ? Math.max(...colH) : colH[c - 1];
       grp.forEach((e, k)=>{
         const hgt = e.offsetHeight, last = k === grp.length - 1;   // the laid-out height: an entrance animation's scale must not count
         const n = Math.max(1, Math.ceil((hgt + (last ? GAP : 8)) / ROW));
@@ -46,10 +51,19 @@
         }
         r += n;
       });
-      if(full) colH[0] = colH[1] = r; else colH[c - 1] = r;
+      if(full) colH.fill(r); else colH[c - 1] = r;
+      prev = c;
       grp.forEach(e=>{ if(ro && !watched.has(e)){ watched.add(e); ro.observe(e); } });
     }
   }
+  /* two columns, three where there is room for them */
+  const colsFor = b=>b.clientWidth - (parseFloat(getComputedStyle(b).paddingLeft) || 0) - (parseFloat(getComputedStyle(b).paddingRight) || 0) >= 1360 ? 3 : 2;
+  /* a page of its own as a board (js/v65-wide.js) */
+  M.wideBoard = b=>{
+    b.classList.add('wb');
+    if(!watched.has(b)){ watched.add(b); ro && ro.observe(b); mo && mo.observe(b, {childList:true}); }
+    lay(b);
+  };
   function attach(){
     document.querySelectorAll(BOARDS).forEach(b=>{
       b.classList.add('wb');

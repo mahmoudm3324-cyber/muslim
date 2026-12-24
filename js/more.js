@@ -12,42 +12,44 @@ M.screens.more = {
     el.innerHTML = '';
     /* 3.10: a header with the tour and the settings, the search, a strip of the group names (tap to jump), the pinned
        sections as large tiles, then one card per group with its own colour and icon */
-    const GI = {'عباداتي':['s:tracker', 0], 'القرآن والتلاوة':['s:mushaf', 1], 'الأذكار والأدعية':['s:beads', 2], 'الصلاة والمواسم':['s:mosque', 3],
-      'تعلّم وكتب':['s:lantern', 4], 'الصوتيات والبث':['s:radio', 5], 'أدوات':['s:zakat', 6], 'النتائج':['search', 1], 'المثبّتة':['star', 2]};
+    const GI = {'عباداتي':['s:tracker', 0], 'القرآن والتلاوة':['s:khatma', 1], 'الأذكار والأدعية':['s:beads', 2], 'الصلاة والمواسم':['s:qibla', 3],
+      'تعلّم وكتب':['scroll', 4], 'الصوتيات والبث':['s:radio', 5], 'أدوات':['s:zakat', 6], 'النتائج':['search', 1], 'المثبّتة':['star', 2]};
     const gi = g=>GI[g] || ['s:grid', 1];
     /* 4.5: one hero — the title, the search, the tour and the settings — then the settings as tiles, then the sections */
     const q = h('input.mr-q', {type:'search', placeholder:'ابحث في كل الأقسام…', 'aria-label':'بحث في الأقسام', autocomplete:'off', oninput:()=>draw()});
-    const jump = h('div.mr-jump');
-    const nSec = (M.SECTIONS || []).length;
+    const jump = h('div.mr-jump'), sub = h('div.mr-sub');
     el.append(h('div.mr-hero',
-      h('div.mr-hrow', h('div.grow', h('h1.title-font', 'المزيد'), h('div.mr-sub', M.n(nSec) + ' قسمًا في مكان واحد')),
+      h('div.mr-hrow', h('div.grow', h('h1.title-font', 'المزيد'), sub),
         h('button.mr-hb', {'aria-label':'جولة في التطبيق', onclick:()=>M.startTour && M.startTour()}, M.ic('t:hand-click')),
         h('button.mr-hb', {'aria-label':'ترتيب المجموعات', onclick:()=>orderSheet()}, M.ic('t:arrows-sort')),
         h('button.mr-hb', {'aria-label':'جميع الأقسام', onclick:()=>M.openAllSections()}, M.ic('grid')),
         h('button.mr-hb', {'aria-label':'الإعدادات', onclick:()=>M.openSettings()}, M.ic('settings'))),
       h('div.mr-qw', h('span', {html:M.icon('search')}), q)), jump);
-    const ST = [['t:palette', 'المظهر', '#7a4fb5', ()=>M.openSub('look')], ['t:bell-ringing', 'الإشعارات', '#c4840f', ()=>M.openNotifs && M.openNotifs()],
-      ['t:pray', 'المواقيت', '#1f8a70', ()=>M.openSub('prayer')], ['s:mushaf', 'المصحف', '#2f7fc1', ()=>M.openSub('quran')],
-      ['s:beads', 'الأذكار', '#0f8f9e', ()=>M.openSub('adhkarset')], ['s:grid', 'الأزرار العائمة', '#cf4b63', ()=>M.openSub('floaters')],
-      ['t:language', 'اللغة', '#3f6fd8', ()=>M.openSub('lang')], ['download', 'النسخ الاحتياطي', '#5c7a2e', ()=>M.openSub('backup')]];
+    const ST = [['palette', 'المظهر', '#7c4dff', ()=>M.openSub('look')], ['bell', 'الإشعارات', '#c98a1b', ()=>M.openNotifs && M.openNotifs()],
+      ['clock', 'المواقيت', '#0f8a6d', ()=>M.openSub('prayer')], ['s:mushaf', 'المصحف', '#2477c4', ()=>M.openSub('quran')],
+      ['s:beads', 'الأذكار', '#0b7f95', ()=>M.openSub('adhkarset')], ['grid', 'الأزرار العائمة', '#d0475f', ()=>M.openSub('floaters')],
+      ['t:language', 'اللغة', '#4361d8', ()=>M.openSub('lang')], ['download', 'النسخ الاحتياطي', '#5b7a1f', ()=>M.openSub('backup')]];
     const setBox = h('section.mr-set', h('div.mr-sh', h('b', 'الإعدادات'), h('button.mr-all', {onclick:()=>M.openSettings()}, 'كل الإعدادات', M.ic('back'))),
       h('div.mr-sgrid', ...ST.map(([ic, t, c, fn])=>h('button.mr-st', {style:'--g:' + c, onclick:fn}, h('span.mr-sti', {html:M.icon(ic)}), h('span', t)))));
     const box = h('div.more-box.mr-box'); el.append(box);
     const SEC = id=>(M.SECTIONS || []).find(x=>x[0] === id);
-    const SKIP = new Set(['quran', 'prayer', 'search', 'notifs', 'health', 'look', 'navbar_cfg', 'settings', 'v2_security']);
+    const SKIP = new Set(['quran', 'prayer', 'search', 'notifs', 'health', 'look', 'navbar_cfg', 'floaters', 'settings', 'v2_security']);
     /* 4.5: sections that are one subject become one tile with a short chooser (search still finds each of them) */
     const MERGE = [
       {key:'m_daily', t:'أذكار اليوم', ic:'s:beads', ids:['morning', 'evening', 'after', 'sleep', 'wake'], sub:'الصباح والمساء والصلاة والنوم والاستيقاظ'},
       {key:'m_lib', t:'موسوعة الأذكار', ic:'s:tafsir', ids:['ibook', 'adhkar2_hisn', 'random'], sub:'حصن المسلم والموسوعة والأذكار المنوّعة'},
       {key:'m_tasbih', t:'التسبيح والعدّاد', ic:'s:counter', ids:['tasbih', 'tasabih', 'tijan'], sub:'العدّاد والتسبيح والاستغفار وتيجان الذكر'},
       {key:'m_saved', t:'محفوظاتي', ic:'star', ids:['favs', 'mine'], sub:'المفضلة وأذكارك وأدعيتك'}];
+    /* inside the chooser each one has the short name and the picture it has on the adhkar page */
+    const CH = {morning:['أذكار الصباح', 'sunrise'], evening:['أذكار المساء', 'moon'], after:['أذكار بعد الصلاة', 'mosque'], sleep:['أذكار النوم', 'star'], wake:['أذكار الاستيقاظ', 'sun'],
+      random:['ذكر عشوائي', 'refresh'], tasbih:['المسبحة', 's:counter'], tijan:['تيجان الذكر', 'sparkle'], favs:['المفضلة', 'heart'], mine:['دعواتي', 'note']};
     const HIDE = new Set(['hal', 'tour']);            // «أدعية لكل حال» lives in the dua library; the tour is a button at the top
     const MOVE = {khatma:'القرآن والتلاوة'};          // the khatma belongs with the Quran
     const chooser = m=>{
       const list = h('div.list.card.mr-chs');
       const paint = ()=>list.replaceChildren(...m.ids.map(SEC).filter(Boolean).map(x=>{
         let held = false, tm = 0, x0 = 0, y0 = 0;
-        const it = M.item({icon:x[2], title:x[1], onClick:()=>{ if(held){ held = false; return; } try{ sh && sh.close && sh.close(); }catch(e){} setTimeout(()=>M.sectionOpen(x[0]), 120); }, trail:M.ic('fwd')});
+        const nm = CH[x[0]] || [x[1], x[2]], it = M.item({icon:nm[1], title:nm[0], onClick:()=>{ if(held){ held = false; return; } try{ sh && sh.close && sh.close(); }catch(e){} setTimeout(()=>M.sectionOpen(x[0]), 120); }, trail:M.ic('fwd')});
         const stop = ()=>clearTimeout(tm);
         /* a long press pins the section at the top of «المزيد» itself (or takes it off) */
         it.addEventListener('pointerdown', e=>{ held = false; x0 = e.clientX; y0 = e.clientY; stop(); tm = setTimeout(()=>{ held = true;
@@ -141,9 +143,10 @@ M.screens.more = {
       const org = sortOrg(shape(M.orgGroups().map(([g, secs])=>[g, secs.filter(s=>!SKIP.has(s[0]))]))), tools = org.find(x=>x[0] === 'أدوات');
       if(tools) org.forEach(x=>{ if(x !== tools){ const i = x[1].findIndex(s=>s[0] === 'dst'); if(i >= 0) tools[1].push(...x[1].splice(i, 1)); } });
       org.forEach(([g, l])=>{ if(!l.length) return; const sec = group(g, l); box.append(sec);
-        const [ic, hue] = gi(g);
+        const hue = gi(g)[1];
         jump.append(h('button.mr-chip.mr-c'+hue, {onclick:()=>{ const sc = el.closest('.screen') || el; const top = sec.getBoundingClientRect().top - (el.getBoundingClientRect().top) + (el.scrollTop || 0) - 120;
-          (el.scrollHeight > el.clientHeight ? el : sc).scrollTo({top, behavior:'smooth'}); sec.classList.remove('mr-flash'); void sec.offsetWidth; sec.classList.add('mr-flash'); }}, h('span', {html:M.icon(ic)}), g)); });
+          (el.scrollHeight > el.clientHeight ? el : sc).scrollTo({top, behavior:'smooth'}); sec.classList.remove('mr-flash'); void sec.offsetWidth; sec.classList.add('mr-flash'); }}, g)); });
+      const tiles = org.reduce((n, x)=>n + x[1].length, 0); sub.textContent = M.n(tiles) + ' قسمًا في مكان واحد';
       box.append(setBox);   // 4.5: the settings close the page
       if(!pins.length) box.prepend(h('div.mr-tip', M.ic('star'), h('span', 'اضغط مطولًا على أي قسم لتثبيته في الأعلى')));
     }

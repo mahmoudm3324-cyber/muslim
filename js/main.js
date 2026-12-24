@@ -204,7 +204,7 @@ function moveLens(animate){
   lens.classList.toggle('none', !t);   // the current tab may not be on the bar at all
   if(!t) return;
   // layout positions, not screen ones: the bar may be shrunk (a transform) while this runs
-  lens.style.setProperty('--lens-w', t.offsetWidth+'px'); lens.style.setProperty('--lens-x', t.offsetLeft+'px');
+  lens.style.setProperty('--lens-w', t.offsetWidth+'px'); lens.style.setProperty('--lens-x', t.offsetLeft+'px'); lens.style.setProperty('--lens-y', t.offsetTop+'px'); lens.style.setProperty('--lens-h', t.offsetHeight+'px');
   if(animate){ lens.classList.remove('moving'); void lens.offsetWidth; lens.classList.add('moving'); }
 }
 M.moveLens = moveLens;

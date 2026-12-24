@@ -43,6 +43,11 @@ function fit(box){
   inn.style.transform = k < 1 ? 'scale(' + k + ')' : '';
   box.classList.toggle('hs-top', k < 1);
 }
+/* half the width of the column a card stands in (on a board of two or three columns, not half the whole screen) */
+function halfOf(el){
+  const cs = getComputedStyle(el), w = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), c = el.classList.contains('wb') ? +el.style.getPropertyValue('--wb') || 2 : 1;
+  return c > 1 ? Math.max(120, Math.min(236, ((w - 18 * (c - 1)) / c - 12) / 2)) : Math.max(120, (w - 12) / 2);
+}
 function sizes(el){
   const nodes = [...el.children].filter(n=>n.dataset.ck && n.dataset.ck !== 'quick');
   const count = {}; nodes.forEach(n=>count[n.dataset.ck] = (count[n.dataset.ck] || 0) + 1);
@@ -61,12 +66,11 @@ function sizes(el){
     const pair = h('div.hs-pair'); a.before(pair); pair.append(a); if(b) pair.append(b); else pair.append(h('div'));
   }
   const measure = ()=>{
-    const cs = getComputedStyle(el), w = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    el.style.setProperty('--hw', Math.max(120, (w - 12) / 2) + 'px');
+    el.style.setProperty('--hw', halfOf(el) + 'px');
     sized.forEach(fit);
   };
   measure(); requestAnimationFrame(measure);
-  if(!el._hsObs && window.ResizeObserver){ el._hsObs = new ResizeObserver(M.debounce ? M.debounce(()=>{ if(el.querySelector('.hs')) { const cs = getComputedStyle(el), w = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); el.style.setProperty('--hw', Math.max(120, (w - 12) / 2) + 'px'); el.querySelectorAll('.hs').forEach(fit); } }, 80) : ()=>{}); el._hsObs.observe(el); }
+  if(!el._hsObs && window.ResizeObserver){ el._hsObs = new ResizeObserver(M.debounce ? M.debounce(()=>{ if(el.querySelector('.hs')) { el.style.setProperty('--hw', halfOf(el) + 'px'); el.querySelectorAll('.hs').forEach(fit); } }, 80) : ()=>{}); el._hsObs.observe(el); }
 }
 
 /* ---------- edit mode ---------- */
@@ -248,7 +252,7 @@ if(M.curTab === 'home') M.refreshScreen('home');
         const sub = h('div.small.muted');
         const chev = h('span.adx-chev');
         const body = h('div.adx-body', pop);
-        const paint = ()=>{ body.hidden = !open; sub.textContent = open ? 'اضغط للإخفاء' : 'تظهر لك في مواعيدها داخل التطبيق — اضغط للإعدادات'; chev.replaceChildren(M.ic(open ? 'close' : 'chevDown')); };
+        const paint = ()=>{ body.hidden = !open; sub.textContent = open ? 'اضغط للإغلاق' : 'اضغط لفتح الإعدادات'; chev.replaceChildren(M.ic(open ? 'close' : 'plus')); };
         const head = h('button.card.pad.adx-fold', {'aria-expanded':String(open), onclick:()=>{ open = !open; head.setAttribute('aria-expanded', String(open)); paint(); }},
           h('span.adx-ic', M.ic('bell')), h('div.grow', h('div.bold', 'الأذكار المنبثقة والتذكير التلقائي'), sub), chev);
         paint();

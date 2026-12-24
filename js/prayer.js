@@ -169,10 +169,7 @@ M.screens.prayer = {
     if(M.plogCard && M.cfg.plogCard !== false && M.dkey(ps.date) <= M.dkey()) try{ el.append(M.plogCard(ps.date)); }catch(e){ console.error(e); }
     // extra times
     const simple = !!M.cfg.ppSimple;
-    const ex = h('div.card.pad.extra-times',
-      h('div.extra', h('span.muted.small', 'الضحى (تقريبًا)'), h('b.num', M.fmt(t.duha))),
-      h('div.extra', h('span.muted.small', 'منتصف الليل'), h('b.num', M.fmt(t.midnight))),
-      h('div.extra', h('span.muted.small', 'الثلث الأخير من الليل'), h('b.num', M.fmt(t.lastThird))));
+    const ex = h('div.card.pad.ex3', ...[['الضحى', t.duha], ['منتصف الليل', t.midnight], ['الثلث الأخير', t.lastThird]].map(([l, x])=>h('div', h('span.muted.small', l), h('b.num', M.fmt(x)))));
     if(!simple || M.cfg.ppSun) el.append(ex);
 
     // prohibited times

@@ -64,6 +64,10 @@ M.normAr = function(s){
   return s.replace(/[ـً-ٰٟۖ-ۭ࣓-ࣿ]/g, '')
     .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[ﷲ]/g, 'الله');
 };
+/* what a search box compares: Arabic without its marks, and the words the screen shows in another language, with no capitals or accents */
+const lat = s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ı/g, 'i').replace(/ة/g, 'ه');
+M.seek = s=>lat(M.normAr(String(s || '').trim()));
+M.seekText = s=>{ const t = M.tr ? M.tr(s) : s; return M.seek(s)+(t !== s ? ' '+lat(t) : ''); };
 M.searchQuran = function(q, limit){
   const Q = M.Q; if(!Q.ready) return [];
   if(!Q.norm){ Q.norm = Q.ayahs.map(M.normAr); }

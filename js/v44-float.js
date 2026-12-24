@@ -52,19 +52,33 @@ S.floaters = {title:'الأزرار العائمة', build(b){
   const pc = M.popupCfg ? M.popupCfg.u() : {};
   const card = (ic, t, sub, ...rows)=>h('div.card.fb-card', h('div.fb-h', h('span.fb-ic', {html:M.icon(ic)}), h('div.grow', h('b', t), h('small', sub))), ...rows);
   const row = (l, ctl)=>h('div.fb-row', h('span', l), ctl);
+  const C = M.floatCtl || {}, clear = key=>C.slider ? C.slider(key, 'الشفافية') : null;
+  const tg = (l, key, def)=>row(l, M.switchEl(M.cfg[key] === undefined ? def : !!M.cfg[key], v=>M.save(key, v)));
+  const link = (ic, t, s, fn)=>M.item({icon:ic, title:t, sub:s, onClick:fn, trail:M.ic('fwd')});
   b.append(
     h('div.fb-intro', 'اسحب الدائرة لأي مكان. لإغلاقها أفلتها على ✕ أسفل الشاشة.'),
-    card('s:grid', 'زر التنقّل', 'الدائرة التي تفتح أقسام التطبيق',
-      row('الحجم', seg3(M.cfg.fbNav || 'md', v=>M.save({fbNav:v, fbSize:0}), 's:grid')),
-      row('شفاف حين لا تستخدمه', M.switchEl(M.cfg.bubbleDim !== false, v=>M.save('bubbleDim', v))),
-      row('يختبئ في حافة الشاشة', M.switchEl(M.cfg.bubbleTuck !== false, v=>M.save('bubbleTuck', v)))),
+    card('grid', 'زر التنقّل', 'الدائرة التي تفتح أقسام التطبيق',
+      row('الحجم', seg3(M.cfg.fbNav || 'md', v=>M.save({fbNav:v, fbSize:0}), 'grid')),
+      row('إظهار الدائرة', M.switchEl(C.on ? C.on() : M.cfg.bubbleOn !== false, v=>M.save('bubbleOn', v))),
+      tg('شفاف حين لا تستخدمه', 'bubbleDim', true), tg('يختبئ في حافة الشاشة', 'bubbleTuck', true),
+      row('إظهار «تابع القراءة» في القائمة', M.switchEl(!M.cfg.hideFab, v=>M.save('hideFab', !v))),
+      row('حافة الدائرة', M.seg([['r', 'يمين'], ['l', 'يسار']], M.cfg.bubbleSide === 'r' ? 'r' : 'l', v=>M.save('bubbleSide', v))),
+      clear('bubbleOp'),
+      h('button.btn.ghost.sm.block', {onclick:()=>M.openShortcutsEditor && M.openShortcutsEditor()}, M.ic('settings'), 'تعديل اختصاراتي')),
     card('play', 'مشغّل التلاوة', 'يظهر أثناء الاستماع',
-      row('الحجم', seg3(M.cfg.fbNp || 'md', v=>M.save({fbNp:v, npSize:0}), 'play'))),
+      row('الحجم', seg3(M.cfg.fbNp || 'md', v=>M.save({fbNp:v, npSize:0}), 'play')),
+      row('حافة الدائرة', M.seg([['r', 'يمين'], ['l', 'يسار']], M.cfg.npSide === 'r' ? 'r' : 'l', v=>M.save('npSide', v))),
+      row('إغلاق أزرار التحكم تلقائيًا', M.switchEl(M.cfg.npAuto !== false, v=>M.save('npAuto', v))),
+      clear('npOp')),
     card('s:mushaf', 'دائرة الختمة والأذكار', 'عند تصغير الختمة أو الأذكار',
       row('الحجم', seg3(pc.bsz || 'sm', v=>{ M.popupCfg && M.popupCfg.uset({bsz:v}); M.popupBubbleSize && M.popupBubbleSize(); }, 's:mushaf')),
       row('تبدأ مصغّرة', M.switchEl(!!pc.bubble, v=>M.popupCfg && M.popupCfg.uset({bubble:v})))),
     h('button.btn.tonal.block', {style:'margin-top:6px', onclick:()=>{
       try{ M.bubble && M.bubble.reset ? M.bubble.reset() : M.store.set('nbPos', null); M.npReset && M.npReset(); M.popupCfg && M.popupCfg.uset({by:.62, bs:''}); M.popupBubbleSize && M.popupBubbleSize(); }catch(e){}
-      M.toast && M.toast('تمت الإعادة'); }}, M.ic('refresh'), 'إرجاع الأزرار إلى أماكنها'));
+      M.toast && M.toast('عادت الأزرار إلى أماكنها'); }}, M.ic('refresh'), 'إرجاع الأزرار إلى أماكنها'),
+    h('div.section-h', 'النوافذ المنبثقة'),
+    h('div.list.card', link('s:grid', 'اختصارات الدائرة', 'الأقسام التي تظهر عند فتحها', ()=>M.openShortcutsEditor && M.openShortcutsEditor()),
+      link('s:beads', 'الأذكار المنبثقة', 'في مواعيدها وعند فتح التطبيق', ()=>M.openPopups && M.openPopups('dhikr')),
+      link('s:khatma', 'ورد الختمة المنبثق', 'آيات من ختمتك عند فتح التطبيق', ()=>M.openPopups && M.openPopups('wird'))));
 }};
 })();

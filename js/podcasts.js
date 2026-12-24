@@ -211,7 +211,7 @@ M.openPodcasts = function(){
     function frame(){
       body.replaceChildren(M.seg([['discover', 'اكتشف'], ['mine', 'متابَعاتي']], tab, v=>{ tab = v; frame(); }));
       if(tab === 'discover') body.append(field);
-      body.append(out); paint();
+      out.classList.add('pod-out'); body.append(out); paint();
     }
     frame(); b.append(body);
     live(view, paint);
@@ -221,7 +221,7 @@ M.openPodcasts = function(){
 function openShow(show){
   let episodes = [], loading = true, order = 'new', query = '', count = 40;
   M.openView({title:show.name, id:'pod-show', build:(b, view)=>{
-    const top = stack(), tools = stack(), out = stack();
+    const top = stack(), tools = stack(), out = stack(); out.classList.add('pod-out');
     const field = h('input.field', {type:'search', placeholder:'ابحث في الحلقات…'});
     field.addEventListener('input', ()=>{ query = field.value.trim().toLowerCase(); count = 40; paint(); });
     function header(){

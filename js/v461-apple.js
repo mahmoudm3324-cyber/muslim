@@ -85,7 +85,7 @@
       const lens = document.querySelector('#tabbar .lens');
       const x0 = lens ? parseFloat(lens.style.getPropertyValue('--lens-x')) : NaN, w0 = lens ? parseFloat(lens.style.getPropertyValue('--lens-w')) : NaN;
       move0.apply(this, arguments);
-      if(!animate || !lens || calm() || isNaN(x0)) return;
+      if(!animate || !lens || calm() || isNaN(x0) || root.hasAttribute('data-rail')) return;
       const x1 = parseFloat(lens.style.getPropertyValue('--lens-x')), w1 = parseFloat(lens.style.getPropertyValue('--lens-w'));
       if(isNaN(x1) || Math.abs(x1 - x0) < 2) return;
       const d = Math.abs(x1 - x0), stretch = Math.min(1.5, 1 + d / 260);
@@ -111,7 +111,7 @@
   const setMini = on=>{ if(on === mini) return; mini = on; root.classList.toggle('nb-mini', on); };
   document.addEventListener('scroll', e=>{
     const sc = e.target; if(!sc || !sc.classList || !sc.classList.contains('screen')) return;
-    if(M.cfg.nbShrink === false || root.dataset.nbmode === 'dock') { setMini(false); return; }
+    if(M.cfg.nbShrink === false || root.dataset.nbmode === 'dock' || root.hasAttribute('data-rail')) { setMini(false); return; }
     const y = sc.scrollTop, dy = y - lastY; lastY = y;
     if(y < 60){ acc = 0; setMini(false); return; }
     acc = (dy > 0) === (acc > 0) ? acc + dy : dy;

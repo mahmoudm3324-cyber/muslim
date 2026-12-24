@@ -29,7 +29,8 @@ const OPEN = {
   security:()=>M.openSecuritySettings && M.openSecuritySettings(), sleep:()=>M.openSleepTimer && M.openSleepTimer(),
   backup:()=>M.openSub('backup'), data:()=>M.openSub('data'),
   lang:()=>M.openSub('lang'), fonts:()=>M.openSub('fonts'), general:()=>M.openSub('general'),
-  about:()=>M.openSub('about'), help:()=>M.openSub('help'), news:()=>M.openWhatsNew(), tour:()=>{ M.views.slice().reverse().forEach(v=>v.close()); setTimeout(()=>M.startTour && M.startTour(), 350); }, share:()=>M.share('تطبيق «المسلم»: مصحف، مواقيت، أذكار، قبلة وأكثر — بدون إعلانات.')
+  about:()=>M.openSub('about'), help:()=>M.openSub('help'), news:()=>M.openWhatsNew(), tour:()=>{ M.views.slice().reverse().forEach(v=>v.close()); setTimeout(()=>M.startTour && M.startTour(), 350); }, welcome:()=>{ M.views.slice().reverse().forEach(v=>v.close()); setTimeout(()=>M.openOnboarding && M.openOnboarding(), 350); },
+  popwird:()=>M.openPopups && M.openPopups('wird'), popdhikr:()=>M.openPopups && M.openPopups('dhikr'), share:()=>M.share('تطبيق «المسلم»: مصحف، مواقيت، أذكار، قبلة وأكثر — بدون إعلانات.')
 };
 const method = ()=>(M.METHODS.find(m=>m[0] === M.cfg.method) || [, 'تلقائي'])[1] || '';
 const onoff = v=>v ? 'مفعّل' : 'غير مفعّل';
@@ -43,27 +44,31 @@ const GROUPS = [
     ['heroimg', 't:photo', 'صورة بطاقة الصلاة', 'من جهازك أو صور جاهزة', 'heroimg', 'hero image prayer card picture photo صورة بطاقة'],
     ['icon', 't:app-window', 'أيقونة التطبيق', 'تغيير الأيقونة ولونها', 'icon', 'app icon launcher ايقونة'],
     ['widgets', 't:apps', 'الودجت (الأدوات)', 'تصاميم وألوان الودجت', 'widgets', 'widget home screen ودجت أدوات']]],
-  ['prayer', 't:pray', 'الصلاة والإشعارات', [
+  ['prayer', 't:pray', 'الصلاة', [
     ['prayer', 't:pray', 'مواقيت الصلاة', ()=>M.location().name+' • '+method(), 'prayer', 'prayer times location city method gps mawaqit مواقيت موقع مدينة طريقة الحساب'],
-    ['prayerpage', 't:clock-hour-4', 'صفحة الصلاة', 'الواجهة، الإقامة، أوقات النهي', 'prayerpage', 'prayer page simple iqama forbidden times صفحة صلاة نهي'],
+    ['prayerpage', 't:clock-hour-4', 'صفحة الصلاة', 'الواجهة، الإقامة، أوقات النهي', 'prayerpage', 'prayer page simple iqama forbidden times صفحة صلاة نهي']]],
+  ['nfy', 'bell', 'التنبيهات والأصوات', [
     ['notifs', 't:bell-ringing', 'الإشعارات والأصوات', 'الأذان والتنبيهات والأذكار: لكل واحد صوته ووقته', 'notifs', 'notifications adhan azan sound reminders اشعارات اذان تنبيه صوت'],
     ['sounds', 't:volume', 'المكتبة الصوتية', 'استمع لكل أصوات الأذان والتنبيه', 'sounds', 'sounds library adhan muezzin اصوات مكتبة مؤذن'],
     ['alarm', 't:alarm', 'منبّه الصلاة', 'يرنّ حتى توقفه', 'alarm', 'alarm wake fajr منبه ايقاظ فجر'],
     ['focus', 't:moon-stars', 'وضع الهدوء وقت الصلاة', ()=>onoff(M.cfg.focus && M.cfg.focus.on), 'focus', 'silent vibrate focus quiet هدوء صامت اهتزاز'],
     ['live', 't:notification', 'الصلاة القادمة في الإشعارات', ()=>onoff(M.cfg.liveNotif), 'live', 'ongoing live notification now bar samsung live update countdown اشعار دائم حي شريط']]],
-  ['quran', 't:book-2', 'القرآن والأذكار', [
+  ['quran', 't:book-2', 'القرآن والختمة', [
     ['quran', 't:book-2', 'المصحف', 'القراءة، الترجمة، التفسير، القارئ', 'quran', 'quran mushaf reading translation tafsir reciter recitation مصحف قراءة ترجمة تفسير قارئ تلاوة'],
     ['downloads', 't:cloud-download', 'التنزيلات', 'التلاوات والتفاسير وصفحات المصحف للعمل دون اتصال', 'downloads', 'downloads offline recitation tafsir pages تنزيل تحميل دون اتصال'],
+    ['audio', 't:volume', 'الملفات الصوتية', 'الكتم، التكرار، السرعة', 'audio', 'audio mute repeat speed playback صوت كتم تكرار سرعة'],
+    ['popwird', 's:khatma', 'ورد الختمة المنبثق', 'آيات من ختمتك عند فتح التطبيق', 'popwird', 'khatma popup window wird نافذة منبثقة ختمة ورد']]],
+  ['adh', 's:beads', 'الأذكار والأدعية', [
     ['adhkarset', 't:circles-relation', 'صفحات الأذكار', 'التشكيل، الشرح، الإغلاق التلقائي', 'adhkarset', 'adhkar azkar tashkeel diacritics morning evening اذكار تشكيل صباح مساء'],
     ['randset', 't:sparkles', 'الأذكار المنوعة', 'الخلفية، النص، التغيير التلقائي', 'randset', 'random dhikr background text auto change اذكار منوعة'],
     ['counterset', 's:counter', 'العدّاد', 'الصوت والاهتزاز والحجم', 'counterset', 'counter tasbih vibration sound size عداد مسبحة'],
     ['duas', 't:heart-handshake', 'أدعيتي', 'تذكير يومي بأدعيتك', 'duas', 'my duas personal supplications ادعيتي دعاء'],
-    ['audio', 't:volume', 'الملفات الصوتية', 'الكتم، التكرار، السرعة', 'audio', 'audio mute repeat speed playback صوت كتم تكرار سرعة']]],
+    ['popdhikr', 's:beads', 'الأذكار المنبثقة', 'في مواعيدها وعند فتح التطبيق', 'popdhikr', 'dhikr popup window اذكار منبثقة نافذة']]],
   ['nav', 't:home-2', 'الرئيسية والتنقّل', [
     ['home', 't:home-2', 'الواجهة الرئيسية', 'الاسم، الأوقات، الاختصارات', 'home', 'home screen name shortcuts رئيسية اسم اختصارات'],
     ['cards', 't:layout-dashboard', 'بطاقات الواجهة الرئيسية', 'إظهار وترتيب وإضافة', 'cards', 'cards order show hide بطاقات ترتيب اخفاء'],
-    ['navbar', 't:apps', 'تخصيص الشريط والدائرة', 'الشريط السفلي، الدائرة العائمة، دائرة التشغيل', 'navbar', 'navigation bar bottom floating bubble now playing شريط سفلي دائرة عائمة'],
-    ['floaters', 's:grid', 'الأزرار العائمة', 'الحجم والمكان والإغلاق بالسحب', 'floaters', 'floating bubble button player khatma size الزر العائم دائرة حجم سحب']]],
+    ['navbar', 's:grid', 'الشريط السفلي', 'أضف أزرارًا وغيّر ترتيبها', 'navbar', 'navigation bar bottom floating bubble now playing شريط سفلي دائرة عائمة'],
+    ['floaters', 'grid', 'الأزرار العائمة', 'دائرة الأقسام والمشغّل ودائرة الختمة والأذكار', 'floaters', 'floating bubble button player khatma size الزر العائم دائرة حجم سحب']]],
   ['lang', 't:language', 'اللغة والتاريخ', [
     ['lang', 't:language', 'اللغة', langName, 'lang', 'language english french turkish german spanish لغة'],
     ['fonts', 't:typography', 'الخط والأرقام', 'الحجم، الأرقام، نظام الوقت', 'fonts', 'font size digits numbers 12 24 hour time format خط حجم ارقام ساعة'],
@@ -79,7 +84,8 @@ const GROUPS = [
     ['about', 't:info-circle', 'مزايا التطبيق', ()=>'الإصدار '+(M.VERSION || '1.0'), 'about', 'about features version licenses sources حول مزايا اصدار تراخيص مصادر'],
     ['share', 't:share-3', 'انشر التطبيق', 'ساهم في الأجر بمشاركته', 'share', 'share app نشر مشاركة'],
     ['news', 't:sparkles', 'ما الجديد', ()=>'في الإصدار '+M.n(M.VERSION || ''), 'news', 'whats new changelog update version جديد تحديث اصدار'],
-    ['tour', 't:map-2', 'جولة تعريفية', 'تعرّف على أقسام التطبيق في دقيقة', 'tour', 'tour guide intro onboarding جولة شرح تعريف']]]
+    ['tour', 't:map-2', 'جولة تعريفية', 'تعرّف على أقسام التطبيق في دقيقة', 'tour', 'tour guide intro onboarding جولة شرح تعريف'],
+    ['welcome', 't:hand-click', 'شاشة الترحيب', 'الإعداد الأول: الموقع والتنبيهات والمظهر', 'welcome', 'welcome onboarding setup ترحيب اعداد بداية']]]
 ];
 
 /* single settings (deeper than a screen): [screen, title, keywords, tab?] — the screen opens and the row flashes */
@@ -100,7 +106,7 @@ const DEEP = [
   ['date', 'إظهار التاريخ', 'show date'], ['date', 'بداية الأسبوع', 'week start saturday sunday monday'], ['date', 'شكل التاريخ', 'date format'],
   ['calendar', 'تعديل التاريخ الهجري', 'hijri adjust offset'],
   ['home', 'الاسم', 'user name greeting'], ['home', 'مع الشروق ومنتصف الليل والثلث الأخير', 'sunrise midnight last third'], ['home', 'متابعة العبادات أعلى الواجهة', 'worship top'], ['shortcuts', 'اختصاراتي', 'shortcuts'],
-  ['navbar', 'الشريط السفلي', 'bottom bar nav', 'bar'], ['navbar', 'الدائرة العائمة', 'floating bubble', 'bub'], ['navbar', 'إظهار «تابع القراءة» في القائمة', 'continue reading fab', 'bub'], ['navbar', 'دائرة التشغيل', 'now playing player circle', 'np'],
+  ['navbar', 'الشريط السفلي', 'bottom bar nav', 'bar'], ['floaters', 'زر التنقّل', 'floating bubble الدائرة العائمة'], ['floaters', 'إظهار «تابع القراءة» في القائمة', 'continue reading fab'], ['floaters', 'مشغّل التلاوة', 'now playing player circle دائرة التشغيل'], ['floaters', 'دائرة الختمة والأذكار', 'khatma circle size'],
   ['security', 'قفل التطبيق', 'app lock fingerprint'], ['security', 'وضع كبار السن', 'senior mode large text'], ['sleep', 'مؤقت النوم', 'sleep timer'],
   ['data', 'تصدير البيانات', 'export'], ['data', 'استيراد', 'import'], ['data', 'إعادة الضبط', 'reset factory'], ['backup', 'إنشاء نسخة احتياطية الآن', 'create backup'],
   ['general', 'الاهتزاز', 'haptics vibration'], ['general', 'الصوت', 'sound effects']
@@ -113,15 +119,15 @@ for(let i = DEEP.length - 1; i >= 0; i--){ const d = DEEP[i]; if((NEED[d[0]] && 
 const SCREEN_TITLE = {}; GROUPS.forEach(g=>g[3].forEach(r=>{ SCREEN_TITLE[r[4]] = r[2]; }));
 SCREEN_TITLE.psheet = 'مواقيت الصلاة'; SCREEN_TITLE.shortcuts = 'الواجهة الرئيسية'; SCREEN_TITLE.sleep = 'الأمان وأدوات إضافية';
 
-const nrm = s=>String(M.normAr ? M.normAr(s) : s).toLowerCase();
+const nrm = M.seek;
 function groupOf(screen){ for(const g of GROUPS) if(g[3].some(r=>r[4] === screen)) return g[2]; return ''; }
 function entries(){
   const out = [];
-  GROUPS.forEach(g=>g[3].forEach(r=>out.push({icon:r[1], title:r[2], sub:typeof r[3] === 'function' ? r[3]() : r[3], where:g[2], hay:nrm(r[2]+' '+g[2]+' '+r[5]), open:()=>OPEN[r[4]](), top:true})));
+  GROUPS.forEach(g=>g[3].forEach(r=>out.push({icon:r[1], title:r[2], sub:typeof r[3] === 'function' ? r[3]() : r[3], where:g[2], hay:M.seekText(r[2])+' '+M.seekText(g[2])+' '+M.seek(r[5]), open:()=>OPEN[r[4]](), top:true})));
   DEEP.forEach(([scr, title, kw, tab])=>{
     if(scr === 'fonts' && title === 'الأرقام' && M.lang !== 'ar') return;   // digits are Latin in a Latin-script interface (choosing Arabic digits there makes the two digit observers fight)
     const g = groupOf(scr) || groupOf(scr === 'psheet' ? 'prayer' : scr === 'shortcuts' ? 'home' : scr === 'sleep' ? 'security' : scr);
-    out.push({icon:'t:settings-cog', title, sub:(g ? g+' • ' : '')+(SCREEN_TITLE[scr] || ''), where:g, hay:nrm(title+' '+(SCREEN_TITLE[scr] || '')+' '+g+' '+(kw || '')), open:()=>{ OPEN[scr](tab); if(scr !== 'psheet' && scr !== 'shortcuts') setTimeout(()=>M.settingsFocus(title), 420); }});
+    out.push({icon:'t:settings-cog', title, sub:(g ? g+' • ' : '')+(SCREEN_TITLE[scr] || ''), where:g, hay:M.seekText(title)+' '+M.seekText(SCREEN_TITLE[scr] || '')+' '+M.seekText(g)+' '+M.seek(kw), open:()=>{ OPEN[scr](tab); if(scr !== 'psheet' && scr !== 'shortcuts') setTimeout(()=>M.settingsFocus(title), 420); }});
   });
   return out;
 }
@@ -144,22 +150,33 @@ M.openSettings = function(section){
     input = h('input.field.st-in', {type:'search', placeholder:'ابحث في الإعدادات…', 'aria-label':'بحث في الإعدادات', enterkeyhint:'search', autocomplete:'off', oninput:e=>{ q = e.target.value; draw(); }});
     const clear = h('button.icon-btn.st-x.hide', {'aria-label':'مسح', onclick:()=>{ q = ''; input.value = ''; draw(); input.focus(); }}, M.ic('close'));
     b.append(h('div.st-search', h('div.st-sbox', M.ic('search'), input, clear)));
-    host = h('div.st-host'); b.append(host);
-    box = {clear};
+    b.prepend(appCard());
+    const fold = h('button.link', {onclick:()=>{ const all = collapsed().length ? [] : GROUPS.map(g=>g[0]); M.store.set(COLLAPSE, all); M.haptic && M.haptic(6); draw(); }});
+    const head = h('div.section-h.st-all', 'كل الإعدادات', fold);
+    host = h('div.st-host'); b.append(head, host);
+    box = {clear, fold, page:b};
     draw();
   }, onClose:()=>{ off(); }});
   off = M.on('viewclose', ()=>{ setTimeout(()=>{ if(!view.closed && M.views[M.views.length - 1] === view) draw(); }, 360); });
+  /* the app itself: its name and version, and the way to what is new */
+  function appCard(){
+    return h('button.card.st-app', {onclick:()=>M.openWhatsNew && M.openWhatsNew()}, h('span.st-app-ic', {html:M.icon('s:mosque')}),
+      h('div.grow', h('div.st-app-t', 'المسلم'), h('div.small.muted', 'الإصدار '+M.n(M.VERSION || '1.0'))), h('span.small.st-app-n', 'ما الجديد'), M.ic('fwd'));
+  }
   function collapsed(){ const a = M.store.get(COLLAPSE, []); return Array.isArray(a) ? a : []; }
   function toggle(id, el, hd){
     const a = collapsed(), i = a.indexOf(id); if(i >= 0) a.splice(i, 1); else a.push(id); M.store.set(COLLAPSE, a);
-    const shut = a.includes(id); el.classList.toggle('shut', shut); hd.setAttribute('aria-expanded', String(!shut));
+    const shut = a.includes(id); el.classList.toggle('shut', shut); hd.setAttribute('aria-expanded', String(!shut)); foldLabel();
   }
+  function foldLabel(){ box.fold.textContent = collapsed().length ? 'فتح الكل' : 'طيّ الكل'; }
   function cn(icon, title, sub, fn){ return h('button.item', {onclick:fn}, h('span.lead', {html:M.icon(icon)}), h('div.grow', h('div.t', title), sub ? h('div.s', sub) : null), M.ic('fwd')); }
   function draw(){
     if(view && view.closed) return;
     host.innerHTML = '';
-    const term = nrm(q.trim());
+    const term = M.seek(q);
     box.clear.classList.toggle('hide', !term);
+    box.page.classList.toggle('st-find', !!term);   // the results alone: the app card and the quick controls step aside
+    foldLabel();
     if(term){
       const words = term.split(/\s+/).filter(Boolean);
       const seen = new Set(), res = [];
@@ -172,8 +189,8 @@ M.openSettings = function(section){
     const shut = collapsed();
     GROUPS.forEach(([id, icon, title, rows])=>{
       const list = h('div.list.card.st-list'+(shut.includes(id) ? '.shut' : ''), ...rows.map(r=>cn(r[1], r[2], typeof r[3] === 'function' ? r[3]() : r[3], ()=>OPEN[r[4]]())));
-      const hd = h('button.st-gh', {'aria-expanded':String(!shut.includes(id)), onclick:()=>toggle(id, list, hd)}, h('span.st-gi', {html:M.icon(icon)}), h('span.grow', title), h('span.st-gn.small.muted', M.n(rows.length)), h('span.st-gc', M.ic('chevDown')));
-      host.append(hd, list);
+      const hd = h('button.st-gh', {'aria-expanded':String(!shut.includes(id)), onclick:()=>toggle(id, list, hd)}, h('span.st-gi', {html:M.icon(icon)}), h('span.grow', title), h('span.st-gn.num', M.n(rows.length)), h('span.st-gc', M.ic('chevDown')));
+      host.append(h('section.st-g', hd, list));
     });
   }
   if(section) M.openSub(section);
@@ -337,8 +354,8 @@ function homeCfg(b){
   b.append(h('div.list.card',
     nav('star', 'اختصاراتي', 'اختر الأقسام التي تظهر في الرئيسية', ()=>M.openShortcutsEditor()),
     nav('grid', 'بطاقات الواجهة الرئيسية', 'إظهار وترتيب وإضافة (ومنها مواقيت الصلاة)', ()=>M.openSub('cards')),
-    nav('t:apps', 'تخصيص الشريط والدائرة', 'الشريط السفلي والدائرة العائمة و«تابع القراءة»', ()=>M.openNavbarCfg && M.openNavbarCfg())));
-  b.append(h('div.tiny.muted', {style:'margin-top:14px'}, 'والوصول لكل الأقسام من «المزيد ← جميع الأقسام».'));
+    nav('s:grid', 'الشريط السفلي', 'أضف أزرارًا وغيّر ترتيبها', ()=>M.openNavbarCfg && M.openNavbarCfg())));
+  b.append(h('div.tiny.muted', {style:'margin-top:14px'}, 'والوصول لكل الأقسام من «المزيد ← كل الأقسام».'));
 }
 
 /* ---- haptics / sound ---- */

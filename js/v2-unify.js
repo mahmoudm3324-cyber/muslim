@@ -138,10 +138,10 @@ M.openTatawwu = tab=>{
 function favCount(k){ const v = M.store.get(k, []); return Array.isArray(v) ? v.length : v && typeof v === 'object' ? Object.keys(v).length : 0; }
 function otherFavs(){
   const rows = [
-    ['duaFav', 'الأدعية', 's:dua', ()=>M.openDuas({fav:true})],
+    ['duaFav', 'الأدعية', 'heart', ()=>M.openDuas({fav:true})],
     ['pagerFav', 'من التسابيح والمجموعات', 's:beads', ()=>pagerFavs()],
     ['namesFav', 'أسماء الله الحسنى', 's:allah', ()=>M.sectionOpen('names')],
-    ['prophetFav', 'قصص الأنبياء', 's:kaaba', ()=>M.sectionOpen('prophets')],
+    ['prophetFav', 'قصص الأنبياء', 's:lantern', ()=>M.sectionOpen('prophets')],
     ['radioFav', 'الإذاعات', 's:radio', ()=>M.sectionOpen('radio')]
   ].filter(r=>favCount(r[0]) > 0);
   if(!rows.length) return null;
@@ -181,20 +181,26 @@ function route(){
   ['fast_week', 'fast_white', 'arafa', 'ashura'].forEach(id=>set(id, ()=>M.openTatawwu(id)));
   ['suhoor', 'iftar', 'qada_ram'].forEach(id=>set(id, ()=>M.openRamadan({tab:'ahkam'})));
   set('istighfar', ()=>M.openTasabih('istighfar')); set('hamd', ()=>M.openTasabih('hamd'));
-  set('tasabih', ()=>M.openTasabih(), 'التسبيح والاستغفار');
+  set('tasabih', ()=>M.openTasabih(), 'التسابيح');
   set('radio', SEC('radio') && SEC('radio')[4], 'الإذاعة والبث المباشر');
   set('favs', openFavs);
   if(!SEC('nawafil')) M.addSection({id:'nawafil', title:'صلوات النوافل', icon:'s:crescentdome', group:'الصلاة والمواسم', fn:()=>M.openNawafil()});
   if(!SEC('tatawwu')) M.addSection({id:'tatawwu', title:'صيام التطوع', icon:'s:calendar', group:'الصلاة والمواسم', fn:()=>M.openTatawwu()});
+  if(!SEC('floaters')) M.addSection({id:'floaters', title:'الأزرار العائمة', icon:'grid', group:'الإعدادات', fn:()=>M.openSub('floaters'), noMore:true});
+  /* 6.5 one table with the iPhone app (MoreGroups.swift): the same name and the same picture for a section wherever it is listed */
+  const LOOK = {tasabih:[0, 's:beads'], yusr:[0, 's:dua'], loved:[0, 'heart'], sick:[0, 's:heart'], suhoor:[0, 's:lantern'], adhkar2_hisn:['حصن المسلم', 's:shield'],
+    ibook:['موسوعة الأذكار', 's:tafsir'], navbar_cfg:['الشريط السفلي', 's:grid'], mosques:[0, 'pin'], dst:[0, 's:sun'], hifz:[0, 'repeat'], tasmee:[0, 'mic'], mushaf_editions:[0, 'layers'],
+    prophets:[0, 's:lantern'], sunnah:[0, 'scroll'], sleep_timer:[0, 's:clock'], podcasts:[0, 'mic'], qplayer:[0, 'play'], challenges:[0, 's:star8'], plog:[0, 's:tracker'], zakat2:[0, 's:zakat']};
+  Object.keys(LOOK).forEach(id=>{ const s = SEC(id), l = LOOK[id]; if(!s) return; if(l[0]) s[1] = l[0]; s[2] = l[1]; });
   M.SECTION_ORG = [
-    ['عباداتي', ['tracker', 'khatma', 'tasbih', 'tijan', 'qada', 'favs', 'mine']],
-    ['القرآن والتلاوة', ['quran', 'qplayer', 'hifz', 'mushaf_editions', 'tajweed', 'stats']],
-    ['الأذكار والأدعية', ['morning', 'evening', 'after', 'sleep', 'wake', 'adhkar2_hisn', 'tasabih', 'duas', 'ruqya2', 'random']],
-    ['الصلاة والمواسم', ['prayer', 'qibla', 'mosques', 'friday', 'nawafil', 'ramadan', 'tatawwu', 'hajj', 'calendar', 'dst']],
-    ['تعلّم وكتب', ['sunnah', 'prophets', 'names', 'kids', 'quiz']],
-    ['الصوتيات والبث', ['radio', 'sounds', 'downloads', 'sleep_timer']],
-    ['أدوات', ['zakat', 'search', 'cards']],
-    ['الإعدادات والأمان', ['notifs', 'health', 'look', 'navbar_cfg', 'settings']]
+    ['عباداتي', ['tracker', 'khatma', 'tasbih', 'tijan', 'qada', 'favs', 'mine', 'challenges']],
+    ['القرآن والتلاوة', ['quran', 'qplayer', 'hifz', 'mushaf_editions', 'tajweed', 'stats', 'tasmee']],
+    ['الأذكار والأدعية', ['morning', 'evening', 'after', 'sleep', 'wake', 'ibook', 'adhkar2_hisn', 'random', 'tasabih', 'duas', 'hal', 'ruqya2']],
+    ['الصلاة والمواسم', ['prayer', 'qibla', 'mosques', 'friday', 'nawafil', 'ramadan', 'tatawwu', 'hajj', 'calendar']],
+    ['تعلّم وكتب', ['sunnah', 'prophets', 'names', 'kids', 'quiz', 'dreams']],
+    ['الصوتيات والبث', ['radio', 'sounds', 'podcasts', 'adhkaraudio', 'downloads', 'sleep_timer']],
+    ['أدوات', ['zakat', 'cards', 'dst', 'search']],
+    ['الإعدادات', ['notifs', 'health', 'look', 'navbar_cfg', 'floaters', 'settings']]
   ];
   const KW = M.SECTION_KW = M.SECTION_KW || {};
   KW.nawafil = 'نوافل سنن رواتب ضحى قيام ليل وتر تهجد أوقات النهي كراهة';

@@ -3,7 +3,6 @@
 'use strict';
 const M = window.M, h = M.h;
 const B = 'رواه البخاري', MS = 'رواه مسلم', MF = 'متفق عليه', AD = 'رواه أبو داود', TR = 'رواه الترمذي';
-const norm = s=>M.normAr ? M.normAr(s) : s;
 
 /* ---- guides ---- */
 const GUIDES = {
@@ -224,9 +223,9 @@ M.SECTION_ORG = [
  ['تعلّم وكتب', ['sunnah', 'prophets', 'names', 'kids', 'quiz']],
  ['الصوتيات والبث', ['radio', 'tv', 'sounds', 'podcasts', 'adhkaraudio', 'sleep_timer', 'downloads']],
  ['أدوات', ['zakat', 'search', 'random', 'cards']],
- ['الإعدادات والأمان', ['notifs', 'health', 'look', 'navbar_cfg', 'v2_security', 'settings']]
+ ['الإعدادات', ['notifs', 'health', 'look', 'navbar_cfg', 'v2_security', 'settings']]
 ];
-const OLD_GROUP = {'القرآن الكريم':'القرآن والتلاوة', 'الكتب والمكتبة':'تعلّم وكتب', 'الأذكار والأدعية':'الأدعية والرقية', 'الإعدادات':'الإعدادات والأمان', 'الأذكار اليومية':'الأذكار اليومية', 'الصيام والمواسم':'الصيام ورمضان', 'الصلاة والسنن':'الصلاة والمواسم'};
+const OLD_GROUP = {'القرآن الكريم':'القرآن والتلاوة', 'الكتب والمكتبة':'تعلّم وكتب', 'الأدعية والرقية':'الأذكار والأدعية', 'الأذكار اليومية':'الأذكار والأدعية', 'الصيام والمواسم':'الصلاة والمواسم', 'الصيام ورمضان':'الصلاة والمواسم', 'الصلاة والسنن':'الصلاة والمواسم', 'الإعدادات والأمان':'الإعدادات'};
 /* extra search words per section (matched together with the title and the group name) */
 M.SECTION_KW = {
  tracker:'محاسبة يومية عبادات متابعة سجل الصلوات صليت جماعة فائتة', khatma:'ختم القرآن ورد', tasbih:'مسبحة عداد سبحة ذكر', tijan:'تاج ذكر', qada:'قضاء فوائت صلاة صيام', favs:'المفضلة محفوظات', mine:'أدعيتي خاصة',
@@ -253,11 +252,11 @@ M.orgGroups = function(){
   return out.filter(x=>x[1].length);
 };
 M.secFind = function(q){
-  const nq = norm(String(q || '').trim()); if(!nq) return [];
+  const nq = M.seek(q); if(!nq) return [];
   const words = nq.split(/\s+/).filter(Boolean), res = [];
   const test = (s, g)=>{
-    const hay = norm(s[1]+' '+(M.SECTION_KW[s[0]] || '')+' '+g);
-    if(words.every(w=>hay.includes(w))) res.push([s, norm(s[1]).includes(nq) ? 0 : words.every(w=>norm(s[1]).includes(w)) ? 1 : 2]);
+    const name = M.seekText(s[1]), hay = name+' '+M.seek(M.SECTION_KW[s[0]])+' '+M.seekText(g);
+    if(words.every(w=>hay.includes(w))) res.push([s, name.includes(nq) ? 0 : words.every(w=>name.includes(w)) ? 1 : 2]);
   };
   M.orgGroups().forEach(([g, l])=>l.forEach(s=>test(s, g)));
   // pages that now live inside a hub are still found by their own name (they open the hub on the right tab)
@@ -290,32 +289,29 @@ M.secTile = function(s, opts){
   t.addEventListener('pointerdown', e=>{ fired = false; x0 = e.clientX; y0 = e.clientY; stop(); timer = setTimeout(()=>{ fired = true; const on = M.secPin(s[0]); M.haptic && M.haptic(18); M.toast(on ? 'تم تثبيت القسم' : 'أُزيل التثبيت'); }, 520); });
   t.addEventListener('pointermove', e=>{ if(timer && Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) > 10) stop(); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev=>t.addEventListener(ev, stop));
-  t.addEventListener('contextmenu', e=>e.preventDefault());
+  /* with a mouse, the right button does what the long press does */
+  t.addEventListener('contextmenu', e=>{ e.preventDefault(); if(e.pointerType !== 'mouse' || fired) return; stop(); const on = M.secPin(s[0]); M.toast(on ? 'تم تثبيت القسم' : 'أُزيل التثبيت'); });
   t.addEventListener('click', e=>{ if(fired){ fired = false; e.preventDefault(); return; } M.sectionOpen(s[0]); });
   return t;
 };
 
 M.openAllSections = function(){
-  M.openView({id:'allsec', title:'جميع الأقسام', build:b=>{
+  let un = null;
+  M.openView({id:'allsec', title:'كل الأقسام', onClose:()=>un && un(), build:b=>{
     const q = h('input.field', {placeholder:'ابحث…', type:'search', 'aria-label':'بحث في الأقسام', oninput:()=>draw()});
-    const box = h('div.col-flex'); b.append(h('div.sec-sticky', q), h('div.small.muted.sec-hint', 'اضغط النجمة لتثبيت أي قسم في «المزيد»'), box);
-    function row(s){
-      const star = h('button.icon-btn.sec-star'+(M.secIsPinned(s[0]) ? '.on' : ''), {'aria-label':'تثبيت', 'aria-pressed':M.secIsPinned(s[0]), onclick:function(e){ e.stopPropagation(); const on = M.secPin(s[0]); this.classList.toggle('on', on); this.setAttribute('aria-pressed', on); M.haptic && M.haptic(10); }}, M.ic('star'));
-      return h('div.sec-row', h('button.item.grow', {onclick:()=>M.sectionOpen(s[0])}, h('span.lead', {html:M.icon(s[2])}), h('div.grow', h('div.t', s[1]))), star);
-    }
+    const box = h('div.col-flex.as-box'); b.append(h('div.sec-sticky', q), h('div.small.muted.sec-hint', 'اضغط مطوّلًا على أي قسم لتثبيته.'), box);
+    const grid = secs=>h('div.as-grid', ...secs.map(s=>M.secTile(s)));
     function draw(){
-      box.innerHTML = ''; const v = q.value.trim();
+      box.replaceChildren(); const v = q.value.trim();
       if(v){
         const r = M.secFind(v);
-        if(!r.length){ box.append(h('div.empty', 'لا نتائج')); return; }
-        const l = h('div.list.card'); r.forEach(s=>l.append(row(s))); box.append(l); return;
+        box.append(r.length ? grid(r) : h('div.empty', 'لا نتائج'));
+        return;
       }
-      M.orgGroups().forEach(([g, secs])=>{
-        box.append(h('div.section-h', g, h('span.small.muted.num', M.n(secs.length))));
-        const l = h('div.list.card'); secs.forEach(s=>l.append(row(s))); box.append(l);
-      });
+      M.orgGroups().forEach(([g, secs])=>box.append(h('section.as-g', h('div.section-h', g, h('span.small.muted.num', M.n(secs.length))), grid(secs))));
     }
     draw();
+    un = M.on('secpins', ()=>{ const y = b.scrollTop; draw(); b.scrollTop = y; });
   }});
 };
 

@@ -274,7 +274,7 @@ html.has-np .screen{padding-bottom:calc(var(--tabbar-h) + var(--sab) + 150px)}
 .ob-tour p{margin:4px 0 6px;line-height:1.9}
 
 /* ---------------------------------------------------------------- الترحيب (3.10.2): هادئ وثابت */
-.ob-w2{justify-content:center;gap:16px;text-align:start}
+.ob-w2{gap:16px;text-align:start}   /* centred by the auto margins above and below: justify-content:center would push the top of a long list out of reach */
 .ob-w2>.ob-w2-top{margin-top:auto}
 .ob-w2-top{display:flex;align-items:center;gap:16px}
 .ob-w2-icon{width:84px;height:84px;flex:none;border-radius:26px;object-fit:cover;box-shadow:0 12px 26px -14px rgba(0,0,0,.45),0 0 0 1px var(--ob-line)}
@@ -1253,7 +1253,7 @@ html[data-theme=dark] .badge,html[data-theme=amoled] .badge{filter:none}
 
 /* 4.6 wide screens — a tablet on its side, a wide computer window (js/v46-wide.js puts the cards on a two-column board) */
 html[data-wide] .screen{padding-inline:max(24px,calc((100% - 1120px) / 2))}
-html[data-wide] .screen.wb.active,html[data-wide] .mr-box.wb{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;row-gap:0;grid-auto-rows:4px;align-items:start}
+html[data-wide] .screen.wb.active,html[data-wide] .wb:not(.screen){display:grid!important;grid-template-columns:repeat(var(--wb,2),minmax(0,1fr));column-gap:18px;row-gap:0;grid-auto-rows:4px;align-items:start}
 html[data-wide] .wb>*{margin-block:0!important;min-width:0;align-self:start}
 html[data-wide] #screen-more .mr-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 html[data-wide] #screen-adhkar .catgrid{grid-template-columns:repeat(4,minmax(0,1fr))}

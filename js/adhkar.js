@@ -108,7 +108,7 @@ M.screens.adhkar = {
     const pins = pinIds(), all = CATS.map(c=>[c.id, c.title, c.icon, c.desc]).concat(MORE.map(m=>[groupKey(m[0])].concat(m.slice(1)).concat([m[0]])));
     const small = (m, pk, strong)=>{
       const go = ()=>{ if(held) { held = false; return; } const cat = CATS.find(c=>c.id === m[0]); if(cat && pk && pk.indexOf('g:') !== 0) openCategory(cat.id); else if(m[0] === 'tasbih') M.openTasbih(); else M.sectionOpen(m[4] || m[0]); };
-      const b = h('button.card.cat.ad-sm' + (strong ? '.accent' : ''), {onclick:go}, h('div.cat-ic', {html:M.icon(m[2])}), h('div.grow', h('div.bold', m[1]), h('div.tiny.muted', m[3])), pk && pins.includes(pk) ? h('span.ad-pin', M.ic('pin')) : null);
+      const b = h('button.card.cat.ad-sm' + (strong ? '.ad-str' : ''), {onclick:go}, h('div.cat-ic', {html:M.icon(m[2])}), h('div.grow', h('div.bold', m[1]), h('div.tiny.muted', m[3])), pk && pins.includes(pk) ? h('span.ad-pin', M.ic('pin')) : null);
       if(pk) holdToPin(b, pk, m[1]);
       return b;
     };
@@ -124,7 +124,7 @@ M.screens.adhkar = {
       b.addEventListener('contextmenu', e=>e.preventDefault());
     };
     const head = (t, sub)=>h('div.row-flex.ad-head', h('div.bold.title-font.grow', t), sub ? h('div.tiny.muted', sub) : null);
-    el.append(h('div.grid2.catgrid', small(['tasbih', 'المسبحة', 'beads', 'عدّاد بالاهتزاز والصوت'], null, true), small(['adhkaraudio', 'بأصوات القرّاء', 'play', 'استمع واضغط أي ذكر'], null, false)));
+    el.append(h('div.grid2.catgrid', small(['tasbih', 'المسبحة', 'beads', 'عدّاد بالاهتزاز والصوت'], null, true), small(['adhkaraudio', 'بأصوات القرّاء', 'play', 'استمع واضغط أي ذكر'], null, true)));
     const pinned = pins.map(k=>all.find(m=>m[0] === k)).filter(Boolean);
     if(pinned.length){ el.append(head('المثبّتة', 'اضغط مطولًا لإلغاء التثبيت')); el.append(h('div.grid2.catgrid', ...pinned.map(m=>small(m, m[0])))); }
     el.append(head('أذكار اليوم', 'حصن المسلم — مع المصدر ودرجة الحديث'));
@@ -140,10 +140,10 @@ M.screens.adhkar = {
     });
     el.append(grid);
     if(!pinned.length) el.append(h('div.row-flex.ad-hint', M.ic('pin'), h('div.tiny.muted', 'اضغط مطولًا على أي قسم واختر «تثبيت في الأعلى» ليظهر تحت المسبحة')));
-    el.append(head('الأدعية وأقسام أخرى'));
-    const more = h('div.grid2.catgrid');
-    MORE.forEach(m=>{ if(M.SECTIONS && !M.SECTIONS.some(x=>x[0] === m[0])) return; const pk = groupKey(m[0]); if(pins.includes(pk)) return; more.append(small([pk].concat(m.slice(1)).concat([m[0]]), pk)); });
-    el.append(more);
+    [['الأدعية', ['duas', 'hal', 'quranduas', 'jami', 'topics', 'yusr', 'sick', 'loved']], ['الذكر والتسبيح', ['tijan', 'tasabih', 'istighfar', 'hamd', 'names']], ['مراجع وحماية', ['ruqya2', 'adhkar2_hisn', 'ibook']]].forEach(([t, ids])=>{
+      const list = ids.map(id=>MORE.find(m=>m[0] === id)).filter(m=>m && !(M.SECTIONS && !M.SECTIONS.some(x=>x[0] === m[0])) && !pins.includes(groupKey(m[0])));
+      if(list.length) el.append(head(t), h('div.grid2.catgrid', ...list.map(m=>{ const pk = groupKey(m[0]); return small([pk].concat(m.slice(1)).concat([m[0]]), pk); })));
+    });
   }
 };
 

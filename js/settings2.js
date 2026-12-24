@@ -469,7 +469,8 @@ S.perf = {title:'الأداء والشاشة', build(b){
     row('إضاءة الحواف', 'ضوء هادئ يسري على الجانبين المنحنيين عند فتح التطبيق وعند الأذان', M.switchEl(M.cfg.edgeLight !== false, v=>M.save('edgeLight', v))),
     h('button.item', {onclick:()=>M.edgeLight && M.edgeLight.test()}, h('div.grow', h('div.t', 'تجربة الإضاءة')), M.ic('play'))));
   b.append(h('div.section-h', 'الشاشات العريضة'));
-  b.append(h('div.list.card', row('عمودان على التابلت بالعرض', 'تُرتَّب البطاقات في عمودين على الشاشة العريضة، وتنتقل بحركة عند تدوير الجهاز', M.switchEl(M.cfg.wideBoard !== false, v=>M.save('wideBoard', v)))));
+  b.append(h('div.list.card', row('أعمدة على الشاشات الكبيرة', 'تُرتَّب البطاقات في عمودين أو ثلاثة على الكمبيوتر والتابلت بالعرض', M.switchEl(M.cfg.wideBoard !== false, v=>M.save('wideBoard', v))),
+    row('شريط جانبي على الشاشات الكبيرة', 'يحلّ محل الشريط السفلي، وفيه كل الأقسام', M.switchEl(M.cfg.sideBar !== false, v=>M.save('sideBar', v)))));
 }};
 
 /* ---- widgets: gallery of every widget by category (real preview + pin button) and an appearance tab (colours, background) ---- */

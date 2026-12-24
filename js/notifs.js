@@ -7,7 +7,9 @@ M.defaults.nf = {}; if(!M.cfg.nf) M.cfg.nf = {};
 if(M.defaults.nfMaster === undefined) M.defaults.nfMaster = true;
 
 const MON = ['r_mon1', 'r_mon2'], THU = ['r_thu1', 'r_thu2'];
-const GROUPS = [['prayer', 'الصلوات', 'اختر الأذان وفعّل ما تحب'], ['pre', 'اقتراب الصلاة', 'تنبيه صوتي قبل كل صلاة'], ['night', 'الليل والضحى', ''], ['adhkar', 'الأذكار', ''], ['worship', 'العبادات والسنن', '']];
+const GROUPS = [['prayer', 'الصلوات', 'اختر الأذان وفعّل ما تحب'], ['pre', 'اقتراب الصلاة', 'تنبيه صوتي قبل كل صلاة'], ['night', 'الليل والضحى', ''], ['adhkar', 'الأذكار', ''], ['worship', 'العبادات والسنن', ''],
+  ['friday', 'الجمعة', 'الكهف والصلاة على النبي ﷺ وساعة الإجابة'], ['ramadan', 'رمضان', 'تعمل في شهر رمضان وحده']];
+const GIC = {prayer:'mosque', pre:'clock', night:'moon', adhkar:'s:beads', worship:'s:tracker', friday:'s:mosque', ramadan:'s:crescent'};
 const NF = [
   {id:'fajr', g:'prayer', t:'الفجر', ic:'p:fajr', on:false, kind:'adhan'},
   {id:'sunrise', g:'prayer', t:'الشروق', ic:'p:sunrise', on:false, kind:'adhan', plain:true},
@@ -30,17 +32,22 @@ const NF = [
   {id:'salawat', g:'adhkar', t:'الصلاة على النبي ﷺ', ic:'s:muhammad', on:false, clock:'17:30', multi:true, custom:true, pool:['r_salawat1', 'r_salawat2', 'r_salawat3', 'r_salawat4', 'r_salawat5', 'r_salawat6', 'r_istighfar1', 'r_istighfar2', 'r_salawat7', 'r_salawat8', 'r_salawat9', 'r_salawat10']},
   {id:'duarand', g:'adhkar', t:'دعاء عشوائي', ic:'heart', on:false, clock:'13:00', multi:true, custom:true, pool:['r_karb', 'r_hasbuna', 'r_tawakkul', 'r_istighfar1', 'r_istighfar2', 'r_kaffara', 'r_ahabb']},
   {id:'tijan', g:'adhkar', t:'تيجان الذكر السبعة', ic:'s:star8', on:false, clock:'09:00', multi:true, custom:true, pool:['r_dhikr1', 'r_tasbih1', 'r_dhikr2', 'r_tasbih2']},
-  {id:'kahf', custom:true, g:'worship', t:'سورة الكهف يوم الجمعة', ic:'mosque', on:false, off:60, offLbl:'بعد الشروق بـ', offMax:300, pool:['r_salawat1', 'r_salawat2']},
-  {id:'kahf_eve', g:'worship', t:'ليلة الجمعة', ic:'mosque', on:false, off:30, offLbl:'بعد مغرب الخميس بـ', offMax:180, quiet:true},
-  {id:'fri_salawat', g:'worship', t:'الصلاة على النبي ﷺ يوم الجمعة', ic:'s:muhammad', on:false, off:60, offLbl:'قبل صلاة الجمعة بـ', offMax:240, quiet:true},
-  {id:'ijaba', g:'worship', t:'ساعة الإجابة (الجمعة)', ic:'heart', on:false, off:90, offLbl:'بعد العصر بـ', offMax:180, quiet:true},
+  {id:'kahf', custom:true, g:'friday', t:'سورة الكهف يوم الجمعة', ic:'mosque', on:false, off:60, offLbl:'بعد الشروق بـ', offMax:300, pool:['r_salawat1', 'r_salawat2']},
+  {id:'kahf_eve', g:'friday', t:'ليلة الجمعة', ic:'mosque', on:false, off:30, offLbl:'بعد مغرب الخميس بـ', offMax:180, quiet:true},
+  {id:'fri_salawat', g:'friday', t:'الصلاة على النبي ﷺ يوم الجمعة', ic:'s:muhammad', on:false, off:60, offLbl:'قبل صلاة الجمعة بـ', offMax:240, quiet:true},
+  {id:'ijaba', g:'friday', t:'ساعة الإجابة (الجمعة)', ic:'heart', on:false, off:90, offLbl:'بعد العصر بـ', offMax:180, quiet:true},
   {id:'fast_mon', g:'worship', t:'صيام الاثنين', ic:'moon', on:false, off:60, offLbl:'بعد المغرب (ليلة الصيام) بـ', offMax:300, pool:MON},
   {id:'fast_thu', g:'worship', t:'صيام الخميس', ic:'moon', on:false, off:60, offLbl:'بعد المغرب (ليلة الصيام) بـ', offMax:300, pool:THU},
   {id:'fast_white', g:'worship', t:'الأيام البيض', ic:'moon', on:false, off:60, offLbl:'بعد المغرب بـ', offMax:300, quiet:true},
   {id:'fast_special', g:'worship', t:'عرفة وعاشوراء', ic:'calendar', on:false, off:60, offLbl:'بعد المغرب بـ', offMax:300, quiet:true},
   {id:'challenges', g:'worship', t:'تذكير التحديات', ic:'star', on:false, clock:'20:00'},
-  {id:'suhoor', g:'worship', t:'تذكير السحور (في رمضان)', ic:'moon', on:false, off:45, offLbl:'قبل الفجر بـ', offMax:150},
-  {id:'iftar', g:'worship', t:'اقتراب الإفطار (في رمضان)', ic:'sunrise', on:false, off:5, offLbl:'قبل المغرب بـ', offMax:60},
+  {id:'suhoor', g:'ramadan', t:'تذكير السحور (في رمضان)', ic:'moon', on:false, off:45, offLbl:'قبل الفجر بـ', offMax:150},
+  {id:'iftar', g:'ramadan', t:'اقتراب الإفطار (في رمضان)', ic:'sunrise', on:false, off:5, offLbl:'قبل المغرب بـ', offMax:60},
+  {id:'ram_morning', custom:true, g:'ramadan', t:'صباح رمضان', ic:'sunrise', on:false, off:90, offLbl:'بعد الشروق بـ', offMax:300, quiet:true},
+  {id:'ram_midday', custom:true, g:'ramadan', t:'ورد القرآن وسط اليوم', ic:'quran', on:false, off:60, offLbl:'بعد الظهر بـ', offMax:180, quiet:true},
+  {id:'ram_preiftar', custom:true, g:'ramadan', t:'دعاء قبل الإفطار', ic:'heart', on:false, off:20, offLbl:'قبل المغرب بـ', offMax:60, quiet:true},
+  {id:'ram_taraweeh', custom:true, g:'ramadan', t:'التراويح', ic:'mosque', on:false, off:0, offLbl:'بعد العشاء بـ', offMax:90, quiet:true},
+  {id:'ram_check', custom:true, g:'ramadan', t:'مراجعة اليوم', ic:'check', on:false, off:120, offLbl:'بعد العشاء بـ', offMax:240, quiet:true},
   {id:'wird', custom:true, g:'worship', t:'ورد القرآن اليومي', ic:'quran', on:false, off:45, offLbl:'قبل العشاء بـ', offMax:240, quiet:true}
 ];
 M.NF = NF;
@@ -124,7 +131,7 @@ const PRAYER_DHIKR = {
 M.PRAYER_DHIKR = PRAYER_DHIKR;
 /* ---- build the schedule ---- */
 /* the screen a reminder opens when tapped (see M.openDeep) */
-const OPEN = {challenges:'challenges', suhoor:'ramadan', iftar:'ramadan', duarand:'hal', lastthird:'qiyam', midnight:'qiyam', duha:'duha', morning:'morning', evening:'evening', sleep:'sleep', dhikr:'tasbih', salawat:'tasbih', tijan:'tijan',
+const OPEN = {challenges:'challenges', suhoor:'ramadan', iftar:'ramadan', ram_morning:'ramadan', ram_midday:'ramadan', ram_preiftar:'ramadan', ram_taraweeh:'ramadan', ram_check:'ramadan', duarand:'hal', lastthird:'qiyam', midnight:'qiyam', duha:'duha', morning:'morning', evening:'evening', sleep:'sleep', dhikr:'tasbih', salawat:'tasbih', tijan:'tijan',
   kahf:'surah_18', kahf_eve:'friday', fri_salawat:'friday', ijaba:'duas', wird:'khatma', fast_mon:'fast_week', fast_thu:'fast_week', fast_white:'fast_white', fast_special:'calendar'};
 M.buildReminders = function(days){
   if(M.cfg.nfMaster === false) return [];
@@ -183,6 +190,15 @@ M.buildReminders = function(days){
         case 'challenges': { const cn = M.challengesNote ? M.challengesNote(day) : null; if(!cn) continue; ts = clock(c.clock || d.clock); title = cn.title; body = cn.body; break; }
         case 'suhoor': { if(M.hijri(day).m !== 9) continue; ts = t.fajr.getTime() - off; title = 'السحور'; body = '«تَسَحَّرُوا فَإِنَّ فِي السَّحُورِ بَرَكَةً» — الفجر ' + M.fmt(t.fajr); break; }
         case 'iftar': { if(M.hijri(day).m !== 9) continue; ts = t.maghrib.getTime() - off; title = 'اقترب الإفطار'; body = 'ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ — المغرب ' + M.fmt(t.maghrib); break; }
+        case 'ram_morning': case 'ram_midday': case 'ram_preiftar': case 'ram_taraweeh': case 'ram_check': {
+          if(M.hijri(day).m !== 9) continue;
+          const R = {ram_morning:[t.sunrise.getTime() + off, 'صباح رمضان', 'ابدأ يومك بأذكار الصباح وشيء من وردك'],
+            ram_midday:[t.dhuhr.getTime() + off, 'شهر القرآن', '﴿شَهْرُ رَمَضَانَ الَّذِي أُنزِلَ فِيهِ الْقُرْآنُ﴾ — هل قرأت وردك اليوم؟'],
+            ram_preiftar:[t.maghrib.getTime() - off, 'وقت الدعاء قبل الإفطار', 'دقائق قبل المغرب: ادعُ لنفسك ولأهلك'],
+            ram_taraweeh:[t.isha.getTime() + off, 'قيام رمضان', '«مَنْ قَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ» — متفق عليه'],
+            ram_check:[t.isha.getTime() + off, 'راجع يومك', 'هل سجّلت صلواتك؟ وهل قرأت وردك وأذكارك؟']}[d.id];
+          ts = R[0]; title = R[1]; body = R[2]; break;
+        }
         case 'wird': ts = t.isha.getTime() - off; title = 'ورد القرآن'; body = 'ورد اليوم: '+M.cnt(M.cfg.wird || 4, 'صفحة', false, 'صفحات'); break;
         default: {
           const eve = t.maghrib.getTime() + off;
@@ -204,9 +220,12 @@ M.buildReminders = function(days){
         open:d.kind === 'adhan' || d.pre ? 'prayer' : (OPEN[d.id] || ''), pk:isPr && M.cfg.plogNotif !== false ? k+'|'+d.id : ''});
     }
   }
-  return out.sort((a, b)=>a.ts - b.ts);
+  /* «ساعات الهدوء»: the reminders and the adhkar keep quiet inside them; the adhan (and the iqama, added later) always comes */
+  const q = M.cfg.nfQuiet || {}, mins = x=>{ const [a, b] = String(x).split(':').map(Number); return (a || 0) * 60 + (b || 0); }, q0 = mins(q.from || '23:00'), q1 = mins(q.to || '05:00');
+  const hushed = x=>{ if(!q.on || q0 === q1 || (BY[x.kind] && BY[x.kind].kind === 'adhan')) return false; const d = new Date(x.ts), m = d.getHours() * 60 + d.getMinutes(); return q0 < q1 ? m >= q0 && m < q1 : m >= q0 || m < q1; };
+  return out.filter(x=>!hushed(x)).sort((a, b)=>a.ts - b.ts);
 };
-M.on('settings', k=>{ if(['nf', 'nfMaster', 'nfDhikr', 'keyStop', 'nfVol'].includes(k) || typeof k === 'object') M.syncNative(); });
+M.on('settings', k=>{ if(['nf', 'nfMaster', 'nfDhikr', 'nfQuiet', 'keyStop', 'nfVol'].includes(k) || typeof k === 'object') M.syncNative(); });
 
 /* 5.0 «مستوى الصوت»: a reminder's own level when it was given one, otherwise the level they all share */
 M.nfVolume = id=>{ const v = ((M.cfg.nf || {})[id] || {}).vol; return Math.max(10, Math.min(100, v != null ? v : (M.cfg.nfVol || 100))); };
@@ -370,6 +389,7 @@ M.openNotifs = function(){
     const root = h('div.nfx'); b.append(root);
     const fold = new Set(M.store.get('nfFold2', ['night', 'worship']));
     const saveFold = ()=>M.store.set('nfFold2', [...fold]);
+    let tab = 'list';
     const P5 = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
     /* one row per notification: tap opens its full settings sheet (sound, times, offset, test); the switch turns it on/off in place */
     const clockLbl = v=>{ let [H, Mi] = String(v || '').split(':').map(Number); H = H || 0; Mi = Mi || 0; return M.cfg.h24 ? M.n(M.pad(H)+':'+M.pad(Mi)) : M.n((H % 12 || 12)+':'+M.pad(Mi))+' '+(H >= 12 ? 'م' : 'ص'); };
@@ -397,15 +417,55 @@ M.openNotifs = function(){
       root.append(h('div.card.nfx-hero'+(master && onCount ? '.on' : ''),
         h('div.nfx-hr', h('span.nfx-bell', {html:M.icon(master && onCount ? 's:bell' : 'bell')}),
           h('div.grow', h('b.title-font', !master ? 'الإشعارات متوقفة' : onCount ? 'التنبيهات المفعّلة: '+M.n(onCount) : 'لا شيء مفعّل بعد'),
-            h('small', M.platform !== 'web' || (M.webNotifState && M.webNotifState().push) ? 'تعمل في الخلفية والتطبيق مغلق' : 'تعمل والتطبيق مفتوح — فعّل «إشعارات والتطبيق مغلق» بالأسفل')), msw),
+            h('small', M.platform !== 'web' || (M.webNotifState && M.webNotifState().push) ? 'تعمل في الخلفية والتطبيق مغلق' : 'تعمل والتطبيق مفتوح — فعّل «إشعارات والتطبيق مغلق» من «المنبثقة والمزيد»')), msw),
         master && nx ? h('button.nfx-next', {onclick:()=>M.openUpcoming()}, h('span.nfx-nl', 'التالي'), h('span.grow', nx.title), h('b.num', M.n(M.fmt(new Date(nx.ts)))), M.ic('fwd')) : null,
         master && !onCount ? h('div.small.muted.nfx-tip', 'ابدأ بالأذان أو اقتراب الصلاة من الأسفل، ثم اختر الصوت والوقت لكل تنبيه.') : null));
+      /* three tabs instead of one very long page, as in the iPhone app */
+      root.append(M.seg([['list', 'التنبيهات'], ['sound', 'الصوت والهدوء'], ['more', 'المنبثقة والمزيد']], tab, v=>{ tab = v; draw(); if(view && view.body) view.body.scrollTop = 0; }));
+      const box = h('div.nfx-tab.nfx-t-'+tab); root.append(box);
+      if(tab === 'sound') return soundTab(box, master, sy);
+      if(tab === 'more') return moreTab(box, sy);
+      listTab(box, sy);
+    }
+    const back = sy=>{ if(view && view.body) view.body.scrollTop = sy; };
+    const pack = (icon, title, note, ...kids)=>h('section.card.nfx-g.nfx-box', h('div.nfx-gh.static', h('span.nfx-gi.on', {html:M.icon(icon)}), h('div.grow', h('b', title), note ? h('small', note) : null)), h('div.nfx-list', ...kids));
+    const sws = (t, s, on, fn)=>h('div.item.static', h('div.grow', h('div.t', t), s ? h('div.s', s) : null), M.switchEl(on, fn));
+    const nav = (ic, t, s, fn)=>h('button.item', {onclick:fn}, h('span.lead', {html:M.icon(ic)}), h('div.grow', h('div.t', t), s ? h('div.s', s) : null), M.ic('fwd'));
+    function soundTab(root, master, sy){
       if(master){
         const own = NF.filter(d=>((M.cfg.nf || {})[d.id] || {}).vol != null);
         root.append(h('div.card.pad.col-flex.nf-shared', volSlider(M.cfg.nfVol || 100, 'مستوى صوت الإشعارات', 'لكل الإشعارات المرتبطة معًا', v=>{ M.save('nfVol', v); draw(); }),
           own.length ? h('div.row-flex', h('div.grow.small.muted', M.cnt(own.length, 'إشعار', true, 'إشعارات')+' بمستوى خاص'), h('button.btn.sm.tonal', {onclick:()=>{ own.forEach(d=>M.nfSet(d.id, {vol:null})); draw(); M.toast('صارت كل الإشعارات على المستوى نفسه'); }}, M.ic('refresh'), 'ربط الكل')) : null,
           M.platform === 'web' ? h('div.tiny.muted', {style:'line-height:1.8'}, 'يخص الأصوات التي يشغّلها التطبيق؛ إشعارات المتصفح تتبع صوت الجهاز.') : null));
       }
+      const q = Object.assign({on:false, from:'23:00', to:'05:00'}, M.cfg.nfQuiet), setQ = p=>{ M.save('nfQuiet', Object.assign({}, q, p)); draw(); };
+      root.append(pack('t:volume', 'الصوت', '',
+        sws('تسجيلات صوتية للأذكار والتذكيرات', 'بدل نغمة النظام', M.cfg.voice !== false, v=>M.save('voice', v)),
+        sws('صوت الأذان مع إشعار الصلاة', 'أوقفه ليصلك إشعار بلا أذان', M.cfg.adhanTone !== false, v=>{ M.save('adhanTone', v); draw(); }),
+        sws('ذكر مع إشعار كل صلاة', 'آية أو حديث خاص بكل صلاة داخل الإشعار', M.cfg.nfDhikr !== false, v=>M.save('nfDhikr', v)),
+        M.can('keyStop') ? sws('إيقاف الأذان بزر الصوت', 'يتوقف عند الضغط على زر رفع أو خفض الصوت', M.cfg.keyStop !== false, v=>M.save('keyStop', v)) : null,
+        nav('play', 'المكتبة الصوتية', 'الأذان والتكبير والتذكيرات، وصوت كل صلاة', ()=>M.openSounds({onDone:()=>draw()}))));
+      const tm = (k, l)=>h('label.nfq-t', h('span.small.muted', l), h('input.field', {type:'time', value:q[k], onchange:e=>{ if(e.target.value) setQ({[k]:e.target.value}); }}));
+      root.append(pack('moon', 'ساعات الهدوء', 'لا تصلك التذكيرات والأذكار فيها — الأذان والإقامة تصل دائمًا',
+        sws(q.on ? 'مفعّلة' : 'متوقفة', '', !!q.on, v=>setQ({on:v})), q.on ? h('div.nfq', tm('from', 'من'), tm('to', 'إلى')) : null));
+      const IQ = [['fajr', 'الفجر'], ['dhuhr', 'الظهر'], ['asr', 'العصر'], ['maghrib', 'المغرب'], ['isha', 'العشاء']], iq = M.cfg.iqama || {};
+      root.append(pack('clock', 'الإقامة', 'تنبيه عند إقامة كل صلاة', ...IQ.map(([p, l])=>sws('إقامة '+l, iq[p] ? 'بعد الأذان بـ '+M.cnt(iq[p], 'دقيقة', true) : 'اختر دقائق الإقامة من صفحة الصلاة', !!(M.cfg.iqamaNotif || {})[p], v=>M.save('iqamaNotif', Object.assign({}, M.cfg.iqamaNotif, {[p]:v}))))));
+      if(M.platform === 'ios') root.append(h('div.tiny.muted', {style:'margin:8px 4px 0;line-height:1.8'}, 'على آيفون: صوت الأذان في الإشعار ٣٠ ثانية كحدّ أقصى، ويُجدول أقرب ٦٠ تنبيهًا تقريبًا ثم يتجدد عند فتح التطبيق.'));
+      back(sy);
+    }
+    function moreTab(root, sy){
+      if(M.platform === 'web' && M.webPushCard) root.append(M.webPushCard(draw));
+      root.append(pack('s:beads', 'النوافذ المنبثقة', 'تظهر داخل التطبيق في مواعيدها',
+        nav('s:beads', 'الأذكار المنبثقة', 'في مواعيدها وعند فتح التطبيق', ()=>M.openPopups && M.openPopups('dhikr')),
+        nav('s:khatma', 'ورد الختمة المنبثق', 'آيات من ختمتك عند فتح التطبيق', ()=>M.openPopups && M.openPopups('wird'))));
+      root.append(pack('t:tools', 'أدوات', '',
+        nav('calendar', 'الإشعارات القادمة', 'ما سيصلك خلال الأيام القادمة', ()=>M.openUpcoming()),
+        nav('bell', 'جرّب إشعارًا الآن', 'يصلك بعد ثوانٍ بصوته الحالي', ()=>{ askPerm(); testNotify(BY.morning, 4000); }),
+        /* turning everything off keeps each one's sound, times and offsets for when it is turned on again */
+        nav('close', 'إيقاف كل الإشعارات', 'تبقى أصواتك وأوقاتك محفوظة', async()=>{ if(await M.confirm('تبقى أصواتك وأوقاتك محفوظة، ويمكنك تفعيلها من جديد في أي وقت.', 'إيقاف', 'إيقاف كل الإشعارات؟')){ const nf = Object.assign({}, M.cfg.nf); NF.forEach(d=>{ nf[d.id] = Object.assign({}, nf[d.id], {on:false}); }); const n = {}; PRAYER_IDS.forEach(p=>n[p] = false); M.save({nf, notifyIn:n}); draw(); M.toast('تم إيقاف كل الإشعارات'); } })));
+      back(sy);
+    }
+    function listTab(root, sy){
       /* groups: a card each, folded or open, with a count and a switch for the whole group */
       GROUPS.forEach(([g, title, sub])=>{
         const items = NF.filter(d=>d.g === g); if(!items.length) return;
@@ -414,7 +474,7 @@ M.openNotifs = function(){
         gsw.addEventListener('click', e=>e.stopPropagation());
         gsw.setAttribute('aria-label', (n === items.length ? 'إيقاف ' : 'تفعيل ')+'كل '+title);
         const head = h('button.nfx-gh', {'aria-expanded':String(open), onclick:()=>{ open ? fold.add(g) : fold.delete(g); saveFold(); draw(); }},
-          h('div.grow', h('b', title), h('small', n ? M.n(n)+' من '+M.n(items.length)+' مفعّلة' : (sub || 'كلها متوقفة'))), gsw, h('span.nfx-chev', M.ic('fwd')));
+          h('span.nfx-gi'+(n ? '.on' : ''), {html:M.icon(GIC[g] || 'bell')}), h('div.grow', h('b', title), h('small', n ? M.n(n)+' من '+M.n(items.length)+' مفعّلة' : (sub || 'كلها متوقفة'))), gsw, h('span.nfx-chev', M.ic('fwd')));
         const card = h('section.card.nfx-g'+(open ? '.open' : ''), head);
         const list = h('div.nfx-list');
         if(g === 'prayer'){
@@ -430,22 +490,7 @@ M.openNotifs = function(){
         if(open) card.append(list); else card.append(h('div.nfx-peek', ...items.slice(0, 6).map(d=>h('span'+(get(d.id).on ? '.on' : ''), {html:M.icon(d.ic)}))), Object.assign(list, {hidden:true}));
         root.append(card);
       });
-      /* sound behaviour */
-      root.append(h('div.section-h', 'الصوت'));
-      root.append(h('div.list.card',
-        h('div.item.static', h('div.grow', h('div.t', 'تسجيلات صوتية للأذكار والتذكيرات'), h('div.s', 'بدل نغمة النظام')), M.switchEl(M.cfg.voice !== false, v=>M.save('voice', v))),
-        h('div.item.static', h('div.grow', h('div.t', 'صوت الأذان مع إشعار الصلاة'), h('div.s', 'أوقفه ليصلك إشعار بلا أذان')), M.switchEl(M.cfg.adhanTone !== false, v=>{ M.save('adhanTone', v); draw(); })),
-        h('div.item.static', h('div.grow', h('div.t', 'ذكر مع إشعار كل صلاة'), h('div.s', 'آية أو حديث خاص بكل صلاة داخل الإشعار')), M.switchEl(M.cfg.nfDhikr !== false, v=>M.save('nfDhikr', v))),
-        M.can('keyStop') ? h('div.item.static', h('div.grow', h('div.t', 'إيقاف الأذان بزر الصوت'), h('div.s', 'يتوقف عند الضغط على زر رفع أو خفض الصوت')), M.switchEl(M.cfg.keyStop !== false, v=>M.save('keyStop', v))) : null));
-      if(M.platform === 'web' && M.webPushCard){ root.append(h('div.section-h', 'نسخة الويب')); root.append(M.webPushCard(draw)); }
-      if(M.platform === 'ios') root.append(h('div.tiny.muted', {style:'margin:8px 4px 0;line-height:1.8'}, 'على آيفون: صوت الأذان في الإشعار ٣٠ ثانية كحدّ أقصى، ويُجدول أقرب ٦٠ تنبيهًا تقريبًا ثم يتجدد عند فتح التطبيق.'));
-      root.append(h('div.section-h', 'المزيد'));
-      root.append(h('div.list.card',
-        h('button.item', {onclick:()=>M.openUpcoming()}, h('span.lead', {html:M.icon('calendar')}), h('div.grow', h('div.t', 'الإشعارات القادمة'), h('div.s', 'ما سيصلك خلال الأيام القادمة')), M.ic('fwd')),
-        h('button.item', {onclick:()=>M.openSounds({onDone:()=>draw()})}, h('span.lead', {html:M.icon('play')}), h('div.grow', h('div.t', 'المكتبة الصوتية'), h('div.s', 'الأذان والتكبير والتذكيرات، وصوت كل صلاة')), M.ic('fwd')),
-        /* turning everything off keeps each one's sound, times and offsets for when it is turned on again */
-        h('button.item', {onclick:async()=>{ if(await M.confirm('تبقى أصواتك وأوقاتك محفوظة، ويمكنك تفعيلها من جديد في أي وقت.', 'إيقاف', 'إيقاف كل الإشعارات؟')){ const nf = Object.assign({}, M.cfg.nf); NF.forEach(d=>{ nf[d.id] = Object.assign({}, nf[d.id], {on:false}); }); const n = {}; PRAYER_IDS.forEach(p=>n[p] = false); M.save({nf, notifyIn:n}); draw(); M.toast('تم إيقاف كل الإشعارات'); } }}, h('span.lead', {html:M.icon('trash')}), h('div.grow', h('div.t', {style:'color:var(--err,#c0392b)'}, 'إيقاف كل الإشعارات')), M.ic('fwd'))));
-      if(view && view.body) view.body.scrollTop = sy;
+      back(sy);
     }
     draw();
   }});

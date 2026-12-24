@@ -9,8 +9,6 @@ const ICON = {hifz:'repeat', mushaf_editions:'layers', prophets:'s:lantern', sun
 const fix = ()=>{ (M.SECTIONS || []).forEach(s=>{ if(ICON[s[0]]) s[2] = ICON[s[0]]; }); };
 fix(); setTimeout(fix, 0); document.addEventListener('DOMContentLoaded', fix);
 
-/* the search section lives in the More screen's own search box */
-M.SECTION_INNER = M.SECTION_INNER || {}; M.SECTION_INNER.search = 'more';
 
 /* sections that belong together: shown as a strip at the end of each screen */
 const REL = {

@@ -59,10 +59,11 @@ M.nbLimits = function(size){
   const viewOpen = !!(M.views && M.views.some(v=>!v.closed));
   let bottom = H - sf.b - 12;
   const nav = M.$('#tabbar'), bar = nav && nav.querySelector('.bar');
-  if(!viewOpen && bar && nav.offsetHeight) bottom = Math.min(bottom, nav.offsetTop + bar.offsetTop - 10);
+  const rail = M.railWidth ? M.railWidth() : 0, rtl = root.dir !== 'ltr';   // the side bar of a wide screen
+  if(!viewOpen && bar && nav.offsetHeight && !rail) bottom = Math.min(bottom, nav.offsetTop + bar.offsetTop - 10);
   const pad = 8;
-  if(viewOpen) bottom = Math.min(bottom, barTop(r, [el + pad + size / 2, W - er - pad - size / 2], bottom - 8, H) - 10);   // stay above a view's own bottom bar
-  return {W, H, pad, minX:el + pad, maxX:W - er - pad - size, minY:sf.t + 10, maxY:Math.max(sf.t + 10, bottom - size), barOn:!viewOpen};
+  if(viewOpen) bottom = Math.min(bottom, barTop(r, [el + pad + size / 2 + (rtl ? 0 : rail), W - er - pad - size / 2 - (rtl ? rail : 0)], bottom - 8, H) - 10);   // stay above a view's own bottom bar
+  return {W, H, pad, minX:el + pad + (rtl ? 0 : rail), maxX:W - er - pad - size - (rtl ? rail : 0), minY:sf.t + 10, maxY:Math.max(sf.t + 10, bottom - size), barOn:!viewOpen};
 };
 
 /* floaters (bubble, now-playing circle) register here so they never sit on top of each other */
@@ -92,9 +93,10 @@ window.addEventListener('resize', M.debounce(()=>{ Object.keys(floaters.list).fo
 function applyMode(){
   const dock = navMode() === 'dock';
   root.dataset.nbmode = dock ? 'dock' : 'float';
-  root.style.setProperty('--tabbar-h', dock ? '70px' : '84px');
+  root.style.setProperty('--tabbar-h', root.hasAttribute('data-rail') ? '0px' : dock ? '70px' : '84px');   // the side bar of a wide screen leaves the bottom free
 }
-const SHORT = {'متابعة القراءة':'تابع', 'التنزيلات':'تنزيلات', 'المكتبة الصوتية':'المكتبة', 'إحصاءات القراءة':'إحصاءات', 'جميع الأقسام':'الأقسام', 'متابعة العبادات':'عباداتي', 'أذكار الصباح':'الصباح', 'أذكار المساء':'المساء', 'أذكار الصلاة':'بعد الصلاة', 'أذكار النوم':'النوم', 'أذكار الاستيقاظ':'الاستيقاظ',
+M.navModeSync = applyMode;
+const SHORT = {'متابعة القراءة':'تابع', 'التنزيلات':'تنزيلات', 'المكتبة الصوتية':'المكتبة', 'إحصاءات القراءة':'إحصاءات', 'التسابيح':'التسابيح', 'الأزرار العائمة':'الأزرار', 'الشريط السفلي':'الشريط', 'كل الأقسام':'الأقسام', 'جميع الأقسام':'الأقسام', 'متابعة العبادات':'عباداتي', 'أذكار الصباح':'الصباح', 'أذكار المساء':'المساء', 'أذكار الصلاة':'بعد الصلاة', 'أذكار النوم':'النوم', 'أذكار الاستيقاظ':'الاستيقاظ',
   'تيجان الذكر السبعة':'التيجان', 'الحمد والثناء':'الحمد', 'أسماء الله الحسنى':'الأسماء', 'مكتبة الأدعية':'الأدعية', 'أدعية من القرآن':'أدعية القرآن', 'أدعية شاملة':'أدعية', 'أدعية حسب المواضيع':'المواضيع', 'أدعية التيسير':'التيسير', 'أدعية المريض':'المريض', 'أذكار الأحبة':'الأحبة', 'أذكاري وأدعيتي':'أدعيتي',
   'الرقية بالسنة':'رقية السنة', 'الرقية بالقرآن':'رقية القرآن', 'السنن الرواتب':'الرواتب', 'صلاة الضحى':'الضحى', 'قيام الليل والوتر':'القيام', 'أوقات النهي':'النهي', 'قضاء الصلوات والصيام':'القضاء', 'وقت الإفطار':'الإفطار', 'قضاء رمضان':'القضاء', 'صيام الاثنين والخميس':'الاثنين', 'صيام الأيام البيض':'الأيام البيض', 'يوم عاشوراء':'عاشوراء',
   'التقويم الهجري والقمر':'التقويم', 'إذاعات القرآن':'الإذاعة', 'البث المباشر':'البث', 'المسابقات الدينية':'مسابقات', 'حاسبة الزكاة':'الزكاة', 'ركن الأطفال':'الأطفال', 'الإشعارات':'إشعارات', 'كتب السنة':'السنة', 'قصص الأنبياء':'الأنبياء', 'أحكام التجويد':'التجويد', 'حصن المسلم الموسّع':'حصن المسلم', 'حاسبة الزكاة المتقدمة':'الزكاة', 'بطاقات ومنشورات':'بطاقات',
@@ -104,8 +106,10 @@ function layout(){
   const nav = M.$('#tabbar'), bar = nav && nav.querySelector('.bar'); if(!bar) return;
   const tabs = Array.from(bar.querySelectorAll('.tab')), n = tabs.length || 1;
   const lbs = tabs.map(t=>t.querySelector('.lb'));
-  lbs.forEach(l=>{ if(!l.dataset.full) l.dataset.full = l.textContent; l.textContent = SHORT[l.dataset.full] || l.dataset.full; });
+  const rail = root.hasAttribute('data-rail');
+  lbs.forEach(l=>{ if(!l.dataset.full) l.dataset.full = l.textContent; l.textContent = (!rail && SHORT[l.dataset.full]) || l.dataset.full; });
   const set = (d, k)=>{ nav.dataset.nbd = d; nav.style.setProperty('--nb-k', k); };
+  if(rail){ set('full', 1); M.moveLens && M.moveLens(false); return; }
   const fits = ()=>lbs.every(l=>l.scrollWidth <= l.clientWidth + 1);
   nav.style.setProperty('--nb-n', n);
   let ok = false;
@@ -144,7 +148,7 @@ applyMode();
 /* ---------------------------------------------------------------- the global bubble ---------------------------------------------------------------- */
 const BS = 52;
 const bub = {el:null, btn:null, layer:null, open:false, side:'r', y:.6, dim:false, hidden:true, drag:false, reasons:new Set(), dimT:null};
-const bubOn = ()=>M.cfg.bubbleOn !== false;
+const bubOn = ()=>M.cfg.bubbleOn === undefined ? !root.hasAttribute('data-rail') : M.cfg.bubbleOn !== false;   // the side bar of a wide screen already holds every section: there the circle shows only when asked for
 function loadBubPos(){
   const p = M.store.get('nbPos', null);
   const dflt = M.cfg.bubbleSide === 'r' ? 'r' : 'l';   // default: the end corner (left in Arabic), clear of titles and icons
@@ -253,7 +257,7 @@ function closeFan(instant){
 function bubMenu(){
   const c = h('div.col-flex', {style:'padding:4px 4px 12px'},
     h('button.btn.tonal.block', {onclick:()=>{ s.close(); M.openShortcutsEditor && M.openShortcutsEditor(); }}, M.ic('star'), 'اختصاراتي'),
-    h('button.btn.tonal.block', {onclick:()=>{ s.close(); M.openNavbarCfg('bub'); }}, M.ic('settings'), 'تخصيص الشريط والدائرة'),
+    h('button.btn.tonal.block', {onclick:()=>{ s.close(); M.openNavbarCfg('bub'); }}, M.ic('settings'), 'الأزرار العائمة'),
     h('button.btn.tonal.block', {onclick:()=>{ s.close(); M.save('bubbleOn', false); M.toast('أُخفيت الدائرة — فعّلها من الإعدادات ← تخصيص الشريط والدائرة'); }}, M.ic('eye'), 'إخفاء الدائرة'));
   const s = M.sheet({title:'الدائرة العائمة', content:c});
 }
@@ -355,18 +359,13 @@ function pickerGroups(){
 }
 
 M.openNavbarCfg = function(tabName){
+  if(tabName === 'bub' || tabName === 'np') return M.openSub('floaters');   // the circles are a page of their own now
   if(M.views && M.views.some(v=>!v.closed && v.el.id === 'view-'+SELF)) return;
-  let tab = tabName || 'bar', q = '';
-  const view = M.openView({id:SELF, title:'تخصيص الشريط والدائرة', build:b=>{
-    const seg = M.seg([['bar', 'الشريط السفلي'], ['bub', 'الدائرة العائمة'], ['np', 'المشغّل']], tab, v=>{ tab = v; draw(); });
+  let q = '';
+  const view = M.openView({id:SELF, title:'الشريط السفلي', build:b=>{
     const box = h('div.col-flex.nbc');
-    b.append(seg, box);
-    draw();
-
-    function draw(){
-      box.innerHTML = '';
-      if(tab === 'bar') drawBar(); else if(tab === 'bub') drawBub(); else drawNp();
-    }
+    b.append(box);
+    drawBar();
 
     /* ----- bottom bar ----- */
     function drawBar(){
@@ -379,6 +378,7 @@ M.openNavbarCfg = function(tabName){
         h('div.section-h', 'عدد الخانات'), cnt,
         h('div.section-h', 'عناصر الشريط'), listBox,
         h('button.btn.tonal.block', {style:'margin-top:4px', onclick:()=>{ M.save('navItems', BUILTIN.slice()); redraw(); M.toast('أُعيد الشريط إلى الوضع الافتراضي'); }}, M.ic('refresh'), 'استعادة الافتراضي'),
+        h('div.section-h', 'الدوائر'), h('div.list.card', M.item({icon:'grid', title:'الأزرار العائمة', sub:'دائرة الأقسام والمشغّل ودائرة الختمة والأذكار', onClick:()=>M.openSub('floaters'), trail:M.ic('fwd')})),
         h('div.section-h', 'إضافة عنصر'), pickBox);
       const search = h('input.field', {type:'search', placeholder:'ابحث عن قسم…', value:q, 'aria-label':'بحث', oninput:e=>{ q = e.target.value; drawPick(); }});
       pickBox.append(search); const pl = h('div.col-flex'); pickBox.append(pl);
@@ -439,9 +439,9 @@ M.openNavbarCfg = function(tabName){
       }
       function drawPick(){
         pl.innerHTML = '';
-        const nq = M.normAr ? M.normAr(q.trim()) : q.trim(), cur = M.navItems();
+        const nq = M.seek(q), cur = M.navItems();
         pickerGroups().forEach(([g, ids])=>{
-          const list = ids.map(describe).filter(d=>d && (!nq || (M.normAr ? M.normAr(d.label) : d.label).includes(nq)));
+          const list = ids.map(describe).filter(d=>d && (!nq || M.seekText(d.label).includes(nq)));
           if(!list.length) return;
           const card = h('div.list.card');
           list.forEach(d=>{
@@ -459,36 +459,11 @@ M.openNavbarCfg = function(tabName){
       }
       redraw();
     }
-
-    /* ----- bubble ----- */
-    function drawBub(){
-      const sc = (M.shortcuts ? M.shortcuts() : []);
-      box.append(h('div.card.pad.small.muted', 'دائرة صغيرة تظهر فوق كل الشاشات؛ اضغطها لتفتح قائمة اختصاراتك. اسحبها لتحريكها فتلتصق بأقرب حافة، واضغط عليها مطولًا لخيارات الإخفاء، أو اسحبها خارج الشاشة لإخفائها.'),
-        h('div.list.card', sizeSlider('fbSize', 52), slider('bubbleOp', 'الشفافية')),
-        h('div.list.card',
-          row('إظهار الدائرة العائمة', '', sw(bubOn(), v=>M.save('bubbleOn', v))),
-          rowSeg('الحافة الافتراضية', '', M.seg([['r', 'يمين'], ['l', 'يسار']], M.cfg.bubbleSide === 'r' ? 'r' : 'l', v=>M.save('bubbleSide', v))),
-          row('تخافت تلقائيًا عند عدم الاستخدام', '', sw(M.cfg.bubbleDim !== false, v=>M.save('bubbleDim', v))),
-          row('يختبئ في حافة الشاشة', 'حين يخفت، حتى لا يغطي المحتوى', sw(M.cfg.bubbleTuck !== false, v=>M.save('bubbleTuck', v))),
-          row('إظهار «تابع القراءة» في القائمة', 'يحلّ محل الزر العائم القديم', sw(!M.cfg.hideFab, v=>M.save('hideFab', !v)))),
-        h('div.section-h', 'اختصاراتي ('+M.n(sc.length)+' من '+M.n(12)+')'),
-        h('div.card.pad', h('div.nbc-chips', ...sc.map(id=>{ const s = secOf(id); return h('span.nbc-chip', h('span.ind', {html:M.icon(s[2])}), s[1]); }))),
-        h('button.btn.block', {onclick:()=>M.openShortcutsEditor && M.openShortcutsEditor()}, M.ic('star'), 'تعديل اختصاراتي'),
-        h('button.btn.tonal.block', {onclick:()=>{ M.bubble.reset(); M.toast('أُعيدت الدائرة إلى موضعها'); }}, M.ic('refresh'), 'إعادة الدائرة إلى موضعها'));
-    }
-
-    /* ----- now playing ----- */
-    function drawNp(){
-      box.append(h('div.card.pad.small.muted', 'دائرة التشغيل تظهر أثناء التلاوة أو الإذاعة أو الأصوات. اضغطها لعرض أزرار التحكم، واسحبها لتحريكها فتلتصق بأقرب حافة.'),
-        h('div.list.card', sizeSlider('npSize', 56), slider('npOp', 'الشفافية'), h('div.item.static', {style:'justify-content:center'}, h('div.nbnp-demo', h('i'), M.ic('s:mushaf')))),
-        h('div.list.card',
-          rowSeg('حافة الدائرة', 'تبقى على الجهة الفعلية (يسار أو يمين الشاشة)', M.seg([['l', 'يسار'], ['r', 'يمين']], M.cfg.npSide === 'r' ? 'r' : 'l', v=>M.save('npSide', v))),
-          row('إغلاق أزرار التحكم تلقائيًا', 'بعد ٥ ثوانٍ دون لمس', sw(M.cfg.npAuto !== false, v=>M.save('npAuto', v)))),
-        h('button.btn.tonal.block', {onclick:()=>{ M.npReset && M.npReset(); M.toast('أُعيدت دائرة التشغيل إلى موضعها'); }}, M.ic('refresh'), 'إعادة الدائرة إلى موضعها'));
-    }
   }});
   return view;
 };
 
-M.addSection({id:SELF, title:'تخصيص الشريط والدائرة', icon:'s:grid', group:'الإعدادات', fn:()=>M.openNavbarCfg()});
+/* the sliders of the floating buttons' page (v44-float.js) */
+M.floatCtl = {slider, sizeSlider, on:()=>bubOn()};
+M.addSection({id:SELF, title:'الشريط السفلي', icon:'s:grid', group:'الإعدادات', fn:()=>M.openNavbarCfg()});
 })();

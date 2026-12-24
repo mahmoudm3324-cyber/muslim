@@ -176,5 +176,5 @@ M.addHomeNotice && M.addHomeNotice(()=>{
 });
 M.openHealth = open;
 M.healthReport = ()=>report(native(), checks(native()));
-M.addSection({id:'health', title:'فحص التطبيق', icon:'shield', group:'الإعدادات والأمان', fn:open});
+M.addSection({id:'health', title:'فحص التطبيق', icon:'shield', group:'الإعدادات', fn:open});
 })();

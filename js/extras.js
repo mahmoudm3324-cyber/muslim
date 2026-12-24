@@ -192,12 +192,11 @@ M.openSearch = function(pre){
   const q = h('input.field', {type:'search', placeholder:'ابحث عن سورة أو آية أو ذكر…', enterkeyhint:'search'});
   if(typeof pre === 'string') q.value = pre.slice(0, 200);   // Siri: «ابحث في المسلم عن …»
   const out = h('div');
-  const FEATS = [['جدول المحاسبة','check',()=>M.openTracker()],['المسبحة','s:counter',()=>M.openTasbih()],['التقويم الهجري','calendar',()=>M.openCalendar()],['أسماء الله الحسنى','sparkle',()=>M.openNames()],['يوم الجمعة','mosque',()=>M.openFriday()],['رمضان','moon',()=>M.openRamadan()],['الحج والعمرة','kaaba',()=>M.openHajj()],['ركن الأطفال','kids',()=>M.openKids()],['إذاعة القرآن','radio',()=>M.openRadio()],['البث المباشر','tv',()=>M.openTV()],['القبلة','compass',()=>M.openQibla()],['حاسبة الزكاة','trophy',()=>M.openZakat()],['تتبّع القضاء','history',()=>M.openQada()],['التذكيرات','bell',()=>M.openReminders()],['الإعدادات','settings',()=>M.openSettings()],['الخلفية والمظهر','palette',()=>M.openSettings('look')]];
   function draw(){
     const t = q.value.trim(); out.innerHTML = ''; if(t.length < 2){ out.append(h('div.empty', 'اكتب كلمتين على الأقل')); return; }
     const k = M.normAr(t);
-    const feats = FEATS.filter(f=>M.normAr(f[0]).includes(k));
-    if(feats.length){ out.append(h('div.section-h', 'الأقسام')); const l = h('div.card.list'); feats.forEach(([n, i, fn])=>l.append(M.item({icon:i, title:n, onClick:fn}))); out.append(l); }
+    const feats = (M.secFind ? M.secFind(t) : []).slice(0, 8);
+    if(feats.length){ out.append(h('div.section-h', 'الأقسام')); const l = h('div.card.list'); feats.forEach(s=>l.append(M.item({icon:s[2], title:s[1], onClick:()=>M.sectionOpen(s[0])}))); out.append(l); }
     if(M.Q && M.Q.ready){
       const ss = M.Q.surahs.filter(s=>M.normAr(s.ar).includes(k) || s.tr.toLowerCase().includes(t.toLowerCase())).slice(0, 5);
       if(ss.length){ out.append(h('div.section-h', 'السور')); const l = h('div.card.list'); ss.forEach(s=>l.append(M.item({icon:'quran', title:'سورة '+s.ar, sub:M.cnt(s.n, 'آية'), onClick:()=>M.openReader({sura:s.id, ayah:1})}))); out.append(l); }
@@ -300,6 +299,12 @@ M.openOnboarding = function(mode){
 // what's new: plain text for everyone, or [text, capability, text where that capability is missing (optional)]
 /* what the update screen shows: this version only */
 M.WHATS_LATEST = [
+  "كل النسخ صارت متقاربة: نفس الأقسام بنفس الأسماء والأيقونات والترتيب في الآيفون وأندرويد والويب، في ثماني مجموعات",
+  "الويب على الكمبيوتر: قائمة جانبية بدل الشريط السفلي، وبطاقات في أعمدة، وصفحات الأقسام والإعدادات تملأ الشاشة",
+  "الويب: المصحف على الشاشات الكبيرة صفحتان متقابلتان، ومعهما لوحة جانبية للفهرس والتفسير",
+  "أندرويد والويب: الإشعارات في ثلاثة أقسام، مع «ساعات الهدوء» وتجربة إشعار، وصفحة للأزرار العائمة وحدها",
+  "البحث يجد كل الأقسام والإعدادات، وبأسمائها في اللغات الأخرى، ومع اختلاف الهمزة والتاء المربوطة",
+  "الآيفون: «الإشعارات القادمة» تراعي ساعات الهدوء فلا تعرض ما لن يصلك",
   "التباين: كلام أوضح في كل الأقسام — عناوين الصفحات فوق الخلفيات المصوّرة تتبع سطوع الصورة، ومصادر الأذكار وأرقام التقويم الصغيرة أغمق (الويب وأندرويد، وبعضها في الآيفون)",
   "أندرويد: إذا انقطع الإنترنت أثناء التلاوة تظهر رسالة، وزر التشغيل يكمل من مكانه حين يعود",
   "الآيفون: التلاوة تتوقف مع المكالمة وتعود بعدها، وتقف عند نزع السماعة، ورسالة واضحة إذا انقطع الإنترنت",
@@ -321,6 +326,12 @@ M.WHATS_LATEST = [
   "أندرويد والويب: طريقة العدّ — الباقي ويتناقص أو بالترتيب ويتزايد"
 ];
 M.WHATS_NEW = [
+  "كل النسخ صارت متقاربة: نفس الأقسام بنفس الأسماء والأيقونات والترتيب في الآيفون وأندرويد والويب، في ثماني مجموعات",
+  "الويب على الكمبيوتر: قائمة جانبية بدل الشريط السفلي، وبطاقات في أعمدة، وصفحات الأقسام والإعدادات تملأ الشاشة",
+  "الويب: المصحف على الشاشات الكبيرة صفحتان متقابلتان، ومعهما لوحة جانبية للفهرس والتفسير",
+  "أندرويد والويب: الإشعارات في ثلاثة أقسام، مع «ساعات الهدوء» وتجربة إشعار، وصفحة للأزرار العائمة وحدها",
+  "البحث يجد كل الأقسام والإعدادات، وبأسمائها في اللغات الأخرى، ومع اختلاف الهمزة والتاء المربوطة",
+  "الآيفون: «الإشعارات القادمة» تراعي ساعات الهدوء فلا تعرض ما لن يصلك",
   "التباين: كلام أوضح في كل الأقسام — عناوين الصفحات فوق الخلفيات المصوّرة تتبع سطوع الصورة، ومصادر الأذكار وأرقام التقويم الصغيرة أغمق (الويب وأندرويد، وبعضها في الآيفون)",
   "أندرويد: إذا انقطع الإنترنت أثناء التلاوة تظهر رسالة، وزر التشغيل يكمل من مكانه حين يعود",
   "الآيفون: التلاوة تتوقف مع المكالمة وتعود بعدها، وتقف عند نزع السماعة، ورسالة واضحة إذا انقطع الإنترنت",
@@ -457,10 +468,17 @@ M.WHATS_NEW = [
   ['على الآيفون: مواقيت الصلاة في الجزيرة الديناميكية وشاشة القفل، وأزرار مركز التحكم، وسيري يفتح أي سورة ويخبرك بوقت أي صلاة', 'siri', ''],
   ['على الآيفون: لم يعد التطبيق يفتح على شاشة بيضاء', 'siri', '']
 ];
+/* which notes speak of this version: the platforms named before the colon, or in the closing brackets, or else anywhere; a note that names none is for all */
+const PLAT = {ios:/آيفون|iPhone|iOS/, android:/أندرويد|Android/, web:/الويب/};
+M.noteForHere = (t, mine)=>{
+  const at = String(t).indexOf(':'), head = at > 0 && at < 40 ? t.slice(0, at) : '', tail = (/\(([^()]*)\)\s*$/.exec(t) || [])[1] || '';
+  const named = x=>Object.keys(PLAT).filter(k=>PLAT[k].test(x)), l = [head, tail, t].map(named).find(x=>x.length) || [];
+  return !l.length || l.includes(mine || (document.documentElement.dataset.platform === 'android' ? 'android' : document.documentElement.dataset.platform === 'ios' ? 'ios' : 'web'));
+};
 M.whatsNew = ()=>M.WHATS_NEW.map(x=>typeof x === 'string' ? x : (M.can(x[1]) ? x[0] : x[2])).filter(Boolean);
 /* 4.6.2 «ما الجديد» (Settings › عام): this version's changes, then the earlier ones */
 M.openWhatsNew = function(){
-  const now = M.WHATS_LATEST || [], before = M.whatsNew().filter(t=>!now.includes(t)).slice(0, 14);
+  const now = (M.WHATS_LATEST || []).filter(t=>M.noteForHere(t)), before = M.whatsNew().filter(t=>!now.includes(t) && M.noteForHere(t)).slice(0, 14);
   const b = M.h('div.wn-sheet',
     M.h('div.section-h', 'في الإصدار ' + M.n(M.VERSION || '')), M.h('ul.wn-l', ...now.map(t=>M.h('li', t))),
     before.length ? M.h('div.section-h', 'قبل ذلك') : null, before.length ? M.h('ul.wn-l.old', ...before.map(t=>M.h('li', t))) : null);

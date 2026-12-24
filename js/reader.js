@@ -54,6 +54,7 @@ M.openReader = async function(opts){
   if(!startPage){ startPage = last.page || 1; startS = last.sura; startA = last.ayah; }
   if(opts.select && startS) R.sel = KEY(startS, startA);
 
+  const setVfs = ()=>root.style.setProperty('--vfs', (M.cfg.qSize * (main.clientWidth >= 860 ? 2.35 : 1.9)).toFixed(2)+'rem');
   /* ---- layout vars via ResizeObserver ---- */
   let layout = {W:360, H:640};
   ro = new ResizeObserver(()=>doLayout());
@@ -68,7 +69,9 @@ M.openReader = async function(opts){
        as wide as a phone screen */
     const full = W0 >= PW1 * 2 + 24, tablet = W0 >= 680;
     const spread = M.cfg.qSpread !== false && (full || tablet);
-    const W = spread ? (full ? Math.min(W0 - 16, PW1 * 2) : W0 - 8) : wide ? PW1 : W0;
+    /* a mouse: room is left beside the pages for the two arrows */
+    const gap = W0 >= 900 && matchMedia('(hover:hover) and (pointer:fine)').matches ? 112 : 16;
+    const W = spread ? (full ? Math.min(W0 - gap, PW1 * 2) : W0 - 8) : wide ? PW1 : W0;
     main.classList.toggle('pg-wide', wide || spread); main.classList.toggle('pg-spread', spread); main.style.setProperty('--pgw', W + 'px');
     layout = {W, H, PW:spread ? W / 2 : W, spread};
     const bodyW = W - 34;
@@ -77,7 +80,7 @@ M.openReader = async function(opts){
     let pitch = Math.min(avail / 15, fs * 3.2); pitch = Math.max(pitch, fs * 1.75);
     root.style.setProperty('--qfs', fs.toFixed(2)+'px');
     root.style.setProperty('--lh', pitch.toFixed(2)+'px');
-    root.style.setProperty('--vfs', (M.cfg.qSize * 1.9).toFixed(2)+'rem');
+    setVfs();
     if(R.pager) R.pager.relayout();
   }
 
@@ -586,6 +589,7 @@ M.openReader = async function(opts){
     const pr = M.QD.pagesRead, tk = M.dkey(); const arr = pr[tk] || []; if(!arr.includes(p)){ arr.push(p); pr[tk] = arr; M.QD.pagesRead = pr; }
     bmBtn.classList.toggle('on', M.QD.bookmarks.some(b=>b.page === p && !b.sura));
     if(R.sel){ /* keep selection only when on the same page */ const sp = PO(...R.sel.split(':').map(Number)); if(sp !== p && !(layout.spread && sp === p + 1)) select(null); }
+    side.sync();
   }
   function togglePageBm(){
     let bms = M.QD.bookmarks; const i = bms.findIndex(b=>b.page === R.page && !b.sura);
@@ -597,7 +601,7 @@ M.openReader = async function(opts){
   function select(k){
     const old = R.sel; R.sel = k;
     if(old) applyKey(old); if(k) applyKey(k);
-    renderBar();
+    renderBar(); side.sync();
   }
   function renderBar(){
     bar.innerHTML = '';
@@ -669,17 +673,22 @@ M.openReader = async function(opts){
 
   /* ---- ayah sheet: tafsir + translation ---- */
   function ayahSheet(s, a, tab){
+    if(side.on()) return side.show('ayah', tab, s, a);
+    const sh = M.sheet({title:'سورة '+M.sname(s)+' • آية '+arNum(a), content:ayahBody(s, a, tab)});
+    sh.el.style.maxHeight = '92%';
+  }
+  function ayahBody(s, a, tab, onTab){
     let cur = tab || 'tafsir', slug = M.cfg.tafsir;
     const out = h('div.taf-out');
     // the ayah exactly as printed in the mushaf (QCF glyphs, with its own end-of-ayah mark); plain text only if the page font is unavailable
     let head; const parts = (()=>{ try{ return M.qcf.data ? ayahQcf(s, a) : []; }catch(e){ return []; } })();
     if(parts.length) head = h('div.taf-ayah.taf-qcf', ...qSpans(parts));
     else head = h('div.qfont.taf-ayah', '\u200B'+M.ayahText(s, a)+' \u06DD'+String(a).replace(/\d/g, d=>'٠١٢٣٤٥٦٧٨٩'[d]));
-    const tabs = M.seg([['tafsir','التفسير'],['tr','الترجمة']], cur, v=>{ cur = v; draw(); });
+    const tabs = M.seg([['tafsir','التفسير'],['tr','الترجمة']], cur, v=>{ cur = v; onTab && onTab(v); draw(); });
     const edits = M.chips(M.TAFSIRS, slug, v=>{ slug = v; M.save('tafsir', v); draw(); });
     const body = h('div.col-flex', head, tabs, edits, out);
-    const sh = M.sheet({title:'سورة '+M.sname(s)+' • آية '+arNum(a), content:body});
-    sh.el.style.maxHeight = '92%';
+    draw();
+    return body;
     async function draw(){
       out.innerHTML = '';
       edits.style.display = cur === 'tafsir' ? '' : 'none';
@@ -698,13 +707,60 @@ M.openReader = async function(opts){
         }catch(e){ out.append(h('div.muted', 'تعذّر تحميل الترجمة')); }
       }
     }
-    draw();
   }
+
+  /* ---- 6.5 a wide window: the index and the tafsir stand beside the pages, the header above them, and the pages take the whole height ---- */
+  const side = (()=>{
+    const roomy = matchMedia('(min-width:1080px) and (min-height:520px)'), P0 = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">';
+    const box = h('aside.rd-side'), pane = h('div.rd-side-b');
+    let tab = 'index', ix = null, ay = '', sub = M.lang && M.lang !== 'ar' ? 'tr' : 'tafsir';
+    const on = ()=>root.classList.contains('has-side');
+    const seg = ()=>M.seg([['index', 'الفهرس'], ['ayah', 'التفسير والترجمة']], tab, v=>show(v));
+    const btn = h('button.icon-btn.rd-only', {'aria-label':'اللوحة الجانبية', title:'الفهرس والتفسير بجانب الصفحة', onclick:()=>{ M.save('rdSide', !on()); apply(); }, html:P0 + '<rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M15 4.5v15"/></svg>'});
+    const fsb = h('button.icon-btn.rd-only', {'aria-label':'ملء الشاشة', title:'ملء الشاشة (F)', onclick:()=>full(), html:P0 + '<path d="M9 4H6a2 2 0 0 0-2 2v3M15 4h3a2 2 0 0 1 2 2v3M9 20H6a2 2 0 0 1-2-2v-3M15 20h3a2 2 0 0 0 2-2v-3"/></svg>'});
+    const full = ()=>{ try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }catch(e){} };
+    if(!document.fullscreenEnabled) fsb.style.display = 'none';
+    moreBtn.before(btn, fsb);
+    box.append(pane); root.append(box);
+    off.push(()=>{ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); });
+    function where(){ if(R.sel) return R.sel; if(R.mode === 'scroll' && scState) return scState.cur; const p = PS(R.page) || [1, 1]; return KEY(p[0], p[1]); }
+    function step(d){ let [s, a] = ay.split(':').map(Number); a += d; if(a < 1){ if(s < 2) return; s--; a = Q.surahs[s-1].n; } else if(a > Q.surahs[s-1].n){ if(s > 113) return; s++; a = 1; }
+      const k = KEY(s, a); if(R.mode === 'pages'){ const p = PO(s, a); if(p !== R.page && !(layout.spread && p === R.page + 1)) jumpTo({page:p}); } select(k); drawAyah(k); }
+    function drawAyah(k){
+      ay = k; const [s, a] = k.split(':').map(Number);
+      const go = (ic, t, d)=>h('button.icon-btn.tonal', {'aria-label':t, title:t, onclick:()=>step(d)}, M.ic(ic));
+      pane.replaceChildren(seg(), h('div.rd-side-h', go('back', 'الآية السابقة', -1), h('b.grow', 'سورة '+M.sname(s)+' • آية '+arNum(a)), go('fwd', 'الآية التالية', 1)), h('div.rd-side-s', ayahBody(s, a, sub, v=>{ sub = v; })));
+    }
+    function show(t, a1, s, a){
+      tab = t;
+      if(t === 'ayah'){ if(a1) sub = a1; ix = null; drawAyah(s ? KEY(s, a) : where()); return; }
+      ix = indexBody(a1 || 'surah'); pane.replaceChildren(seg(), ix.body); ix.draw(); ix.near(40);
+    }
+    /* what is read moved: the index marks it; the tafsir follows the picked verse */
+    function sync(){ if(!on()) return; if(tab === 'index') ix && ix.sync(); else { const k = where(); if(k !== ay) drawAyah(k); } }
+    function apply(){
+      const w = roomy.matches && M.cfg.rdSide !== false;
+      root.classList.toggle('can-side', roomy.matches); btn.classList.toggle('on', w);
+      if(w === on()) return;
+      root.classList.toggle('has-side', w); document.documentElement.classList.toggle('rd-side-on', w);
+      if(w){ setImm(false); show(tab); } else { pane.replaceChildren(); ix = null; setImm(false); }
+    }
+    const late = M.debounce(sync, 120);
+    roomy.addEventListener && roomy.addEventListener('change', apply); off.push(()=>{ roomy.removeEventListener && roomy.removeEventListener('change', apply); document.documentElement.classList.remove('rd-side-on'); });
+    return {on, show, sync:late, apply, full};
+  })();
 
   /* ---- jump / settings sheets ---- */
   function jumpSheet(tab0){
+    if(side.on()) return side.show('index', tab0);
+    const ix = indexBody(tab0, ()=>sh.close());
+    const sh = M.sheet({title:'الفهرس', content:ix.body}); sh.el.style.maxHeight = '88%';
+    ix.draw(); ix.near(40);
+  }
+  function indexBody(tab0, done){
     let tab = tab0 || 'surah';
-    const go = o=>{ jumpTo(o); sh.close(); };
+    let want = 0;   // the surah that was asked for: its page may open with the end of the one before it
+    const go = o=>{ want = o.sura || 0; jumpTo(o); done && done(); };
     const out = h('div.idx-out');
     const seg = M.seg([['surah','سور'],['juz','أجزاء'],['notes','ملاحظات'],['bm','مرجعيات'],['page','صفحات']], tab, v=>{ tab = v; draw(); });
     const inp = h('input.field', {type:'number', inputmode:'numeric', min:1, max:604, placeholder:'اذهب إلى صفحة (١–٦٠٤)', onkeydown:e=>{ if(e.key === 'Enter') ok(); }});
@@ -753,9 +809,15 @@ M.openReader = async function(opts){
       }
     }
     const body = h('div.col-flex.idx', h('div.row-flex', inp, h('button.btn.sm', {onclick:ok}, 'انتقال')), seg, out);
-    const sh = M.sheet({title:'الفهرس', content:body}); sh.el.style.maxHeight = '88%';
-    draw();
-    setTimeout(()=>{ const c = out.querySelector('.cur'); if(c && tab !== 'page') c.scrollIntoView({block:'center'}); }, 40);
+    const near = ms=>setTimeout(()=>{ const c = out.querySelector('.cur'); if(c && tab !== 'page') out.scrollTop = c.offsetTop - out.offsetTop - out.clientHeight / 2 + c.offsetHeight / 2; }, ms || 0);
+    /* the page was turned: mark where the reader is now */
+    const sync = ()=>{
+      const i = tab === 'surah' ? (R.mode === 'scroll' && scState ? +scState.cur.split(':')[0] : PSU(R.page).includes(want) ? want : PSU(R.page)[0]) - 1 : tab === 'juz' ? M.juzOfPage(R.page) - 1 : tab === 'page' ? R.page - 1 : -1; if(i < 0) return;
+      const box = tab === 'page' ? out.firstChild : out, now = box && box.children[i], was = box && box.querySelector(':scope > .cur');
+      if(!now || now === was) return; was && was.classList.remove('cur'); now.classList.add('cur');
+      const o = out.getBoundingClientRect(), n = now.getBoundingClientRect(); if(n.top < o.top || n.bottom > o.bottom) out.scrollTop += n.top - o.top - o.height / 2;
+    };
+    return {body, draw, near, sync};
   }
   function jumpTo(o){
     if(R.mode === 'pages'){ R.pager.goto(o.page || PO(o.sura, o.ayah || 1), false); }
@@ -821,7 +883,7 @@ M.openReader = async function(opts){
               M.save('mfTaj', !!v); M.emit('mf:taj'); if(v && M.qcf.edId() === 'k41p') M.qcf.useEdition('k41c').then(ok=>{ if(!ok) M.toast('تعذّر تحميل بيانات الطبعة الملوّنة — تحقق من الاتصال'); draw(); }); else setTimeout(draw, 60); })),
             h('button.rs-l.rs-btn', {onclick:()=>{ rs.close(); setTimeout(()=>M.mushafTajLegend && M.mushafTajLegend(), 120); }}, h('span.lead', M.ic('sparkle')), h('div.grow', h('div.rs-t', 'دليل ألوان التجويد'), h('div.small.muted', 'معنى كل لون')))) : null,
           grp('حجم الخط في التمرير الطولي', h('div.rs-b', pv,
-            h('div.rs-size', h('span.small', 'أ'), h('input', {type:'range', min:0.8, max:1.8, step:0.05, value:M.cfg.qSize, oninput:e=>{ M.save('qSize', +e.target.value); pv.style.fontSize = (M.cfg.qSize * 1.5).toFixed(2)+'rem'; root.style.setProperty('--vfs', (M.cfg.qSize * 1.9).toFixed(2)+'rem'); }}), h('b', {style:'font-size:1.3rem'}, 'أ')),
+            h('div.rs-size', h('span.small', 'أ'), h('input', {type:'range', min:0.8, max:1.8, step:0.05, value:M.cfg.qSize, oninput:e=>{ M.save('qSize', +e.target.value); pv.style.fontSize = (M.cfg.qSize * 1.5).toFixed(2)+'rem'; setVfs(); }}), h('b', {style:'font-size:1.3rem'}, 'أ')),
             pages ? h('div.small.muted', 'صفحات المصحف تُعرض بمقاسها الأصلي وتملأ الشاشة تلقائيًا.') : null))];
       } else if(cur === 'trans'){
         kids = [
@@ -894,7 +956,16 @@ M.openReader = async function(opts){
     R.long = setTimeout(()=>{ R.long = null; R.suppress = true; const [s, a] = t.dataset.k.split(':').map(Number); select(t.dataset.k); M.haptic(18); if(R.mode !== 'pages') ayahSheet(s, a, 'tafsir'); }, 520);
   });
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>main.addEventListener(ev, cancelLong));
-  main.addEventListener('contextmenu', e=>e.preventDefault());
+  main.addEventListener('contextmenu', e=>{ e.preventDefault(); if(e.pointerType && e.pointerType !== 'mouse') return; const t = e.target.closest('[data-k]'); if(t){ cancelLong(); select(R.sel === t.dataset.k ? null : t.dataset.k); } });
+  let wheelSum = 0, wheelAt = 0, wheelEnd = 0;
+  main.addEventListener('wheel', e=>{
+    if(R.mode !== 'pages' || !R.pager || e.ctrlKey) return; e.preventDefault();
+    const now = performance.now(); if(now - wheelEnd > 180) wheelSum = 0; wheelEnd = now;
+    if(now - wheelAt < 520) return;
+    wheelSum += (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : -e.deltaX) * (e.deltaMode ? 30 : 1);
+    if(Math.abs(wheelSum) < 60) return;
+    const d = wheelSum > 0 ? 1 : -1; wheelSum = 0; wheelAt = now; R.pager.step(d);
+  }, {passive:false});
   main.addEventListener('click', e=>{
     const ab = e.target.closest('.va-act');
     if(ab){
@@ -908,7 +979,7 @@ M.openReader = async function(opts){
     if(R.mode === 'pages'){
       if(R.sel) select(null);
       else if(M.cfg.qTapTurn && edgeTurn(e)) return;
-      else setImm(!R.imm);
+      else if(!side.on()) setImm(!R.imm);
       M.haptic(6); return;
     }
     const t = e.target.closest('[data-k]');
@@ -916,7 +987,7 @@ M.openReader = async function(opts){
     else if(R.sel) select(null);
     else setImm(!R.imm);
   });
-  function setImm(v){ R.imm = v; root.classList.toggle('imm', v); }
+  function setImm(v){ v = v && !side.on(); R.imm = v; root.classList.toggle('imm', v); }
   /* a tap on a side edge turns the page (asked for in the settings); the side is the one the matching arrow stands on */
   function edgeTurn(e){
     const r = main.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
@@ -941,7 +1012,7 @@ M.openReader = async function(opts){
   function mount(s, a){
     main.innerHTML = ''; R.pager = null; R.sc = null;
     setImm(R.mode === 'pages' && !R.sel);
-    if(R.mode === 'pages' && !M.store.get('rdHint', 0)){ M.store.set('rdHint', 1); M.toast('اضغط الصفحة لإظهار الأدوات، واضغط مطولًا على الآية لخياراتها', 4200); }
+    if(R.mode === 'pages' && !M.store.get('rdHint', 0)){ M.store.set('rdHint', 1); M.toast(side.on() ? 'زر الفأرة الأيمن على الآية يفتح خياراتها، والعجلة أو الأسهم تقلب الصفحة' : 'اضغط الصفحة لإظهار الأدوات، واضغط مطولًا على الآية لخياراتها', 4200); }
     if(R.mode === 'pages'){
       doLayout();
       R.pager = makePager(main, PO(s, a)); onPage(PO(s, a));
@@ -976,7 +1047,7 @@ M.openReader = async function(opts){
     function block(s){
       const meta = Q.surahs[s-1];
       ayahQcf(1, 1);
-      const bw = Math.min(sc.clientWidth - 28, 520), bh = Math.round(bw / 8.4);
+      const bw = Math.min(sc.clientWidth - 28, sc.clientWidth >= 860 ? 640 : 520), bh = Math.round(bw / 8.4);
       const ban = h('div.ml.qh.vh', {style:'height:'+bh+'px;width:'+bw+'px'}, h('div.qbn'));
       M.qcf.ensure('Q').then(ok=>{ if(ok && nameG[s]) ban.firstChild.append(nameCanvas(nameG[s], bw, bh)); else ban.firstChild.append(h('span.vh-fb.title-font', 'سورة '+meta.ar)); });
       const b = h('section.vs', {dataset:{s}},
@@ -1033,6 +1104,7 @@ M.openReader = async function(opts){
       try{ M.khatmaFollow && M.khatmaFollow(p, [s, a]); }catch(e){}
       const pr = M.QD.pagesRead, tk = M.dkey(); const arr = pr[tk] || []; if(!arr.includes(p)){ arr.push(p); pr[tk] = arr; M.QD.pagesRead = pr; }
       bmBtn.classList.toggle('on', M.QD.bookmarks.some(x=>x.page === p && !x.sura));
+      side.sync();
     }
   }
 
@@ -1043,8 +1115,9 @@ M.openReader = async function(opts){
     if(view.closed || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
     if(M.views[M.views.length - 1] !== view || M.sheetStack.length) return;
     const t = e.target; if(t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    if(e.key === 'f' || e.key === 'F' || e.key === 'ب'){ side.full(); return; }
     if(R.mode !== 'pages' || !R.pager) return;
-    let d = 0; if(e.key === 'ArrowRight' || e.key === 'PageDown') d = 1; else if(e.key === 'ArrowLeft' || e.key === 'PageUp') d = -1;   // 4.6.2 the same as the arrows on the page: → turns forward
+    let d = 0; if(e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey && !(t && t.closest && t.closest('button')))) d = 1; else if(e.key === 'ArrowLeft' || e.key === 'PageUp') d = -1;   // 4.6.2 the same as the arrows on the page: → turns forward
     if(!d) return; e.preventDefault(); (R.pager.step ? R.pager.step(d) : R.pager.goto(R.pager.cur + d, true));
   };
   document.addEventListener('keydown', onKey); off.push(()=>document.removeEventListener('keydown', onKey));
@@ -1052,7 +1125,7 @@ M.openReader = async function(opts){
               h('button.rd-nv.next', {'aria-label':'الصفحة التالية', onclick:()=>{ if(R.pager) R.pager.step(1); }}, M.ic('chevUp')));
 
   /* ---- boot ---- */
-  doLayout();
+  side.apply(); doLayout();
   mount(startS || (PS(startPage) || [1])[0], startS ? startA : (PS(startPage) || [1, 1])[1]);
   if(R.mode === 'pages' && startPage && R.pager.cur !== startPage) R.pager.goto(startPage, false);
   if(R.sel) renderBar();

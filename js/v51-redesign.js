@@ -222,17 +222,18 @@ function settings(body){
   const box = h('div.card.pad.r5-quick');
   function paint(){
     const seg = (opts, cur, fn)=>{ const s = M.seg(opts, cur, v=>{ fn(v); }); s.classList.add('r5-seg'); return s; };
-    const tog = (key, label, def)=>{ const on = M.cfg[key] === undefined ? def : M.cfg[key] !== false;
-      return h('button.r5-tog'+(on ? '.on' : ''), {type:'button', 'aria-pressed':String(on), onclick:()=>{ M.save(key, !on); paint(); }}, h('span', label), h('b', on ? '✓' : '')); };
-    box.replaceChildren(h('div.bold', 'تحكّم سريع'),
+    const tog = (key, label, def, ic)=>{ const on = M.cfg[key] === undefined ? def : M.cfg[key] !== false;
+      return h('button.r5-tog'+(on ? '.on' : ''), {type:'button', 'aria-pressed':String(on), onclick:()=>{ M.save(key, !on); paint(); }}, M.ic(ic), h('span.grow', label), on ? M.ic('check') : null); };
+    box.replaceChildren(h('div.bold.r5-qh', M.ic('t:bolt'), 'تحكّم سريع'),
       seg([['auto', 'تلقائي'], ['light', 'فاتح'], ['dark', 'داكن']], M.cfg.theme || 'auto', v=>M.save('theme', v)),
       seg([['0.9', 'خط صغير'], ['1', 'متوسط'], ['1.15', 'كبير'], ['1.3', 'أكبر']], String(+M.cfg.fontScale || 1), v=>M.save('fontScale', +v)),
-      h('div.r5-grid2', tog('nfMaster', 'الإشعارات', true), tog('bgMove', 'حركة الخلفية', true), tog('haptics', 'الاهتزاز', true), tog('sound', 'الأصوات', true)),
-      h('button.btn.tonal.block', {type:'button', onclick:()=>M.openShortcutsEditor()}, M.ic('star'), 'اختصاراتي'));
+      h('div.r5-grid2', tog('nfMaster', 'الإشعارات', true, 'bell'), tog('bgMove', 'حركة الخلفية', true, 'sparkle'), tog('haptics', 'الاهتزاز', true, 't:device-mobile-vibration'), tog('sound', 'الأصوات', true, 'volume')),
+      h('div.r5-q3', h('button.btn.tonal.sm', {type:'button', onclick:()=>M.openShortcutsEditor()}, 'اختصاراتي'), h('button.btn.tonal.sm', {type:'button', onclick:()=>M.openSub('floaters')}, 'الأزرار العائمة'),
+        h('button.btn.tonal.sm', {type:'button', onclick:()=>M.openSub('backup')}, 'نسخة احتياطية')));
   }
   paint();
   const search = body.querySelector('.st-search');
-  if(search) body.insertBefore(box, search); else body.prepend(box);
+  if(search) search.after(box); else body.prepend(box);
 }
 
 /* ---------- «اختصاراتي»: a live preview, ready sets, search ---------- */
