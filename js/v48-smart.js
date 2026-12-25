@@ -133,7 +133,7 @@ function addToggles(){
         row('بطاقة تذكير الوقت', 'تبرز على الرئيسية ما يناسب الساعة: أذكار الصباح، الضحى، الكهف يوم الجمعة، أذكار المساء، قيام الليل', M.switchEl(M.homeOn('smart'), v=>M.save('homeBlocks', Object.assign({}, M.cfg.homeBlocks, {smart:v})))),
         row('بطاقة ختمتك', 'نسبة ما قرأته من المصحف، ولمسة واحدة للمتابعة', M.switchEl(M.homeOn('khatma'), v=>M.save('homeBlocks', Object.assign({}, M.cfg.homeBlocks, {khatma:v})))),
         row('تذكّر آخر مكان', 'يفتح التطبيق على التبويب الذي كنت فيه، والقسم إن كان قبل أقل من نصف ساعة', sw('rememberPlace', true)),
-        row('ودجت يتبع الوقت (أندرويد)', 'فاتح بالنهار وداكن من المغرب إلى الفجر', sw('wdgTimed', false))),
+        M.can('widgets') ? row('ودجت يتبع الوقت (أندرويد)', 'فاتح بالنهار وداكن من المغرب إلى الفجر', sw('wdgTimed', false)) : null),
       h('div.section-h', 'وضع القراءة الهادئ'),
       h('div.small.muted', {style:'margin:0 4px 8px'}, 'ضوء دافئ وتعتيم تدريجي في المصحف مع الليل، ولا تظهر نوافذ الأذكار المنبثقة داخل التطبيق أثناء القراءة. إشعارات الجهاز نفسها تُضبط من إعدادات الهاتف.'),
       M.seg([['night', 'بالليل'], ['on', 'دائمًا'], ['off', 'متوقف']], M.cfg.calmRead || 'off', v=>M.save('calmRead', v)));

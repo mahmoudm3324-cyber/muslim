@@ -6166,5 +6166,17 @@
  "استدر يمينًا درجة": "Turn right 1°",
  "استدر يسارًا درجة": "Turn left 1°",
  "استدر يمينًا درجتان": "Turn right 2°",
- "استدر يسارًا درجتان": "Turn left 2°"
+ "استدر يسارًا درجتان": "Turn left 2°",
+ "نسخة جديدة جاهزة": "A new version is ready",
+ "تعذّر التحميل. تحقّق من الاتصال بالإنترنت.": "Could not load. Check your internet connection.",
+ "تحديث": "Update",
+ "تعذّر تحديد موقعك. نعرض المساجد حول المدينة المختارة في مواقيت الصلاة.": "Could not find your location. Showing mosques around the city set in Prayer times.",
+ "اكتب الدعاء أولًا": "Write the dua first",
+ "اكتب النص أولًا": "Write the text first",
+ "اختر سورة أولًا": "Choose a surah first",
+ "تعذّر تحديد موقعك. اسمح بالوصول إلى الموقع من إعدادات الجهاز أو المتصفح.": "Could not find your location. Allow location access in the device or browser settings.",
+ "اكتب الاسم أولًا": "Write the name first",
+ "الجُمعة": "Jumu'ah",
+ "≈ صفحتان يوميًا": "≈ 2 pages a day",
+ "≈ صفحة يوميًا": "≈ 1 page a day"
 }

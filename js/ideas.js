@@ -106,7 +106,7 @@ M.openDuas = function(opts){
         h('div.dl-tx.qfont', {style:'font-size:' + (1.22 * fsz()).toFixed(2) + 'rem'}, textOf(d)),
         h('div.dl-foot', h('span.dl-src', d[2]), h('div.grow'),
           h('button.dl-act', {'aria-label':'نسخ', onclick:e=>{ e.stopPropagation(); seen(i); M.copy(d[1] + '\n— ' + d[2]); }}, M.ic('copy')),
-          h('button.dl-act', {'aria-label':'مشاركة', onclick:e=>{ e.stopPropagation(); seen(i); if(M.shareCard) M.shareCard(d[1], d[2]); else share(d[1] + '\n— ' + d[2]); }}, M.ic('share')),
+          h('button.dl-act', {'aria-label':'مشاركة', onclick:e=>{ e.stopPropagation(); seen(i); share(d[1] + '\n— ' + d[2]); }}, M.ic('share')),
           heart));
     }
     const pager = (title, list, start)=>M.dhikrPager(title, list.map(d=>[textOf(d), 1, d[2]]), {start:start || 0});
@@ -324,7 +324,6 @@ function reorder(el){
     else if(c.contains('home-prayer')) put('prayer', n);
     else if(c.contains('ht-card')) put('times', n);
     else if(c.contains('prog-card')) put('progress', n);
-    else if(n.dataset.hk) put(n.dataset.hk, n);
     else if(c.contains('ayah-card')) put('ayah', n);
     else if(c.contains('quick') || (c.contains('section-h') && n.textContent.trim() === 'اختصارات')) put('quick', n);
     else if(c.contains('dhikr-card')) put(n.textContent.indexOf('حديث اليوم') >= 0 ? 'hadith' : 'dhikr', n);

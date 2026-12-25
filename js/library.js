@@ -85,7 +85,7 @@ function cardsView(title, list, opts){
     box.append(h('article.dl-card', {style:'--dc:var(--p)'}, h('div.dl-tx.qfont', {style:'font-size:'+(1.2 * fs())+'rem'}, txt(it.t)),
       h('div.dl-foot', it.s ? h('span.dl-src', it.s) : null, h('div.grow'),
         h('button.dl-act', {'aria-label':'نسخ', onclick:()=>M.copy(full(it))}, M.ic('copy')),
-        h('button.dl-act', {'aria-label':'مشاركة', onclick:()=>{ if(M.shareCard) M.shareCard(it.t, it.s || ''); else M.share(full(it)); }}, M.ic('share')))));
+        h('button.dl-act', {'aria-label':'مشاركة', onclick:()=>{ M.share(full(it)); }}, M.ic('share')))));
   });
   return view;
 }
@@ -230,7 +230,7 @@ M.openMyDuas = function(){
     const list = h('div.col-flex');
     const ta = h('textarea.field', {placeholder:'أضف دعاءً أو ذكرًا…', rows:3});
     b.append(h('div.list.card', h('div.item.static', h('div.grow', h('div.t', 'تفعيل التذكير'), h('div.s', 'يظهر لك أحد أدعيتك عند فتح التطبيق مرة في اليوم')), M.switchEl(!!M.cfg.myDuaRemind, v=>M.save('myDuaRemind', v)))),
-      h('div.section-h', 'إضافة دعاء'), ta, h('button.btn.block', {style:'margin-top:8px', onclick:()=>{ const v = ta.value.trim(); if(!v) return; const a = M.store.get('myDuas2', []); a.unshift(v); M.store.set('myDuas2', a); ta.value = ''; draw(); }}, M.ic('plus'), 'إضافة'), list);
+      h('div.section-h', 'إضافة دعاء'), ta, h('button.btn.block', {style:'margin-top:8px', onclick:()=>{ const v = ta.value.trim(); if(!v){ ta.focus(); return M.toast('اكتب الدعاء أولًا'); } const a = M.store.get('myDuas2', []); a.unshift(v); M.store.set('myDuas2', a); ta.value = ''; draw(); }}, M.ic('plus'), 'إضافة'), list);
     function draw(){
       list.innerHTML = ''; const a = M.store.get('myDuas2', []);
       if(!a.length) list.append(h('div.muted.center', {style:'padding:16px'}, 'لا توجد أدعية بعد'));
@@ -252,7 +252,7 @@ M.openLoved = function(){
   const view = M.openView({id:'loved', title:'أذكار الأحبة', build:b=>{
     const list = h('div.col-flex'); const inp = h('input.field', {placeholder:'اسم الشخص العزيز'});
     b.append(h('div.card.pad.small.muted', 'أضف أسماء من تحب ليظهر لك دعاء جاهز لكل واحد تشاركه معه.'), inp,
-      h('button.btn.block', {style:'margin:8px 0', onclick:()=>{ const v = inp.value.trim(); if(!v) return; const a = M.store.get('loved', []); a.push(v); M.store.set('loved', a); inp.value = ''; draw(); }}, M.ic('plus'), 'إضافة'), list);
+      h('button.btn.block', {style:'margin:8px 0', onclick:()=>{ const v = inp.value.trim(); if(!v){ inp.focus(); return M.toast('اكتب النص أولًا'); } const a = M.store.get('loved', []); a.push(v); M.store.set('loved', a); inp.value = ''; draw(); }}, M.ic('plus'), 'إضافة'), list);
     function draw(){
       list.innerHTML = ''; const a = M.store.get('loved', []);
       a.forEach((n, k)=>{

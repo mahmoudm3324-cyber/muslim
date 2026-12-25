@@ -80,6 +80,6 @@ M.openQuiz = function(){
     }
     show();
   }
-  view = M.openView({title:'المسابقات الدينية', id:'quiz', build:b=>{ b.append(body); home(); }});
+  view = M.openView({title:'المسابقات الدينية', id:'quiz', build:b=>{ b.append(body); M.withData(body, 'quiz', home); }});
 };
 })();

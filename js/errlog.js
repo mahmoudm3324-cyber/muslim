@@ -1,4 +1,4 @@
-/* ===== error log + boot watchdog (loaded first, depends on nothing) =====
+/* ===== error log, opening screen and boot watchdog (loaded first, depends on nothing) =====
    Keeps the last 30 distinct script errors on the device (localStorage "ms:errlog") so the health check can show them
    and the user can send them with a report. Nothing is ever sent anywhere automatically. */
 (function(){
@@ -32,7 +32,13 @@ window.__bootDone = function(){ try{ sessionStorage.removeItem(RK); }catch(e){} 
 window.addEventListener('error', function(e){
   if(!e) return;
   if(e.target && e.target !== window && (e.target.tagName === 'IMG' || e.target.tagName === 'AUDIO' || e.target.tagName === 'VIDEO' || e.target.tagName === 'SOURCE')) return; // missing media is handled by the screens
-  if(e.target && e.target !== window && e.target.tagName === 'SCRIPT'){ add('load', 'تعذّر تحميل ملف: ' + where(e.target.src), e.target.src, 0, 0, ''); missed(); return; }
+  if(e.target && e.target !== window){
+    var src = e.target.tagName === 'SCRIPT' ? e.target.src : e.target.tagName === 'LINK' && /stylesheet/.test(e.target.rel) ? e.target.href : '';
+    if(!src) return;
+    // only a file of the first load leaves the app half built; one that a page asks for later has its own way to try again
+    if(document.readyState === 'loading'){ add('load', 'تعذّر تحميل ملف: ' + where(src), src, 0, 0, ''); missed(); }
+    return;
+  }
   add('error', e.message || (e.error && e.error.message), e.filename, e.lineno, e.colno, e.error && e.error.stack);
 }, true);
 window.addEventListener('unhandledrejection', function(e){
@@ -47,13 +53,52 @@ window.__errlog = {
   add: function(msg, where_){ add('app', msg, where_ || '', 0, 0, ''); }
 };
 
-/* boot watchdog: if the app has not drawn its first screen, show a way out instead of a blank page —
-   after 9 s when a script error was logged, otherwise after 25 s (a slow phone is still loading, not broken) */
-var started = Date.now();
+/* ---- the opening screen (#splash in index.html): painted before any file of the app has arrived. This file wears it in the user's
+   theme and language, moves its bar with every file that arrives, and says so when the connection stopped. main.js takes it away. */
+var splash = document.getElementById('splash'), lastFile = Date.now(), files = 0;
+(function(){
+  if(!splash) return;
+  var set = {}, rootEl = document.documentElement;
+  try{ set = JSON.parse(localStorage.getItem('ms:settings') || '{}') || {}; }catch(e){}
+  var theme = set.theme || 'auto'; if(theme === 'auto') theme = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  rootEl.setAttribute('data-theme', theme);
+  var T = {ar:['جارٍ التحميل…', 'الاتصال بطيء أو منقطع. ما وصل محفوظ، ويكمل التحميل من حيث توقف.', 'إعادة المحاولة'],
+    en:['Loading…', 'The connection is slow or lost. What has arrived is kept and loading goes on from there.', 'Try again'],
+    fr:['Chargement…', 'La connexion est lente ou coupée. Ce qui est arrivé est conservé et le chargement reprendra de là.', 'Réessayer'],
+    tr:['Yükleniyor…', 'Bağlantı yavaş ya da kesildi. Gelen dosyalar saklanır, yükleme kaldığı yerden sürer.', 'Tekrar dene'],
+    de:['Wird geladen…', 'Die Verbindung ist langsam oder unterbrochen. Bereits Geladenes bleibt erhalten.', 'Erneut versuchen'],
+    es:['Cargando…', 'La conexión es lenta o se cortó. Lo que llegó se conserva y la carga seguirá desde ahí.', 'Reintentar']}[set.lang] || null;
+  T = T || ['جارٍ التحميل…', 'الاتصال بطيء أو منقطع. ما وصل محفوظ، ويكمل التحميل من حيث توقف.', 'إعادة المحاولة'];
+  var bar = splash.querySelector('.spl-bar i'), text = splash.querySelector('.spl-t'), total = 2 * (+splash.getAttribute('data-files') || 140), slow = null;   // a file counts when it arrives (its preload) and when it runs
+  if(set.lang && set.lang !== 'ar') splash.setAttribute('dir', 'ltr');
+  if(text) text.textContent = T[0];
+  document.addEventListener('load', function(e){
+    var t = e.target; if(!t || (t.tagName !== 'SCRIPT' && t.tagName !== 'LINK') || document.readyState !== 'loading') return;
+    files++; lastFile = Date.now();
+    if(bar) bar.style.transform = 'scaleX(' + Math.min(1, files / total).toFixed(3) + ')';
+    if(slow){ slow.parentNode && slow.parentNode.removeChild(slow); slow = null; if(text) text.textContent = T[0]; }
+  }, true);
+  var iv = setInterval(function(){
+    if(!splash){ clearInterval(iv); return; }
+    if(slow || document.readyState !== 'loading' || Date.now() - lastFile < 15000) return;
+    if(text) text.textContent = T[1];
+    slow = document.createElement('button'); slow.type = 'button'; slow.className = 'spl-b'; slow.textContent = T[2];
+    slow.onclick = function(){ location.reload(); };
+    splash.firstElementChild.appendChild(slow);
+  }, 1000);
+})();
+window.__splashOff = function(){
+  var s = splash; if(!s) return; splash = null;
+  s.className = 'out'; setTimeout(function(){ s.parentNode && s.parentNode.removeChild(s); }, 260);
+};
+
+/* boot watchdog: if the app has not drawn its first screen, show a way out instead of a blank page — after 9 s when a script error
+   was logged, otherwise 25 s after the last file arrived (a slow connection is still loading, not broken) */
 setTimeout(function watchdog(){
   try{
     if(window.M && window.M.curTab) return;
-    if(!load().length && Date.now() - started < 25000){ setTimeout(watchdog, 2000); return; }
+    if(document.readyState === 'loading' && splash && Date.now() - lastFile < 60000){ setTimeout(watchdog, 2000); return; }   // still arriving: the opening screen says so
+    if(!load().length && Date.now() - lastFile < 25000){ setTimeout(watchdog, 2000); return; }
     var errs = load().slice(-3).map(function(x){ return '• ' + x.msg + (x.src ? ' (' + x.src + ':' + x.line + ')' : ''); }).join('\n');
     var box = document.createElement('div');
     box.setAttribute('role', 'alert');

@@ -63,8 +63,10 @@ M.nextPrayer = function(now){
   if(!prev){ const y = M.prayerTimes(M.addDays(now, -1)); prev = {k:'isha', t:y.isha}; }
   return {next, prev, times:t};
 };
+/* the Friday prayer: spelled with its vowel outside Arabic, so the translation is the prayer (Jumu'ah) and not the day */
+M.jumua = ()=>!M.lang || M.lang === 'ar' ? 'الجمعة' : 'الجُمعة';
 M.prayerLabel = function(k, date){
-  if(k === 'dhuhr' && (date || new Date()).getDay() === 5) return 'الجمعة';
+  if(k === 'dhuhr' && (date || new Date()).getDay() === 5) return M.jumua();
   return (M.PRAYERS.find(p=>p[0] === k) || [])[1] || k;
 };
 
@@ -157,7 +159,7 @@ M.screens.prayer = {
     const card = h(grid ? 'div.ptimes-grid' : 'div.card.list.ptimes');
     M.PRAYERS.forEach(([k, name, icon])=>{
       const isNext = isToday && info.next.k === k;
-      const lbl = k === 'dhuhr' && ps.date.getDay() === 5 ? 'الجمعة' : name;
+      const lbl = k === 'dhuhr' && ps.date.getDay() === 5 ? M.jumua() : name;
       const on = (M.cfg.notifyIn || {})[k];
       const bell = h('button.icon-btn.bell'+(on ? '.on' : ''), {'aria-label':'تنبيه', onclick:e=>{ e.stopPropagation(); const n = Object.assign({}, M.cfg.notifyIn); n[k] = !n[k]; M.save('notifyIn', n); bell.classList.toggle('on', n[k]); bell.innerHTML = M.icon('bell'); M.toast(n[k] ? 'تم تفعيل التنبيه: '+lbl : 'تم إيقاف التنبيه'); M.haptic(8); if(n[k]) requestNotifyPermission(); }}, M.ic('bell'));
       const iq = M.cfg.iqamaOn !== false && (M.cfg.iqama || {})[k] ? new Date(+t[k] + M.cfg.iqama[k] * 60000) : null;

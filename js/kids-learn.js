@@ -2,7 +2,6 @@
 (function(){
 'use strict';
 const M = window.M, h = M.h;
-if(!M.LEARN) return;
 const plain = s=>M.cfg && M.cfg.noTashkeel ? String(s).replace(/[ً-ٰٟۖ-ۭـ]/g, '') : s;
 
 /* ctx: {content, back, go, once} given by the kids corner */

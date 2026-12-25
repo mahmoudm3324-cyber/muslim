@@ -10,7 +10,7 @@
   const WIDE = matchMedia('(min-width: 980px) and (min-aspect-ratio: 5/4)');
   const ROW = 4;                                   // grid row unit (px): the board is measured in these
   const GAP = 14;                                  // space under a card
-  const FULL = '.page-top,.prayer-hero,.home-top,.catgrid,.mr-hero,.mr-jump,.mr-tip,.adx-wrap,.hero2,.ch-hero,.dl-hero,.dl-quick,.dl-coll,.dl-needs,.dr-hero,.qz-hero,.qz-grid,.kh-plans,.rel,.seg,.tabs2,.guide-intro,.pops-hero,.cal-hero,.dd-card,.btn.block,.wb>.row-flex:first-child,.wb-full';  // across both columns
+  const FULL = '.page-top,.prayer-hero,.home-top,.catgrid,.mr-hero,.mr-jump,.mr-tip,.adx-wrap,.hero2,.ch-hero,.dl-hero,.dl-quick,.dl-coll,.dl-needs,.dr-hero,.qz-hero,.qz-grid,.kh-plans,.rel,.seg,.tabs2,.guide-intro,.pops-hero,.cal-hero,.dd-card,.btn.block,.ch-empty,.ch-empty+.ch-foot,.wb>.row-flex:first-child,.wb-full';  // across both columns
   const BOARDS = '#screen-home,#screen-prayer,#screen-adhkar,#screen-more .mr-box';
   const calm = ()=>M.cfg.anim === false || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -32,11 +32,13 @@
     const kids = [...b.children].filter(shown);
     const cols = colsFor(b), colH = new Array(cols).fill(0);
     if(b.style.getPropertyValue('--wb') !== String(cols)) b.style.setProperty('--wb', cols);
+    const set = !!b.closest('[id^=view-settings-]');   // a settings page: a heading keeps all its controls beside it
     let prev = 0;                                  // the column of the card before (0: it was across all of them)
     for(let i = 0; i < kids.length; i++){
       const grp = [kids[i]];
-      while(isHead(grp[grp.length - 1]) && i + 1 < kids.length) grp.push(kids[++i]);
-      const full = grp.some(e=>e.matches(FULL)) || kids.length === 1;
+      if(set && isHead(grp[0])) while(i + 1 < kids.length && !isHead(kids[i + 1])) grp.push(kids[++i]);
+      else while((isHead(grp[grp.length - 1]) || (set && grp[grp.length - 1].matches('.seg') && isNote(kids[i + 1] || b))) && i + 1 < kids.length) grp.push(kids[++i]);
+      const full = kids.length === 1 || (!set && grp.some(e=>e.matches(FULL)));
       const low = colH.reduce((m, x, k)=>x < colH[m] - 2 ? k : m, 0);   // the shortest column, the first of equals
       const c = full ? 0 : isNote(grp[0]) && prev ? prev : low + 1;
       let r = full ? Math.max(...colH) : colH[c - 1];

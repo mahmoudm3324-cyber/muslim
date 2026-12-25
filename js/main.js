@@ -91,14 +91,14 @@ M.screens.home = {
         if(focus){
           const pt = M.prayerTimes(new Date())[focus], d = pt - new Date();
           cap.textContent = d > 0 ? 'باقي على' : 'مضى على';
-          nm.textContent = focus === 'dhuhr' && pt.getDay() === 5 ? 'الجمعة' : M.prayerLabel(focus, pt);
+          nm.textContent = focus === 'dhuhr' && pt.getDay() === 5 ? M.jumua() : M.prayerLabel(focus, pt);
           tm.textContent = M.fmt(pt)+' • '+M.location().name;
           cd.textContent = M.n(M.fmtDur(Math.abs(d))); hero.classList.add('focus');
           return;
         }
         hero.classList.remove('focus'); cap.textContent = 'الصلاة القادمة';
         const n = M.nextPrayer(new Date()); const total = n.next.t - n.prev.t;
-        nm.textContent = n.next.k === 'sunrise' ? 'الشروق' : n.next.k === 'dhuhr' && n.next.t.getDay() === 5 ? 'الجمعة' : M.prayerLabel(n.next.k, n.next.t);
+        nm.textContent = n.next.k === 'sunrise' ? 'الشروق' : n.next.k === 'dhuhr' && n.next.t.getDay() === 5 ? M.jumua() : M.prayerLabel(n.next.k, n.next.t);
         tm.textContent = M.fmt(n.next.t)+' • '+M.location().name;
         cd.textContent = M.n(M.fmtDur(n.next.t - new Date())); bar.style.width = Math.max(2, Math.min(100, (1 - (n.next.t - new Date()) / total) * 100))+'%';
       };
@@ -283,10 +283,17 @@ function boot(){
   try{ M.autoBackup && M.autoBackup(); M.myDuaReminder && setTimeout(M.myDuaReminder, 1500); if(M.cfg.startRandom && M.openRandom) setTimeout(M.openRandom, 400); }catch(e){}
   // the iPhone app serves its files itself: a leftover service worker there would keep old files after an update
   if(window.isIOSApp && 'serviceWorker' in navigator){ try{ navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{}); }catch(e){} }
-  if('serviceWorker' in navigator && location.protocol.startsWith('http') && !window.Android){ try{ navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(function(r){ try{ r.update(); }catch(e){} }).catch(function(){}); var hadSW = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', function(){ try{ if(hadSW && !sessionStorage.getItem('swReloaded')){ sessionStorage.setItem('swReloaded','1'); location.reload(); } }catch(e){} }); }catch(e){} }
+  // the website keeps its files on the device: sw.js, web-update.js
   // let the native splash know we're ready
   try{ window.Android && window.Android.ready && window.Android.ready(); }catch(e){}
 }
-function boot2(){ boot(); setTimeout(()=>{ if(M.curTab && window.__bootDone) window.__bootDone(); }, 1500); }
+function boot2(){
+  try{ boot(); }
+  finally{   // the first screen is drawn (in another language: once its words have arrived): the opening screen goes
+    const off = ()=>setTimeout(()=>window.__splashOff && window.__splashOff(), 40);
+    if(M.i18nReady) Promise.race([M.i18nReady, new Promise(ok=>setTimeout(ok, 6000))]).then(off, off); else off();
+  }
+  setTimeout(()=>{ if(M.curTab && window.__bootDone) window.__bootDone(); }, 1500);
+}
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot2); else boot2();
 })();

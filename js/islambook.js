@@ -1,10 +1,10 @@
 /* ===== موسوعة الأذكار: the adhkar the daily lists lacked, =====
-   islambook-data.js holds the texts. Here: (1) the missing items join the morning / evening / sleep / after-prayer lists
+   islambook-daily.js holds the daily additions, islambook-data.js (loaded when a page needs it) the rest. Here: (1) the missing items join the morning / evening / sleep / after-prayer lists
    (with their own counters, progress and favourites), (2) a section that opens every other category of the encyclopedia. */
 (function(){
 'use strict';
 const M = window.M, h = M.h, D = M.ADHKAR;
-if(!M.IBOOK || !M.IBOOK_DAILY || !D) return;
+if(!M.IBOOK_DAILY || !D) return;
 
 /* ---- 1. the daily lists ---- */
 (function(){
@@ -41,6 +41,7 @@ function card(cat, it, box){
 }
 
 M.openIslambookCat = function(i){
+  if(!M.IBOOK){ M.data('ibook').then(()=>M.openIslambookCat(i), ()=>M.toast('تعذّر التحميل. تحقّق من الاتصال بالإنترنت.')); return; }
   const cat = M.IBOOK[i]; if(!cat) return;
   M.openView({id:'ibook-' + cat[0], title:cat[1], build:b=>{
     const q = h('input.field', {type:'search', placeholder:'ابحث في هذا القسم…', 'aria-label':'بحث', oninput:()=>draw()});
@@ -56,12 +57,12 @@ M.openIslambookCat = function(i){
 };
 
 M.openIslambook = function(){
-  M.openView({id:'ibook', title:'موسوعة الأذكار', build:b=>{
+  M.openView({id:'ibook', title:'موسوعة الأذكار', build:b=>M.withData(b, 'ibook', ()=>{
     b.append(h('div.card.pad.small.muted', 'تتمة الأذكار والأدعية بمصادرها ودرجة كل حديث: ' + M.n(total()) + ' ذكرًا ودعاءً في ' + M.n(M.IBOOK.length) + ' قسمًا. أذكار الصباح والمساء والنوم وبعد الصلاة أُضيفت إلى قوائمها في تبويب «الأذكار».'));
     const l = h('div.list.card');
     M.IBOOK.forEach((c, i)=>l.append(M.item({icon:c[2], title:c[1], sub:M.cnt ? M.cnt(c[3].length, 'ذكر', false, 'ذكرًا') : M.n(c[3].length), onClick:()=>M.openIslambookCat(i), trail:M.ic('fwd')})));
     b.append(l);
-  }});
+  })});
 };
 
 /* the section, in the المزيد page with the other adhkar and supplications */

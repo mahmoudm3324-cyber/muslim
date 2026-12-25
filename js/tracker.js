@@ -104,9 +104,9 @@ M.openTracker = function(opts){
     tabs.style.margin = '4px 0 12px';
   }
   function paint(keepScroll){
-    const st = content.scrollTop; drawTabs(); content.innerHTML = '';
+    const st = view.body.scrollTop; drawTabs(); content.innerHTML = '';
     if(S.tab === 'prayers' && M.plogPanel){ M.plogPanel(content, paint); } else (S.tab === 'day' ? dayView : S.tab === 'week' ? weekView : statsView)(content);
-    if(keepScroll) view.body.scrollTop = view.body.scrollTop;
+    if(keepScroll) view.body.scrollTop = st;
   }
 
   /* day */

@@ -53,7 +53,7 @@ M.on('settings', k=>{ if(k === 'sideBar' || typeof k === 'object') railSync(); i
 
 /* ---- 2. pages as boards ---- */
 const PAGES = {tracker:'.trk-content', khatma:':scope > .col-flex', tatawwu:':scope', health:':scope > div:first-child', zakat2:'.zk2-body', calendar:':scope > div:first-child', friday:':scope', notifs:'.nfx-tab',
-  hajj:':scope', downloads:'.dlv', dreams:'.dr-box', quiz:'.qz', duas:'.dl-box', popups:'.pops', mushaf_editions:'.mf', tijan:':scope', settings:'.st-host', qada:':scope > div:first-child', challenges:':scope', wirdstats:':scope'};
+  hajj:':scope', downloads:'.dlv', dreams:'.dr-box', quiz:'.qz', duas:'.dl-box', popups:'.pops', mushaf_editions:'.mf', tijan:':scope', settings:'.st-host', challenges:':scope', wirdstats:':scope'};
 const LONE = /^view-settings-(cards|icon|heroimg|widgets|shortcuts)$/;   // pictures and lists that are dragged into order: one column
 function board(v){
   const id = v.id.replace(/^view-/, ''), b = v.querySelector('.view-body'); if(!b) return null;

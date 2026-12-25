@@ -71,7 +71,7 @@ M.openRuqya2 = function(){
   function init(){ loadErr = false; paint(); M.loadQuran().then(()=>{ ready = true; if(!view.closed) paint(); }).catch(()=>{ loadErr = true; if(!view.closed) paint(); }); }
 
   const gradeBadge = g=>h('span.rq-badge' + (g === SUNNA ? '.s' : '.u'), g);
-  const actions = (text, src)=>h('div.rq-bar', h('div.grow'), h('button.rq-ib', {'aria-label':'نسخ', onclick:()=>M.copy(text + '\n' + src)}, M.ic('copy')), h('button.rq-ib', {'aria-label':'مشاركة', onclick:()=>{ if(M.shareCard) M.shareCard(text, src); else M.share(text + '\n— ' + src); }}, M.ic('share')));
+  const actions = (text, src)=>h('div.rq-bar', h('div.grow'), h('button.rq-ib', {'aria-label':'نسخ', onclick:()=>M.copy(text + '\n' + src)}, M.ic('copy')), h('button.rq-ib', {'aria-label':'مشاركة', onclick:()=>{ M.share(text + '\n— ' + src); }}, M.ic('share')));
 
   /* ---- ayat ---- */
   function tAyat(el){
@@ -83,7 +83,7 @@ M.openRuqya2 = function(){
           h('div.rq-bar', h('button.rq-play', {onclick:()=>M.player.playRange(s, a, b, 1, 1)}, M.ic('play'), 'استمع'),
             h('button.rq-ib', {'aria-label':'افتح في المصحف', onclick:()=>M.openReader({sura:s, ayah:a})}, M.ic('quran')),
             h('button.rq-ib', {'aria-label':'نسخ', onclick:()=>M.copy(text + '\n' + ref)}, M.ic('copy')),
-            h('button.rq-ib', {'aria-label':'مشاركة', onclick:()=>{ if(M.shareCard) M.shareCard(text, ref); else M.share(text + '\n— ' + ref); }}, M.ic('share'))))));
+            h('button.rq-ib', {'aria-label':'مشاركة', onclick:()=>{ M.share(text + '\n— ' + ref); }}, M.ic('share'))))));
     });
     el.append(h('div.tiny.muted.rq-foot', 'التصنيف: «ثابت في السنة» أي ورد في الحديث ما يدل على الرقية أو الحفظ بها، و«مما ذكره أهل العلم» أي مما درج عليه العلماء في الرقية دون حديث مرفوع بتخصيصه.'));
   }

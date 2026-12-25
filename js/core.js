@@ -18,7 +18,7 @@ const M = window.M = window.M || {};
   if(window.visualViewport) visualViewport.addEventListener('resize', function(){ setTimeout(back, 60); });
   document.addEventListener('focusout', function(){ setTimeout(back, 120); });
 }catch(e){} })();
-M.VERSION = '6.5.0';
+M.VERSION = '6.6.0';
 M.$ = (s,r)=>(r||document).querySelector(s);
 M.$$ = (s,r)=>Array.from((r||document).querySelectorAll(s));
 
@@ -92,7 +92,7 @@ M.tabMem = function(k, d, v){ const all = M.store.get('tabMem', {}) || {}; if(v 
    Screens ask M.can(feature) and simply leave out what this platform cannot do, instead of showing switches that do nothing. */
 M.platform = window.isIOSApp ? 'ios' : (window.Android && typeof window.Android.scheduleAdhan === 'function') ? 'android' : 'web';
 M.CAPS = {
-  android:['widgets', 'appIcon', 'liveNotif', 'alarmRing', 'focusMode', 'keyStop', 'flipStop', 'volKeys', 'appLock', 'battery', 'exactAlarm', 'nativeHealth', 'quickTiles',
+  android:['widgets', 'curved', 'appIcon', 'liveNotif', 'alarmRing', 'focusMode', 'keyStop', 'flipStop', 'volKeys', 'appLock', 'battery', 'exactAlarm', 'nativeHealth', 'quickTiles',
            'nativeVideo', 'notifAction', 'downloads', 'bgAudio', 'longAdhan', 'speech', 'micTone', 'popupUnlock'],
   ios:['downloads', 'bgAudio', 'notifAction', 'speech', 'appIcon', 'appLock', 'siri'].concat(window.__iosCaps || []),   // + liveNotif, and alarmRing on iOS 26 (from the app)
   web:['speech']
@@ -463,5 +463,30 @@ M.share = async function(text){
   }catch(e){ if(e && e.name === 'AbortError') return; }
   M.copy(text);
 };
+/* ---------- big texts, loaded when their page needs them ----------
+   They are not part of the first load (it is what a visitor waits for): the page fetches them once it is idle, and a section opened
+   before that shows that it is loading, or a way to try again when there is no connection. */
+const DATA = {quiz:['quiz-data'], ibook:['islambook-data'], learn:['learn-data'], prophets:['v2-prophets-data-a', 'v2-prophets-data-b']};
+const jsP = {}, dataOK = {};
+M.loadJs = src=>jsP[src] = jsP[src] || new Promise((ok, no)=>{
+  const s = document.createElement('script'); s.src = src;
+  s.onload = ()=>ok(); s.onerror = ()=>{ delete jsP[src]; s.remove(); no(new Error('load ' + src)); };
+  document.head.append(s);
+});
+M.data = id=>Promise.all(DATA[id].map(f=>M.loadJs('js/' + f + '.js'))).then(()=>{ dataOK[id] = true; });
+M.withData = function(box, id, fn){
+  if(dataOK[id]) return fn();
+  const wait = h('div.data-wait', {role:'status'}); box.append(wait);
+  const go = ()=>{
+    wait.replaceChildren(h('i.spin'), h('div.small.muted', 'جارٍ التحميل…'));
+    M.data(id).then(()=>{ if(!wait.isConnected) return; wait.remove(); fn(); },   // the reader has left the page: nothing to fill
+      ()=>{ wait.replaceChildren(h('div.muted', 'تعذّر التحميل. تحقّق من الاتصال بالإنترنت.'), h('button.btn.tonal.sm', {onclick:go}, M.ic('refresh'), 'إعادة المحاولة')); });
+  };
+  go();
+};
+window.addEventListener('load', ()=>setTimeout(async ()=>{
+  const c = navigator.connection; if(c && c.saveData) return;
+  for(const id of Object.keys(DATA)) await M.data(id).catch(()=>{});
+}, 1200));
 M.isIOS = !!window.isIOSApp || /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 })();

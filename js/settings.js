@@ -112,8 +112,8 @@ const DEEP = [
   ['general', 'الاهتزاز', 'haptics vibration'], ['general', 'الصوت', 'sound effects']
 ];
 /* screens and single settings that only one platform supports (M.can in core.js): left out elsewhere */
-const NEED = {icon:'appIcon', alarm:'alarmRing', focus:'focusMode', live:'liveNotif'};
-const NEED_DEEP = {'إيقاف الأذان بزر الصوت':'keyStop', 'قفل التطبيق':'appLock'};
+const NEED = {widgets:'widgets', icon:'appIcon', alarm:'alarmRing', focus:'focusMode', live:'liveNotif'};
+const NEED_DEEP = {'الشاشة المنحنية الحواف':'curved', 'معدّل تحديث الشاشة':'curved', 'إيقاف الأذان بزر الصوت':'keyStop', 'قفل التطبيق':'appLock'};
 GROUPS.forEach(g=>{ g[3] = g[3].filter(r=>!NEED[r[4]] || M.can(NEED[r[4]])); });
 for(let i = DEEP.length - 1; i >= 0; i--){ const d = DEEP[i]; if((NEED[d[0]] && !M.can(NEED[d[0]])) || (NEED_DEEP[d[1]] && !M.can(NEED_DEEP[d[1]]))) DEEP.splice(i, 1); }
 const SCREEN_TITLE = {}; GROUPS.forEach(g=>g[3].forEach(r=>{ SCREEN_TITLE[r[4]] = r[2]; }));

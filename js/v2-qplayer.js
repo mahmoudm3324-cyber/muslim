@@ -53,7 +53,7 @@ function build(b, view){
     const i = list.indexOf(c.s), nx = list[i + d];
     if(nx) P.play(nx, 1); else M.toast(d > 0 ? 'هذه آخر سورة في القائمة' : 'هذه أول سورة في القائمة');
   }
-  function stepAyah(d){ if(!P.s) return; if(d > 0) P.next(); else P.prev(); }
+  function stepAyah(d){ if(!P.s) return M.toast('اختر سورة أولًا'); if(d > 0) P.next(); else P.prev(); }
   function togglePlay(){
     if(P.s) return P.toggle();
     const c = cur(); if(c){ if(!P.queue) P.queue = surahList(tab, rec(), '').map(s=>s.id); P.play(c.s, c.a || 1); }

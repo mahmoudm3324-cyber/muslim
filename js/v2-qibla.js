@@ -259,7 +259,7 @@ function openV2(startTab){
     RING.qibla(qd);
   };
   const paintMode = ()=>{
-    enableBtn.classList.toggle('hide', hasSensor || !noSensor);
+    enableBtn.classList.toggle('hide', hasSensor || !noSensor || (M.platform === 'web' && !navigator.maxTouchPoints));
     root.classList.toggle('qb-nosensor', noSensor);
     if(noSensor){
       status.replaceChildren(h('div', 'لا توجد بوصلة في هذا الجهاز'), h('div.qb-ss', 'وجّه الجهاز نحو ' + deg(qd) + ' من الشمال (' + cardinal(qd) + ')'));
@@ -402,7 +402,7 @@ function openV2(startTab){
   paintMode();
   raf = requestAnimationFrame(frame);
   sensor.start().then(r=>{ if(r === 'denied'){ noSensor = true; paintMode(); M.toast('لم يُمنح إذن مستشعر الاتجاه'); } });
-  setTimeout(()=>{ if(!gone && !sensor.got()){ noSensor = true; paintMode(); } }, 2500);
+  setTimeout(()=>{ if(!gone && !sensor.got()){ noSensor = true; paintMode(); } }, M.platform === 'web' && !navigator.maxTouchPoints ? 0 : 2500);
   subs.push(M.on('viewclose', ()=>{}) || (()=>{}));
   return view;
 }

@@ -20,7 +20,7 @@ const ORDER = ['j', 'o', 'q', 'm', 'x'];
 const load = ()=>{ const v = M.store.get('plog', {}); return v && typeof v === 'object' ? v : {}; };
 const keyOf = d=>typeof d === 'string' ? d : M.dkey(d);
 
-function lbl(k, date){ return k === 'dhuhr' && date && (typeof date === 'string' ? M.parseKey(date) : date).getDay() === 5 ? 'الجمعة' : NAME[k]; }
+function lbl(k, date){ return k === 'dhuhr' && date && (typeof date === 'string' ? M.parseKey(date) : date).getDay() === 5 ? M.jumua() : NAME[k]; }
 
 /* start of a prayer and the end of its time (next prayer; sunrise for fajr; next fajr for isha) */
 function windowOf(dateKey, k){

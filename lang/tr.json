@@ -6166,5 +6166,17 @@
  "استدر يمينًا درجة": "1° sağa dönün",
  "استدر يسارًا درجة": "1° sola dönün",
  "استدر يمينًا درجتان": "2° sağa dönün",
- "استدر يسارًا درجتان": "2° sola dönün"
+ "استدر يسارًا درجتان": "2° sola dönün",
+ "نسخة جديدة جاهزة": "Yeni sürüm hazır",
+ "تعذّر التحميل. تحقّق من الاتصال بالإنترنت.": "Yüklenemedi. İnternet bağlantınızı kontrol edin.",
+ "تحديث": "Güncelle",
+ "تعذّر تحديد موقعك. نعرض المساجد حول المدينة المختارة في مواقيت الصلاة.": "Konumunuz bulunamadı. Namaz vakitlerinde seçili şehrin çevresindeki camiler gösteriliyor.",
+ "اكتب الدعاء أولًا": "Önce duayı yazın",
+ "اكتب النص أولًا": "Önce metni yazın",
+ "اختر سورة أولًا": "Önce bir sure seçin",
+ "تعذّر تحديد موقعك. اسمح بالوصول إلى الموقع من إعدادات الجهاز أو المتصفح.": "Konumunuz bulunamadı. Cihaz veya tarayıcı ayarlarından konum iznini verin.",
+ "اكتب الاسم أولًا": "Önce adı yazın",
+ "الجُمعة": "Cuma",
+ "≈ صفحتان يوميًا": "≈ günde 2 sayfa",
+ "≈ صفحة يوميًا": "≈ günde 1 sayfa"
 }

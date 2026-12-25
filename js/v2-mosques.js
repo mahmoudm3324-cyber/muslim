@@ -102,7 +102,7 @@ function open(){
   M.openView({id:'mosques', title:'المساجد القريبة', nopad:true, build:(body, view)=>{ view.el.classList.add('mq-v');
     body.classList.add('mq-body');
     let rad = M.store.get('mosques:rad', 2000), pos = null, all = null, src = '', token = 0, sel = null, mapApi = null, shown = [];
-    const mapEl = h('div.mq-map'), card = h('div.mq-sel'), list = h('div.mq-list'), info = h('div.tiny.muted.mq-info'), chips = h('div.mq-chips'), locBtn = h('button.mq-loc', {'aria-label':'موقعي', onclick:()=>{ if(mapApi && pos) mapApi.center(pos); }}, M.ic('s:qibla'));
+    const mapEl = h('div.mq-map'), card = h('div.mq-sel'), list = h('div.mq-list'), info = h('div.tiny.muted.mq-info'), chips = h('div.mq-chips'), locBtn = h('button.mq-loc', {'aria-label':'موقعي', onclick:()=>{ if(mapApi && pos) mapApi.center(pos); locate(); }}, M.ic('s:qibla'));
     const stage = h('div.mq-stage', mapEl, h('div.mq-over', chips, locBtn), card);
     const drawChips = ()=>{
       chips.replaceChildren();
@@ -213,6 +213,11 @@ function open(){
         list.replaceChildren(h('div.card.pad.mq-err', navigator.onLine ? 'تعذّر جلب القائمة الآن. حاول لاحقًا.' : 'يلزم اتصال بالإنترنت للبحث عن المساجد.', h('button.btn.tonal.sm', {onclick:()=>fetchFor(p)}, 'إعادة المحاولة')));
       }
     }
+    /* «موقعي»: asks for the place again (it may have been refused, or the reader moved) */
+    async function locate(){
+      try{ const g = await quickFix(); if(!pos || dist(pos.lat, pos.lng, g.lat, g.lng) > 0.15){ pos = g; all = null; sel = null; fetchFor(pos); } else pos = g; if(mapApi) mapApi.center(pos); }
+      catch(e){ M.toast('تعذّر تحديد موقعك. اسمح بالوصول إلى الموقع من إعدادات الجهاز أو المتصفح.'); }
+    }
     async function start(){
       const sv = M.cfg.loc;
       if(sv && isFinite(sv.lat)){ pos = {lat:sv.lat, lng:sv.lng}; initMap(); fetchFor(pos); }
@@ -222,7 +227,8 @@ function open(){
         if(!pos || dist(pos.lat, pos.lng, g.lat, g.lng) > 0.15){ pos = g; all = null; sel = null; if(mapApi) mapApi.center(pos); initMap(); fetchFor(pos); }
         else { pos = g; paint(); }
       }catch(e){
-        if(!pos) list.replaceChildren(h('div.card.pad.mq-err', 'تعذّر تحديد موقعك. فعّل الموقع أو حدّده من إعدادات الصلاة.', h('button.btn.tonal.sm', {onclick:start}, 'إعادة المحاولة')));
+        /* no fix and no saved place: the city the prayer times are using, with a word about it */
+        if(!pos){ const c = M.location(); pos = {lat:c.lat, lng:c.lng}; initMap(); fetchFor(pos); M.toast('تعذّر تحديد موقعك. نعرض المساجد حول المدينة المختارة في مواقيت الصلاة.', 4200); }
       }
     }
     drawChips();

@@ -1,44 +1,109 @@
-const V='muslim-6.5.0-1290';
-// install: keep the page and everything it loads (read from index.html itself, so the list never goes stale) for offline use
-self.addEventListener('install',e=>{e.waitUntil((async()=>{
-  try{
-    const c=await caches.open(V), r=await fetch('index.html',{cache:'no-cache'}); if(!r.ok) return;
-    const html=await r.clone().text(); await c.put('index.html',r);
-    const urls=[...html.matchAll(/(?:src|href)="((?:js|css)\/[^"?#]+)"/g)].map(m=>m[1]);
-    await Promise.all(urls.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})));
-  }catch(err){}
-  await self.skipWaiting();
-})());});
-// activate: fonts, pictures and sounds of the previous version are carried over (they rarely change), then the old cache goes
-self.addEventListener('activate',e=>{e.waitUntil((async()=>{
-  const old=(await caches.keys()).filter(k=>k.startsWith('muslim-')&&k!==V);
-  if(old.length){
-    const cur=await caches.open(V);
-    for(const k of old){
-      try{
-        const prev=await caches.open(k);
-        for(const req of await prev.keys()){
-          if(/\/(fonts|img|audio)\//.test(new URL(req.url).pathname)&&!(await cur.match(req))){ const res=await prev.match(req); if(res) await cur.put(req,res); }
-        }
-      }catch(err){}
-      await caches.delete(k);
-    }
+/* ===== The website on the device: opens at once, works without internet, and never mixes two versions =====
+   CODE  = what the page loads to start; FILES = everything else (pictures, sounds, fonts, texts). Each file is listed with a short
+   form of git's own hash of it (sha1 of "blob <size>\0" + bytes), written by tools-scripts/sync_release.py: a file is taken from the
+   device while its hash is the one expected, so nothing is asked for twice and an old copy can never be served as a new one.
+   A new version is prepared beside the running one, complete or not at all, and waits until it is let in (js/web-update.js). */
+const V='muslim-6.6.0-1291';
+const CODE={"index.html":"8631d1ef850d","js/errlog.js":"3d8e424cfb9d","css/base.css":"6477f997132f","css/glass.css":"225b7984b100","css/material.css":"1a1f73c71895","css/screens.css":"86620ebc00d1","css/reader.css":"b455832fc4dd","css/v2-sunnah.css":"59c66e50443c","css/v2-prophets.css":"6bb225cb2ba3","css/v2-tajweed.css":"b160ce99f2a9","css/v2-adhkar2.css":"290cb52be329","css/v2-zakat.css":"caaebf885feb","css/v2-moon.css":"2859da769f45","css/v2-occasions.css":"00eedc7914aa","css/v2-mosques.css":"4e1053bbcb43","css/v2-cards.css":"a39bb75a2a1e","css/v2-hifz.css":"d0c68c649f43","css/v2-ruqya2.css":"ad08500b57b8","css/v2-qibla.css":"7074c0a44aa0","css/v2-qplayer.css":"0987e9100ee4","css/v2-navbar.css":"2da9cbc89448","css/v2-mushaf.css":"20cb0aa40dfc","css/v2-onboard.css":"f3e95b032af1","css/v2-extras.css":"cd9ae1242716","css/v2-cal.css":"16804d3d9d39","css/v2-system.css":"2490b165033f","css/v2-library.css":"98fc1bf39446","css/v2-popup.css":"6d5d95902f1c","css/v2-tasmee2.css":"a91abeb4f341","css/v2-a11y.css":"c0761124d418","css/v47-tokens.css":"bc81ef6b0fa8","css/v3-design.css":"7bdd8ff8686b","css/v47-contrast.css":"3f78580ff9dd","css/v48-smart.css":"e60406a7f649","css/v49-sky.css":"8268f625c4f7","css/v50.css":"c136ef94b26c","css/v51-redesign.css":"7333fe6b8827","css/v64.css":"9e1330a62b44","css/v65.css":"572ecf88acab","css/v66.css":"225bc34ecaf9","js/vendor/adhan.min.js":"0036e7bca54d","js/core.js":"fe01675b3382","js/v2-weblock.js":"2e2c57a82018","js/i18n.js":"2bb490eec5e4","js/share.js":"e00a0e03f3cf","js/icons.js":"5d36c268a4d2","js/icons-huge.js":"4830e6c99b18","js/data.js":"39c8de1d238a","js/v2-reciters.js":"ee6c2033ff6c","js/theme.js":"afeddba135b2","js/adhkar-data.js":"800aceb923bc","js/content-data.js":"2c6825b3388b","js/quran.js":"317a1f1e41de","js/qcf.js":"2efbc1efdd19","js/reader.js":"8f69d8452fb9","js/downloads.js":"d886f6055391","js/prayer.js":"1bf3fc5ffc57","js/adhkar.js":"fde6c73121f3","js/tasbih.js":"456b69f9e824","js/tracker.js":"2a4a05dbb027","js/calendar.js":"5c7c235c2d45","js/more.js":"bcfb7ef3e7c5","js/ramadan.js":"bac9a95316c4","js/kids.js":"975e1bb64cb8","js/kids-learn.js":"7a3d2fa882d6","js/extras.js":"40c1e52e1458","js/sounds.js":"59fe5bd76321","js/adhan-dl.js":"dd8c9f1e2cff","js/notifs.js":"53e4377986ea","js/mosque-bgs.js":"ccb3be5261e8","js/settings2.js":"70e7a60be630","js/settings.js":"a12ffb157e07","js/library-data.js":"057320541daa","js/library.js":"59548591900b","js/quiz.js":"b60729ed6c6c","js/sections.js":"128b02e8a6b2","js/podcasts.js":"2aebd1aad4d4","js/quran2.js":"d503c5d350df","js/v2-sunnah.js":"f66cb74e852e","js/v2-prophets-videos.js":"3c4aaaaff886","js/v2-prophets.js":"1f446199ef51","js/v2-tajweed.js":"ad58f964b87f","js/v2-adhkar2.js":"c1fa58e29e25","js/v2-zakat.js":"265ff41e8441","js/v2-cards.js":"a1b82e4df06b","js/v2-hifz.js":"c25b65f360c3","js/v2-ruqya2.js":"bae3715104c5","js/v2-qibla.js":"6522f73fa5fe","js/v2-qplayer.js":"cd7640cbe4ae","js/v2-mosques.js":"ef73c6e5bce4","js/v2-dst.js":"b707522cc608","js/v2-system.js":"31d01ec0063b","js/v2-plog.js":"11c0215a01d8","js/v2-health.js":"57c17ccedf85","js/v2-travel.js":"af1a51474def","js/v2-unify.js":"3f7463650ce3","js/v2-dedupe.js":"6a1c82b2f7b7","js/v2-navbar.js":"84268a78b166","js/v2-mushaf.js":"062fdd4af8db","js/v2-onboard.js":"071aac1c3652","js/v2-extras.js":"61042f271c96","js/v2-imgmenu.js":"dc45f3c16042","js/v2-sounds.js":"28b67dfea2bf","js/v2-library.js":"00a87c6d561a","js/islambook-daily.js":"26e53e532861","js/islambook.js":"4eb589f29bcc","js/hal-data.js":"a3f2259ab32c","js/hal.js":"844accc019be","js/dreams.js":"cfaaa408ccb5","js/v3-tour.js":"0c3c16525ce1","js/v2-voice.js":"bad44992e9d4","js/v2-qasr.js":"3f4fe0a83958","js/v2-tasmee.js":"15ac168a0271","js/moon.js":"fce1a85f9286","js/v2-moon.js":"15cef174fd00","js/v2-occasions.js":"852327ee7b22","js/main.js":"de73d7fe5b53","js/v2-webpush.js":"b5a99dc0c8b2","js/v2-popup.js":"081df67e807c","js/v2-wnow.js":"29ccae67a680","js/ideas.js":"f747721b3d2e","js/v63.js":"421497021ae1","js/nowplaying.js":"5872a3177810","js/glass.js":"5146a9c7a161","js/v44-float.js":"2cc826f4f790","js/v45-challenges.js":"eb4438f22e7a","js/v46-wide.js":"f85c96fb1c9f","js/v461-apple.js":"ab747d24f1e6","js/v462-wdesign.js":"dc50771df732","js/v48-smart.js":"9a34a7cd7d5c","js/v50-cards.js":"450a57e210d1","js/v50-realsky.js":"c16f23fe0449","js/v49-sky.js":"c98e7c233dc9","js/v2-polish.js":"093834ba3bbf","js/v2-native.js":"f4b623ad7461","js/v51-redesign.js":"e30c8da06d03","js/v64-home.js":"5dbf02830f8e","js/v65-wide.js":"d11a6edf431b","js/web-back.js":"78a6582a66a4","js/web-update.js":"c831d943f7b8","js/quiz-data.js":"a5c1a9905f7b","js/islambook-data.js":"00106db267f2","js/learn-data.js":"9199df9e226e","js/v2-prophets-data-a.js":"7035391019e2","js/v2-prophets-data-b.js":"df1cefe48073","manifest.webmanifest":"d20217f533cb","img/splash.webp":"ac376fe42e8b","img/icon-192.png":"28bc63714ba2","img/hero/4.webp":"63165cc6f7e6","img/dua-mask.png":"3cf7e8af8e69","data/ayahs.json":"5d215735b27a","data/meta.json":"901c6c1235ef","fonts/NotoNaskhArabicUI-Regular.woff2":"e1286db15c19","fonts/NotoNaskhArabicUI-Bold.woff2":"d6dbe3ecdb27","fonts/noto-sans-arabic-digits.woff2":"571c97d883cf","fonts/readex-pro-latin-wght-normal.woff2":"e47aec589c02","fonts/readex-pro-arabic-wght-normal.woff2":"09e4d826eaeb","fonts/amiri-quran-arabic-400-normal.woff2":"e8b4b25708dd"};
+const FILES={"audio/ad_abdulbasit.mp3":"cb7d2dc87bfe","audio/ad_abdulbasit_fajr.mp3":"8a9df4589247","audio/ad_arkani.mp3":"e1789639333e","audio/ad_dosari.mp3":"4f50c0715245","audio/ad_makkah.mp3":"9395ff43e2c2","audio/ad_malki.mp3":"eafcfc5d5118","audio/ad_menshawy.mp3":"a99189975dec","audio/ad_mishary.mp3":"38d94d35fc74","audio/ad_mishary_fajr.mp3":"6d9b73c53d82","audio/ad_nuyne.mp3":"13e1a40eec1a","audio/ad_qatami.mp3":"0ec9c0736b0a","audio/ad_refat.mp3":"4b485488a3e2","audio/dur.json":"c68dd63ac3dd","audio/pre_asr.mp3":"89d9afbac21d","audio/pre_dhuhr.mp3":"d81d50bad67e","audio/pre_fajr.mp3":"4f5e82311569","audio/pre_fajr2.mp3":"e305a1b84433","audio/pre_hayya1.mp3":"28fab7cc77e7","audio/pre_hayya2.mp3":"11d11ac1fe61","audio/pre_hayya3.mp3":"75168b0f2eac","audio/pre_isha.mp3":"d03a356b53dd","audio/pre_jumua.mp3":"82e94cddb3d7","audio/pre_maghrib.mp3":"f23fbdbc1447","audio/pre_sallayt_f.mp3":"9c935df019e9","audio/pre_sallayt_m.mp3":"2564dd7f0d07","audio/pre_tansa_f.mp3":"c8765ec331d2","audio/pre_tansa_m.mp3":"cb21b05d4489","audio/r_ahabb.mp3":"207148bed569","audio/r_dhikr1.mp3":"6f34fb0abe5d","audio/r_dhikr2.mp3":"eac642c2f49c","audio/r_evening.mp3":"db4a7b219b72","audio/r_evening2.mp3":"3422bee604a9","audio/r_hasbuna.mp3":"333f15b81400","audio/r_istighfar1.mp3":"01bb409f654e","audio/r_istighfar2.mp3":"9b2e73748562","audio/r_kaffara.mp3":"c3b460236010","audio/r_karb.mp3":"209e07c1e7cd","audio/r_mon1.mp3":"cac97428eed3","audio/r_mon2.mp3":"a27af8a33c35","audio/r_morning.mp3":"ceb072da6e47","audio/r_qiyam1.mp3":"93dd656b5f30","audio/r_qiyam2.mp3":"be2f9e9c94fb","audio/r_salawat1.mp3":"7d380b3b22cd","audio/r_salawat10.mp3":"49b26d3f8363","audio/r_salawat2.mp3":"2dc856d83f58","audio/r_salawat3.mp3":"cd269f74e6f6","audio/r_salawat4.mp3":"0213cc35d28a","audio/r_salawat5.mp3":"d1f57f99bee9","audio/r_salawat6.mp3":"59a866ebc0a5","audio/r_salawat7.mp3":"d23626da51dd","audio/r_salawat8.mp3":"f18ea1b42f59","audio/r_salawat9.mp3":"f9194852e627","audio/r_subhan.mp3":"6d43b8f640e9","audio/r_subhanbi.mp3":"c7ce5e9aa990","audio/r_tahlil.mp3":"57fe32b6a805","audio/r_tahlil2.mp3":"c224724d4a6d","audio/r_tahlil3.mp3":"207f37d6581d","audio/r_tasbih1.mp3":"9a75d4bd8168","audio/r_tasbih2.mp3":"3da75c379fa9","audio/r_tawakkul.mp3":"90ff1fb9f5d2","audio/r_thu1.mp3":"a0b1ae8789fe","audio/r_thu2.mp3":"7d0c936155e4","audio/t_adhkar.mp3":"4ddf4ab1246f","audio/t_sada.mp3":"6a0682766b84","audio/t_safa.mp3":"a40e8ffe10b5","audio/tk_abdulbasit.mp3":"58a68617cf4f","audio/tk_arkani.mp3":"617c9840b533","audio/tk_makkah.mp3":"db27513fd10e","audio/tk_menshawy.mp3":"3bd7813f9823","audio/tk_mishary.mp3":"a9332ad9742c","audio/tk_qatami.mp3":"79a14d1f2db3","css/leaflet.css":"ea44bfcbff1f","data/adhkar-audio.json":"fa57ecf1ed1b","data/bismillah.json":"3ff20e1d8c78","data/kids-videos.json":"29b604a0470e","data/loved-duas.json":"145f949b4c8e","data/pg.json":"c187cc1091ad","data/qcf-ed.json":"7ad60c8baccc","data/qcf.json":"4aa8edd7ab9c","data/rec_islam_sobhi.json":"d94343595b38","data/tr_bn.json":"755d5339a631","data/tr_en.json":"95b690402ac6","data/tr_es.json":"5af280357d22","data/tr_fr.json":"cf86d644ea70","data/tr_id.json":"56e48fe15d2a","data/tr_ru.json":"451a7b208cd9","data/tr_sv.json":"ad4abcc64dc5","data/tr_tr.json":"cd96327c5b12","data/tr_ur.json":"150cceaf01c5","data/tr_zh.json":"97ee548ba276","data/translit.json":"ad97013b631f","fonts/ArefRuqaa-Bold.woff2":"f8a38fd7af96","fonts/el-messiri-arabic-600-normal.woff2":"8b17c43e64f5","fonts/el-messiri-arabic-700-normal.woff2":"f8bbb8145c91","fonts/noto-sans-arabic-arabic-wght-normal.woff2":"c80ecec81070","fonts/rakkas-arabic-400-normal.woff2":"a9a420382166","fonts/reem-kufi-arabic-500-normal.woff2":"eb72f3af2975","fonts/reem-kufi-arabic-700-normal.woff2":"f253e537b37a","img/apple-touch-icon.png":"44a96af178b2","img/banners/black.webp":"8d0472470c4f","img/banners/blue.webp":"068cd8783ead","img/banners/gold.webp":"5ad7b569eac6","img/banners/green.webp":"a5135577bcdb","img/banners/maroon.webp":"d7028fddf9c7","img/banners/mint.webp":"31409d95ccbc","img/banners/wine.webp":"ad15017b056a","img/bg/bg1.jpg":"ceaa64b831d6","img/bg/bg10.jpg":"64838c5e0987","img/bg/bg11.jpg":"d685495c458d","img/bg/bg12.jpg":"09bf4a8f7cde","img/bg/bg13.jpg":"f62954d6ee70","img/bg/bg14.jpg":"cf96e173d5a7","img/bg/bg15.jpg":"c3a033b1176d","img/bg/bg16.jpg":"b3b5334e1568","img/bg/bg17.jpg":"934081e97529","img/bg/bg18.jpg":"11fdada2e2a4","img/bg/bg19.jpg":"c99f362fe8c7","img/bg/bg2.jpg":"12755c09788f","img/bg/bg20.jpg":"92e2dfb89e9b","img/bg/bg21.jpg":"6fd90b203166","img/bg/bg22.jpg":"75886cb7d8b5","img/bg/bg23.jpg":"fd2ac4380116","img/bg/bg24.jpg":"b75b2f8e76c8","img/bg/bg25.jpg":"21660a603aec","img/bg/bg26.jpg":"a0fcf5d446a5","img/bg/bg27.jpg":"baf0168f0247","img/bg/bg28.jpg":"31c2ec2e2ff0","img/bg/bg29.jpg":"675e0d9f9d49","img/bg/bg3.jpg":"6b10b2805e9d","img/bg/bg30.jpg":"e45fdd36c661","img/bg/bg31.jpg":"1f569ec36c94","img/bg/bg32.jpg":"4c026e36fe24","img/bg/bg33.jpg":"ff32c5c6d5f5","img/bg/bg34.jpg":"4bf0b43951ac","img/bg/bg4.jpg":"b81e07a01155","img/bg/bg5.jpg":"12d6f7e7f3e5","img/bg/bg6.jpg":"cfd1aa0f53f9","img/bg/bg7.jpg":"f0835ff8b122","img/bg/bg8.jpg":"cc42596515b1","img/bg/bg9.jpg":"2d059f13506b","img/bg/bg9.mp4":"34ba53196519","img/bg/t1.jpg":"f396a5ef98e6","img/bg/t10.jpg":"23cb74e1bda1","img/bg/t11.jpg":"ef85d88e2793","img/bg/t12.jpg":"9fc16dac0ab4","img/bg/t13.jpg":"21ce15d77366","img/bg/t14.jpg":"18437d3f290b","img/bg/t15.jpg":"ad201d591eb0","img/bg/t16.jpg":"612d85f718a8","img/bg/t17.jpg":"241c6a269125","img/bg/t18.jpg":"0e89da835247","img/bg/t19.jpg":"88ac6585777a","img/bg/t2.jpg":"61b8fb26311f","img/bg/t20.jpg":"0a158649009d","img/bg/t21.jpg":"ecd3d0ada7b3","img/bg/t22.jpg":"6ff372380b40","img/bg/t23.jpg":"928b48b8f8de","img/bg/t24.jpg":"63302a022509","img/bg/t25.jpg":"76934e0d3427","img/bg/t26.jpg":"410f32d1c958","img/bg/t27.jpg":"189daf4fc168","img/bg/t28.jpg":"02866333e5cf","img/bg/t29.jpg":"9a95dc57a994","img/bg/t3.jpg":"ebfdffc39974","img/bg/t30.jpg":"b0bd66024225","img/bg/t31.jpg":"2834be8e7199","img/bg/t32.jpg":"41cc98ec1bb2","img/bg/t33.jpg":"7ba471938ae2","img/bg/t34.jpg":"cb06769c8f40","img/bg/t4.jpg":"77302139f4cd","img/bg/t5.jpg":"fd59e375e661","img/bg/t6.jpg":"22de736a8b26","img/bg/t7.jpg":"7f454fc76d85","img/bg/t8.jpg":"f708a11b2bb7","img/bg/t9.jpg":"3648df3ccb8e","img/bubble-icon.png":"d9221aaf156b","img/frames/black.png":"9ff47c103e17","img/frames/blue.png":"8b7d1abf6dda","img/frames/c_black.png":"cea1d67b3404","img/frames/c_blue.png":"7a9161c93fa3","img/frames/c_gold.png":"6ea980be3677","img/frames/c_green.png":"f5714212b009","img/frames/c_ink.png":"f42403b6ac4d","img/frames/c_maroon.png":"423df4f569cb","img/frames/c_mint.png":"078418231ef2","img/frames/c_red.png":"607f2b01171b","img/frames/gold.png":"57f32c0f40a1","img/frames/green.png":"25c7ef6a0e88","img/frames/maroon.png":"d013287b3cdb","img/frames/mint.png":"2b369cf6d674","img/frames/red.png":"edf5e4025352","img/hero/1.webp":"13a9d5e4f6df","img/hero/10.webp":"89f922af66aa","img/hero/11.webp":"59854705e844","img/hero/12.webp":"66a089ce1141","img/hero/13.webp":"e3957d071a49","img/hero/14.webp":"d5246fdbef9d","img/hero/15.webp":"e005f511b8d7","img/hero/16.webp":"624eab837a2a","img/hero/17.webp":"dcbdacea54cf","img/hero/18.webp":"afcdcf3e673b","img/hero/19.webp":"55615d912640","img/hero/2.webp":"6497acf331c6","img/hero/20.webp":"d2c55086dfd5","img/hero/21.webp":"0fa30d11600d","img/hero/22.webp":"1053837b4e96","img/hero/23.webp":"3f0b26e2b18a","img/hero/24.webp":"6045a82e58d5","img/hero/25.webp":"1208283399c4","img/hero/26.webp":"4258ce49049a","img/hero/27.webp":"154f0566c8f7","img/hero/28.webp":"df3168738099","img/hero/29.webp":"392ffa862bde","img/hero/3.webp":"24e26c132a2b","img/hero/30.webp":"baa50cfe83c2","img/hero/31.webp":"a63d3a074d71","img/hero/32.webp":"f1a7afa5f4d8","img/hero/33.webp":"11db8ae6763c","img/hero/34.webp":"8e254060cb00","img/hero/5.webp":"7abaca74170c","img/hero/6.webp":"f0b6e614f21b","img/hero/7.webp":"8157f10f1842","img/hero/8.webp":"1a20062cdb02","img/hero/9.webp":"604344a320a6","img/hero/t1.webp":"a9f9710e994c","img/hero/t10.webp":"b52de31d3ab1","img/hero/t11.webp":"6be6182dfa26","img/hero/t12.webp":"7a07637f9465","img/hero/t13.webp":"d624f97ff586","img/hero/t14.webp":"97fd6cae72a0","img/hero/t15.webp":"2602842cac1a","img/hero/t16.webp":"680984359ed5","img/hero/t17.webp":"56f6a53a818e","img/hero/t18.webp":"54ba3648113e","img/hero/t19.webp":"25e9c2f049e7","img/hero/t2.webp":"902342b7e420","img/hero/t20.webp":"288ed1a6aee6","img/hero/t21.webp":"0d74fa9e83dc","img/hero/t22.webp":"2925030fe15c","img/hero/t23.webp":"112471bf910f","img/hero/t24.webp":"956fcde1b933","img/hero/t25.webp":"a2607af2c113","img/hero/t26.webp":"7131ec69a4e8","img/hero/t27.webp":"3a524cbe6eec","img/hero/t28.webp":"c351193f1134","img/hero/t29.webp":"7a22a2e08561","img/hero/t3.webp":"1b96ce0979e7","img/hero/t30.webp":"c183ff7c93a3","img/hero/t31.webp":"aec3ce204949","img/hero/t32.webp":"71a0dd2109e3","img/hero/t33.webp":"e64e3222e621","img/hero/t34.webp":"2f5c3c585166","img/hero/t4.webp":"4e82d533a4fa","img/hero/t5.webp":"a6ce7f25ef50","img/hero/t6.webp":"998d6bf4fb4c","img/hero/t7.webp":"34296c6cf36e","img/hero/t8.webp":"6eb5a7bb2e1a","img/hero/t9.webp":"88eb75da6626","img/icon-512.png":"aaba24bf9085","img/icon-maskable-512.png":"c51f71c4000f","img/icons/1.jpg":"30d012c52206","img/icons/10.jpg":"f646bd0898a7","img/icons/11.jpg":"3a5b60cf17b1","img/icons/12.jpg":"38d0912e5360","img/icons/13.jpg":"63770feeeee9","img/icons/14.jpg":"695cb7f58201","img/icons/2.jpg":"1f0eed0ede48","img/icons/3.jpg":"aae02f7f7bd0","img/icons/4.jpg":"835e863c2368","img/icons/5.jpg":"f97a7e3583a0","img/icons/6.jpg":"40b5f26f7ba9","img/icons/7.jpg":"ca63161fdffe","img/icons/8.jpg":"c7e25709cbf6","img/icons/9.jpg":"cb2a47cd04b7","img/kids-mask.png":"03eb9f8447e4","img/live/v1.jpg":"c8b41d22e6a8","img/live/v1.mp4":"32a045dfb844","img/live/v2.jpg":"c4eb0aa8061a","img/live/v2.mp4":"3618f9bffa1b","img/live/v3.jpg":"6611a2723408","img/live/v3.mp4":"cf46ee249142","img/live/v4.jpg":"73411dae025e","img/live/v4.mp4":"1d84aa0f66f9","img/live/v5.jpg":"012b81192440","img/live/v5.mp4":"31184ba6ea9e","img/live/v6.jpg":"0b44edb4a6a3","img/live/v6.mp4":"4545aaed9769","img/live/v7.jpg":"2edac23d15c9","img/live/v7.mp4":"208cb5e7dbd8","img/live/v8.jpg":"b564cde84277","img/live/v8.mp4":"2de3efb3098f","img/moon.jpg":"86493f8b14ae","img/pasr-mask.png":"a513c89db8f0","img/pdhuhr-mask.png":"26c45a4332e4","img/pfajr-mask.png":"45856a45e0b6","img/pisha-mask.png":"cb5883f679f0","img/pmaghrib-mask.png":"606057ccd4c4","img/psunrise-mask.png":"364fe3ec2d4e","img/qibla-mask.png":"59328b1def9e","img/quiz-mask.png":"ec5201f02614","img/wprev/all.png":"36a995e1a7f3","img/wprev/ayah.png":"79f43676f768","img/wprev/azkarpro.png":"12d384296ea2","img/wprev/azkarpro_b.png":"bcfdb964111b","img/wprev/cal.png":"aa7986f1c5f9","img/wprev/countdown.png":"1d9aadb3d43c","img/wprev/countdown_b.png":"c7eac8a6642b","img/wprev/counter2.png":"6b66d4a69943","img/wprev/counter2_b.png":"a5f6e0e18e30","img/wprev/custom.png":"502ae04be8ea","img/wprev/custom_b.png":"3deb1b2bf7d7","img/wprev/date.png":"755f96ddf5d0","img/wprev/day.png":"a106b03e23b9","img/wprev/day_b.png":"07b0ff19986d","img/wprev/dhikr.png":"f3e52d57fb6c","img/wprev/grid.png":"c2734744a286","img/wprev/grid_b.png":"4e14f2e14f03","img/wprev/hq.png":"f441956dd0e0","img/wprev/hq_b.png":"f279c2021ef8","img/wprev/khatma.png":"4caac9b01874","img/wprev/khatma_b.png":"88cbad5bb85c","img/wprev/list.png":"0a4c6770c6d6","img/wprev/month.png":"0fe34826358b","img/wprev/month_b.png":"44a61379b694","img/wprev/moon.png":"138bc8824231","img/wprev/moon_b.png":"e4d5a85504cc","img/wprev/next2.png":"b0eb4f9f7567","img/wprev/next2_b.png":"d4a12399a623","img/wprev/pair.png":"7ccaed37e7d7","img/wprev/pair_b.png":"6b9b4a21de88","img/wprev/pcal.png":"e9ea8cb13b70","img/wprev/pcal_b.png":"37b69563b25b","img/wprev/prayer.png":"11aa3ecd6205","img/wprev/progress.png":"07b0ff19986d","img/wprev/progress_b.png":"aa8d0e8e3d58","img/wprev/qayah.png":"4eea06a53e1f","img/wprev/qayah_b.png":"e46d49e6b788","img/wprev/qazkar.png":"7cdb10fb5686","img/wprev/qazkar_b.png":"4c9bc1046101","img/wprev/qhadith.png":"4ecb60db928f","img/wprev/qhadith_b.png":"a81672720912","img/wprev/ring.png":"b983a72271c9","img/wprev/rows.png":"1513f12bb94c","img/wprev/rows_b.png":"314da4f2afff","img/wprev/simple.png":"e12e2398e085","img/wprev/simple_b.png":"90e12f476e7c","img/wprev/strip.png":"9f6a5f6ef62a","img/wprev/strip_b.png":"27b3daf3176c","img/wprev/table.png":"c9f563f7801b","img/wprev/table_b.png":"9c2fa0099c3d","img/wprev/tasbih.png":"fdf23947b5dc","js/dreams-data.js":"ee4c4e606a5b","js/qasr-worker.js":"0f240e60837e","js/vendor/hls.min.js":"161cb34c0b28","js/vendor/leaflet.min.js":"a3bf693d0fca","lang/de.json":"d63a3321f54b","lang/en.json":"694959582fc4","lang/es.json":"0dce27f4dfa7","lang/fr.json":"b1f91f4730ca","lang/tr.json":"a64385e642e1"};
+const KEEP='muslim-files';   // the other files outlive a version: only the ones that changed are fetched again
+
+const root=new URL('./',self.location).pathname;
+const pathOf=u=>{const p=decodeURIComponent(new URL(u,self.location).pathname);return p.startsWith(root)?(p.slice(root.length)||'index.html'):null;};
+async function hashOf(buf){
+  const head=new TextEncoder().encode('blob '+buf.byteLength+'\0'),all=new Uint8Array(head.length+buf.byteLength);all.set(head);all.set(new Uint8Array(buf),head.length);
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-1',all))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12);
+}
+// the answer to keep: the same bytes with their hash beside them, or null when they are not the expected file
+async function sealed(res,want){
+  if(!res||res.status!==200)return null;
+  if(res.headers.get('x-h')===want)return res;
+  const buf=await res.arrayBuffer();if(await hashOf(buf)!==want)return null;
+  return new Response(buf,{headers:{'Content-Type':res.headers.get('Content-Type')||'application/octet-stream','Content-Length':String(buf.byteLength),'x-h':want}});
+}
+// from the network: the browser's own copy will do when it is the right one, else past every cache on the way
+async function fresh(path,want){
+  for(const cache of ['default','reload']){
+    const r=await sealed(await fetch(new Request(path,{cache})),want);if(r)return r;
   }
+  return null;
+}
+
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+  const mine=await caches.open(V),keep=await caches.open(KEEP),olds=[];
+  for(const k of await caches.keys())if(k.startsWith('muslim-')&&k!==V)olds.push(await caches.open(k));
+  const have=async(path,want)=>{for(const c of olds){const r=await c.match(path);if(r){const s=await sealed(r,want).catch(()=>null);if(s)return s;}}return null;};
+  const todo=Object.keys(CODE).map(p=>[p,CODE[p],mine]);
+  // the interface language in use comes along, so that it is there at the first launch of this version
+  for(const p of Object.keys(FILES))if(p.startsWith('lang/'))for(const c of olds)if(await c.match(p)){todo.push([p,FILES[p],keep]);break;}
+  const work=async()=>{for(let t;(t=todo.shift());){
+    const [p,want,to]=t,r=await have(p,want)||await fresh(p,want);
+    if(!r)throw new Error('not the expected file: '+p);
+    await to.put(p,r);
+  }};
+  await Promise.all(Array.from({length:6},work));
+})()));
+
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+  const keep=await caches.open(KEEP);
+  for(const k of await caches.keys()){
+    if(!k.startsWith('muslim-')||k===V||k===KEEP)continue;
+    // versions before 6.6 kept pictures, sounds and fonts in their own cache: the ones that are still right stay
+    try{
+      const old=await caches.open(k);
+      for(const q of await old.keys()){const p=pathOf(q.url);if(!p)continue;
+        if(p.startsWith('qcf/')){await (await caches.open('qcf4-fonts-v1')).put(q,await old.match(q));continue;}   // the Mushaf page fonts: js/qcf.js keeps them itself
+        if(FILES[p]&&!(await keep.match(p))){const s=await sealed(await old.match(q),FILES[p]).catch(()=>null);if(s)await keep.put(p,s);}}
+    }catch(err){}
+    await caches.delete(k);
+  }
+  for(const q of await keep.keys()){const p=pathOf(q.url);if(!p||!FILES[p])await keep.delete(q);}
   await self.clients.claim();
-})());});
-// fetch: cached copy first, refreshed in the background. Partial requests (audio seeking) and downloaded recitations (/dl/) go straight to the network
+})()));
+
+// a waiting version is never let in while a page is being opened: under load the browser could be left with an empty page. It comes in with
+// «تحديث» (js/web-update.js), or by itself once every window of the site is closed
+async function page(e){
+  return await (await caches.open(V)).match('index.html')||fetch(e.request);
+}
+async function code(path,req){
+  const c=await caches.open(V),hit=await c.match(path);if(hit)return hit;
+  const r=await fresh(path,CODE[path]).catch(()=>null);if(!r)return fetch(req);   // the device cleared it
+  await c.put(path,r.clone()).catch(()=>{});return r;
+}
+// a sound or a video asks for a part of its file
+async function part(req,res){
+  const m=/^bytes=(\d+)-(\d*)$/.exec(req.headers.get('range')||'');if(!m)return res;
+  const buf=await res.arrayBuffer(),from=+m[1],to=m[2]?Math.min(+m[2],buf.byteLength-1):buf.byteLength-1;
+  if(from>to)return new Response('',{status:416,headers:{'Content-Range':'bytes */'+buf.byteLength}});
+  return new Response(buf.slice(from,to+1),{status:206,headers:{'Content-Type':res.headers.get('Content-Type'),'Content-Length':String(to-from+1),'Content-Range':'bytes '+from+'-'+to+'/'+buf.byteLength,'Accept-Ranges':'bytes'}});
+}
+async function file(path,e){
+  const req=e.request,c=await caches.open(KEEP),hit=await c.match(path),want=FILES[path],range=req.headers.get('range');
+  if(hit&&hit.headers.get('x-h')===want)return part(req,hit);
+  const store=r=>c.put(path,r).catch(()=>{});
+  if(range&&!/^bytes=0-$/.test(range))return fetch(req).catch(()=>hit?part(req,hit):Response.error());
+  if(/^(lang|data|js)\//.test(path)){   // code and the texts it reads: never an old copy while the right one can be had
+    const r=await fresh(path,want).catch(()=>null);
+    if(r){await store(r.clone());return r;}
+    return hit||fetch(req);
+  }
+  try{
+    const r=await fetch(range?new Request(path):req);
+    if(r.status===200){const copy=r.clone();e.waitUntil((async()=>{const s=await sealed(copy,want)||await fresh(path,want);if(s)await store(s);})().catch(()=>{}));}
+    return r;
+  }catch(err){return hit?part(req,hit):Response.error();}
+}
 self.addEventListener('fetch',e=>{
-  const u=new URL(e.request.url);
-  if(e.request.method!=='GET'||u.origin!==location.origin)return;
-  if(u.pathname.includes('/dl/')||e.request.headers.has('range'))return;
-  e.respondWith(caches.open(V).then(async c=>{
-    // a shortcut of the installed app opens index.html?open=…: offline it takes the cached page
-    const hit=await c.match(e.request)||(e.request.mode==='navigate'?await c.match(e.request,{ignoreSearch:true}):undefined);
-    const net=fetch(e.request).then(r=>{if(r.status===200&&r.type==='basic')c.put(e.request,r.clone()).catch(()=>{});return r;}).catch(()=>hit||Response.error());
-    /* code and pages: the fresh copy wins (so an update shows up on the next launch); heavy files (audio, fonts, images, data) come from the cache first */
-    if(/\.(?:js|css|html|webmanifest)$/.test(u.pathname)||u.pathname.endsWith('/'))return net.then(r=>r&&r.ok?r:(hit||r),()=>hit||Response.error());
-    return hit||net;
-  }));
+  const q=e.request;if(q.method!=='GET'||new URL(q.url).origin!==self.location.origin)return;
+  const p=pathOf(q.url);if(!p)return;
+  if(q.mode==='navigate'){if(p==='index.html')e.respondWith(page(e));return;}
+  if(Object.hasOwn(CODE,p))e.respondWith(code(p,q));else if(Object.hasOwn(FILES,p))e.respondWith(file(p,e));
+});
+self.addEventListener('message',e=>{
+  const d=e.data||{};
+  if(d.type==='skip')self.skipWaiting();
+  else if(d.type==='version'&&e.ports[0])e.ports[0].postMessage(V);
 });
 
 // ---- notifications (web build). The push carries no data: it only wakes us at a reminder time; the reminder itself

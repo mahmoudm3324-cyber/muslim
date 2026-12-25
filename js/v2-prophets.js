@@ -683,8 +683,8 @@ M.openProphets = function(){
     const grid = h('div.pr-grid'), top = h('div.pr-top');
     const draw = ()=>{
       const all = stories(), f = favs();
+      if(!all.length) return;   // still loading: withData shows it
       grid.replaceChildren();
-      if(!all.length){ grid.appendChild(h('div.empty', 'القصص قيد الإعداد. عُد بعد قليل.')); return; }
       const nq = M.normAr(q.trim());
       const list = all.map((s, i)=>[s, i]).filter(([s])=>(!only || f.includes(s.id)) && (!nq || M.normAr(s.name + ' ' + (s.era || '')).includes(nq)));
       if(!list.length){ grid.appendChild(h('div.empty', only && !q ? 'لم تضف أي قصة إلى المفضلة بعد.' : 'لا نتائج.')); return; }
@@ -702,9 +702,8 @@ M.openProphets = function(){
       const p = prog(), s = p && stories().find(x=>x.id === p.id);
       if(s) top.appendChild(h('button.card.pad.pr-resume', {onclick:()=>openStory(s, Math.min(p.i, s.paras.length - 1))}, h('span.pr-resi', M.ic('play')), h('div.grow', h('b', 'تابع من حيث توقفت'), h('div.muted', s.name + ' — الفقرة ' + M.n(p.i + 1)))));
     };
-    drawTop();
     body.append(top, h('div.pr-tools', search, seg), grid);
-    draw();
+    M.withData(grid, 'prophets', ()=>{ drawTop(); draw(); });
     unsub = M.on('viewclose', id=>{ if(id === 'prophet'){ drawTop(); draw(); } });
   }, onClose:()=>{ if(unsub) unsub(); }});
 };

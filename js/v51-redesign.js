@@ -84,7 +84,8 @@ function ruqya(body){
 /* ---------- the adhkar encyclopedia: totals, search in all of it, continue ---------- */
 const strip = s=>M.normAr ? M.normAr(s) : String(s);
 function ibook(body, view){
-  const books = M.IBOOK || [], total = books.reduce((s, c)=>s + c[3].length, 0);
+  if(!M.IBOOK){ M.data('ibook').then(()=>{ if(!view.closed) ibook(body, view); }, ()=>{}); return; }   // the page itself shows the waiting and the retry
+  const books = M.IBOOK, total = books.reduce((s, c)=>s + c[3].length, 0);
   const top = h('div'), out = h('div.list.card.r5-results');
   out.hidden = true;
   const q = h('input.field', {type:'search', placeholder:'ابحث في الموسوعة كلها…', 'aria-label':'بحث في الموسوعة', oninput:M.debounce(()=>{

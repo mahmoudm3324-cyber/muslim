@@ -160,7 +160,7 @@ M.openSounds = function(opts){
       else if(!here) act = h('button.lib-act.dl', {'aria-label':'تنزيل '+it.name, onclick:async()=>{
         if(!navigator.onLine) return M.toast('لا يوجد اتصال بالإنترنت');
         const ok = await api.download(it.cat); M.toast(ok ? 'تم تنزيل «'+it.name+'»' : 'تعذّر التنزيل — حاول مرة أخرى'); draw();
-        if(ok && tg) apply(tg, it.id, it.name), view.close();
+        if(ok && tg){ apply(tg, it.id, it.name); view.close(); }
       }}, M.ic('download'), 'تنزيل');
       else if(tg){ const on = tg.get() === it.id; act = h('button.lib-act.pick'+(on ? '.on' : ''), {onclick:()=>{ apply(tg, it.id, it.name); view.close(); }}, on ? M.ic('check') : null, on ? 'المختار' : 'اختيار'); }
       else act = h('button.lib-act', {onclick:()=>useSheet(it, redraw)}, 'استخدام');

@@ -8,17 +8,15 @@
 const M = window.M;
 const REPO = 'MohamadHajjRabee/quran-qcf4@main/fonts-woff2/';
 const QC = 'quran/quran.com-frontend-next';
-/* the Android and iPhone apps carry the default Mushaf edition (QCF4, 36 MB, www/qcf) inside them: it opens with no internet and nothing to download.
-   (the iPhone app also defines window.Android, so an iPhone build without the folder is found by the probe below instead of being assumed) */
-let BUNDLED = !!window.Android && !window.isIOSApp && !(window.Android.noBundledQcf);
-/* web build: if the optional 'qcf/' folder was uploaded next to index.html, use it (works offline) */
-const PROBE = BUNDLED ? Promise.resolve() : fetch('qcf/QCF4_Hafs_01_W.woff2', {method:'HEAD', cache:'no-store'}).then(r=>{ if(r.ok && !/text\/html/.test(r.headers.get('content-type') || '')) BUNDLED = true; }).catch(()=>{});
+/* the default edition (QCF4, 36 MB) stands in www/qcf: inside an app it is on the device already; the website has it beside the page,
+   so each file is fetched from there when its pages are opened and kept on the device like the other editions' files */
+const BUNDLED = !!window.Android && !window.isIOSApp && !(window.Android.noBundledQcf);
 const kindOf = n=>(n === 'Q' || typeof n === 'number') ? 'p' : n[0];
 const pgOf = n=>String(n).slice(1);
 const SRC = n=>{
   const k = kindOf(n);
   if(k === 'p'){ const f = n === 'Q' ? 'QCF4_QBSML.woff2' : 'QCF4_Hafs_'+String(n).padStart(2, '0')+'_W.woff2';
-    return [...(BUNDLED ? ['qcf/'+f] : []), 'https://cdn.jsdelivr.net/gh/'+REPO+f, 'https://fastly.jsdelivr.net/gh/'+REPO+f, 'https://raw.githubusercontent.com/MohamadHajjRabee/quran-qcf4/main/fonts-woff2/'+f]; }
+    return ['qcf/'+f, 'https://cdn.jsdelivr.net/gh/'+REPO+f, 'https://fastly.jsdelivr.net/gh/'+REPO+f, 'https://raw.githubusercontent.com/MohamadHajjRabee/quran-qcf4/main/fonts-woff2/'+f]; }
   const sub = k === 'c' ? 'v4/colrv1' : 'v1', f = 'public/fonts/quran/hafs/'+sub+'/woff2/p'+pgOf(n)+'.woff2';
   const tail = 'fonts/quran/hafs/'+sub+'/woff2/p'+pgOf(n)+'.woff2';
   return ['https://cdn.jsdelivr.net/gh/'+QC+'@master/'+f, 'https://verses.quran.foundation/'+tail, 'https://raw.githubusercontent.com/'+QC+'/master/'+f];
@@ -42,7 +40,7 @@ async function getBuf(n){
       const r = await fetch(u, {mode:'cors'}); if(!r.ok) throw new Error(r.status);
       const copy = r.clone(); const buf = await r.arrayBuffer();
       if(buf.byteLength < (k === 'p' ? 20000 : 3000)) throw new Error('short');
-      if(u.indexOf('qcf/') === 0){ recSize(k, n, buf.byteLength); return buf; }
+      if(BUNDLED && u.indexOf('qcf/') === 0){ recSize(k, n, buf.byteLength); return buf; }
       try{ if(c) await c.put(u, copy); recSize(k, n, buf.byteLength); }catch(e){}
       return buf;
     }catch(e){ last = e; }
@@ -73,7 +71,7 @@ const pageCache = {};
 
 M.qcf = {
   data:null, fam, state, ED,
-  load(){ return this._p || (this._p = PROBE.then(()=>M.loadJSON('qcf')).then(d=>{ this.data = d; return d; }).then(async d=>{ if(this.edKind() !== 'p' && this.edKind() !== 'n') await this.loadEd().catch(()=>{}); return d; })); },
+  load(){ return this._p || (this._p = M.loadJSON('qcf').then(d=>{ this.data = d; return d; }).then(async d=>{ if(this.edKind() !== 'p' && this.edKind() !== 'n') await this.loadEd().catch(()=>{}); return d; })); },
   loadEd(){ return edP || (edP = M.loadJSON('qcf-ed').then(d=>{ edData = d; return d; }).catch(e=>{ edP = null; throw e; })); },
   /* feature flag: the 1405 edition is shown in the editions screen only while true (its fonts and layout were verified) */
   flags:{k05:true},
@@ -131,7 +129,7 @@ M.qcf = {
   keysFor(ed){ const o = ['Q']; if(ed === 'k41p'){ for(let i = 1; i <= 47; i++) o.push(i); } else for(let i = 1; i <= 604; i++) o.push((ED[ed].kind)+i); return o; },
   async cachedCount(ed){
     if(BUNDLED && (ed ? ED[ed].kind : 'p') === 'p') return 48;   // inside the app
-    try{ const c = await caches.open(CACHES[ed ? ED[ed].kind : 'p']); return (await c.keys()).length; }catch(e){ return 0; }
+    try{ const c = await caches.open(CACHES[ed ? ED[ed].kind : 'p']); return new Set((await c.keys()).map(q=>q.url.split('/').pop())).size; }catch(e){ return 0; }
   },
   /* bytes stored for an edition (reads sizes lazily and remembers them) */
   async cacheBytes(ed){

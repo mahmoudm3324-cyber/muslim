@@ -37,7 +37,7 @@ M.openKids = function(){
   const TILES = [['wudu', 'أتعلّم الوضوء', 'خطوة خطوة', 's:crescent', 1], ['salah', 'أتعلّم الصلاة', 'من التكبير إلى السلام', 's:rug', 2], ['quiz', 'المسابقة', 'أسئلة ونجوم', 's:rosette', 3],
     ['stories', 'قصص الأنبياء', 'حكايات وعِبَر', 's:lantern', 4], ['adhkar', 'أذكاري', 'أحفظها وأقولها', 's:beads', 5], ['surahs', 'سور قصيرة', 'أقرأ وأستمع', 's:mushaf', 6], ['learn', 'أتعلّم ديني', 'الأركان والطهارة والصلاة والصيام والزكاة والحج', 's:mosque', 7], ['videos', 'فيديوهات تعليمية', 'الوضوء والصلاة والأذان والآداب', 'play', 3]];
 
-  function paint(){ content.replaceChildren(); ({home, wudu:()=>lesson('wudu', 'أتعلّم الوضوء'), salah:()=>lesson('salah', 'أتعلّم الصلاة'), quiz, stories, adhkar, surahs, videos:()=>M.kidsVideos({content, back, go}), learn:()=>M.kidsLearn({content, back, go, once, S}, S.learn)})[S.page](); }
+  function paint(){ content.replaceChildren(); ({home, wudu:()=>lesson('wudu', 'أتعلّم الوضوء'), salah:()=>lesson('salah', 'أتعلّم الصلاة'), quiz:()=>M.withData(content, 'quiz', quiz), stories, adhkar, surahs, videos:()=>M.kidsVideos({content, back, go}), learn:()=>M.withData(content, 'learn', ()=>M.kidsLearn({content, back, go, once, S}, S.learn))})[S.page](); }
 
   function home(){
     const st = stars(), li = LEVELS.filter(l=>st >= l[0]).length - 1, nxt = LEVELS[li + 1];

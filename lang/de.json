@@ -6166,5 +6166,17 @@
  "استدر يمينًا درجة": "1° nach rechts drehen",
  "استدر يسارًا درجة": "1° nach links drehen",
  "استدر يمينًا درجتان": "2° nach rechts drehen",
- "استدر يسارًا درجتان": "2° nach links drehen"
+ "استدر يسارًا درجتان": "2° nach links drehen",
+ "نسخة جديدة جاهزة": "Eine neue Version ist bereit",
+ "تعذّر التحميل. تحقّق من الاتصال بالإنترنت.": "Laden fehlgeschlagen. Prüfe deine Internetverbindung.",
+ "تحديث": "Aktualisieren",
+ "تعذّر تحديد موقعك. نعرض المساجد حول المدينة المختارة في مواقيت الصلاة.": "Standort nicht gefunden. Es werden Moscheen um die in den Gebetszeiten gewählte Stadt gezeigt.",
+ "اكتب الدعاء أولًا": "Schreibe zuerst das Bittgebet",
+ "اكتب النص أولًا": "Schreibe zuerst den Text",
+ "اختر سورة أولًا": "Wähle zuerst eine Sure",
+ "تعذّر تحديد موقعك. اسمح بالوصول إلى الموقع من إعدادات الجهاز أو المتصفح.": "Standort nicht gefunden. Erlaube den Zugriff in den Geräte- oder Browsereinstellungen.",
+ "اكتب الاسم أولًا": "Schreibe zuerst den Namen",
+ "الجُمعة": "Dschumu'a",
+ "≈ صفحتان يوميًا": "≈ 2 Seiten pro Tag",
+ "≈ صفحة يوميًا": "≈ 1 Seite pro Tag"
 }

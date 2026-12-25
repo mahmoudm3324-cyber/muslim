@@ -205,7 +205,7 @@ function openCategory(cat, ctx){
         h('div.dh-actions',
           h('button.icon-btn', {'aria-label':'مفضلة', onclick:e=>{ e.stopPropagation(); const f = favs(); f.has(it.id) ? f.delete(it.id) : f.add(it.id); saveFavs(f); e.currentTarget.classList.toggle('on', f.has(it.id)); M.haptic(8); }}, M.ic('heart')),
           h('button.icon-btn', {'aria-label':'نسخ', onclick:e=>{ e.stopPropagation(); M.copy(txt.trim()+'\n['+it.src+']'); }}, M.ic('copy')),
-          h('button.icon-btn', {'aria-label':'مشاركة', onclick:e=>{ e.stopPropagation(); if(M.shareCard) M.shareCard(txt.trim(), it.src); else M.share(txt.trim()+'\n['+it.src+']'); }}, M.ic('share')),
+          h('button.icon-btn', {'aria-label':'مشاركة', onclick:e=>{ e.stopPropagation(); M.share(txt.trim()+'\n['+it.src+']'); }}, M.ic('share')),
           h('span.grow'), countBtn));
       if(favSet.has(it.id)) card.querySelector('[aria-label="مفضلة"]').classList.add('on');
       const paint = ()=>{ const l = left(), f = it.n ? 1 - l / it.n : 1; countBtn.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" class="dc-t"/><circle cx="24" cy="24" r="21" class="dc-f" style="stroke-dashoffset:'+(132 * (1 - f)).toFixed(1)+'"/></svg>' + (l === 0 ? M.icon('check') : M.countsUp() ? '<b class="num">'+M.n(it.n - l)+'</b><small class="num dc-of">'+M.n(it.n)+'</small>' : '<b class="num">'+M.n(l)+'</b>'); card.classList.toggle('done', l === 0); countBtn.style.visibility = M.cfg.cntOnlyNeeded && it.n <= 1 && l > 0 ? 'hidden' : ''; };
