@@ -24,7 +24,7 @@ M.openLoved = function(){
         body.append(h('div.dua-card', h('div.tx.qfont', {style:'font-size:1.1rem;line-height:2.1'}, t),
           h('div.row-flex', {style:'flex-wrap:wrap;gap:6px;margin:8px 0'}, h('span.badge.gold', src), gr2 ? h('span.badge'+(gOk(gr2) ? '.ok' : ''), gr2) : ''),
           h('div.row-flex', h('button.icon-btn.tonal', {onclick:()=>{ (M.copy || navigator.clipboard.writeText.bind(navigator.clipboard))(share); M.toast('تم النسخ'); }}, M.ic('copy')),
-            h('button.icon-btn.tonal', {onclick:()=>M.share(share)}, M.ic('share')), h('div.grow'), h('button.btn.tonal.sm', {onclick:()=>{ log('d'); M.toast('تقبّل الله'); }}, 'آمين'))));
+            h('button.icon-btn.tonal', {onclick:()=>M.share(share)}, M.ic('share')), h('div.grow'), h('button.btn.tonal.sm', {onclick:()=>{ log('d'); M.toast('تقبّل الله'); }}, M.ic('heart'), 'آمين'))));
       });
     };
     function home(){

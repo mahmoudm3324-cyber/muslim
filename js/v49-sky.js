@@ -1,7 +1,7 @@
 /* ===== 4.9: the living sky behind the app =====
    The background follows the real day of the place: the colours of the sky change with fajr, sunrise, noon, asr, maghrib and isha;
    the sun crosses the sky from sunrise to maghrib, the moon (in its real phase) from maghrib to fajr, stars come out at night,
-   and clouds drift by. It answers the hand: the layers move a little with scrolling and with the tilt of the phone (or the mouse).
+   and clouds drift by. 6.9: it does not follow the mouse, the tilt of the phone or scrolling.
    The words on top never change colour: the sky stays pale in the light theme and deep in the dark one, whatever the hour.
    It rests (no motion) with «reduce motion», with the light-effects mode, and whenever the app is hidden or a page covers it. */
 (function(){
@@ -22,7 +22,7 @@ const PHASE_AR = {night:'ليل', dawn:'فجر', sunrise:'شروق', day:'نها
 const H = 3600000;
 
 const on = ()=>(M.cfg.bg || 'aurora') === 'sky';
-let root = null, sun, moon, stars, clouds, real = null, tilt = {x:0, y:0}, scrollY = 0, raf = 0, timer = 0;
+let root = null, sun, moon, stars, clouds, real = null, timer = 0, wasNight = null;
 
 function phaseOf(now){
   let t; try{ t = M.prayerTimes(now); }catch(e){ t = null; }
@@ -72,7 +72,7 @@ function mountReal(){
   const want = M.cfg.skyStyle !== 'paint';
   if(want && !real && M.realSky) real = M.realSky(root);
   else if(!want && real){ real.still(true); root.querySelectorAll('canvas').forEach(c=>c.remove()); real = null; }
-  root.classList.toggle('real', !!real);
+  root.classList.toggle('real', !!real); M.skyReal = !!real;
 }
 
 function paint(at){
@@ -90,27 +90,20 @@ function paint(at){
   if(x >= T.maghrib) mp = (x - T.maghrib) / (T.fajr + day - T.maghrib); else if(x < T.fajr) mp = (x - (T.maghrib - day)) / (T.fajr - (T.maghrib - day)); else mp = -1;
   const moonUp = mp >= 0 && mp <= 1;
   if(moonUp){ const m = arc(mp); moon.style.left = m.x + '%'; moon.style.top = m.y + '%';
-    const age = M.moonAge ? M.moonAge(now) : 14, key = Math.round(age * 2) + (dark ? 'd' : 'l');
+    const age = M.moonAge ? M.moonAge(now) : 14, key = Math.round(age * 60) + (dark ? 'd' : 'l');
     if(moon.dataset.k !== key && M.moonSVG){ moon.innerHTML = M.moonSVG(age, 46); moon.dataset.k = key; } }
   moon.style.opacity = moonUp ? '1' : '0';
   stars.style.opacity = ph === 'night' ? '1' : ph === 'dusk' || ph === 'dawn' ? '.45' : '0';
   root.title = PHASE_AR[ph];
+  M.skyNow = at instanceof Date ? at : null;
   if(real) real.paint(now);
+  // night fell or the day broke while the app is open: the theme («تلقائي») and the words on the sky follow
+  const night = !!(M.realSkyOn && M.realSkyOn() && M.skyNight() > .5);
+  if(night !== wasNight){ wasNight = night; if(M.cfg.theme === 'auto' && M.resolveTheme() !== document.documentElement.dataset.theme) M.applyTheme(); else if(M.bgScopeApply) M.bgScopeApply(); }
 }
 
-/* the hand: scrolling and tilting move the layers by a few pixels (deeper layers less) */
-function move(){
-  raf = 0; if(!root) return;
-  const sy = Math.min(220, scrollY);
-  root.style.setProperty('--px', (tilt.x * 14).toFixed(1) + 'px'); root.style.setProperty('--py', (tilt.y * 10 - sy * .12).toFixed(1) + 'px');
-  if(real) real.tilt(tilt.x, tilt.y);
-}
-const ask = ()=>{ if(!raf) raf = requestAnimationFrame(move); };
 function listen(){
-  document.addEventListener('scroll', e=>{ const t = e.target; if(t && t.classList && t.classList.contains('screen') && t.classList.contains('active')){ scrollY = t.scrollTop; ask(); } }, {capture:true, passive:true});
-  window.addEventListener('pointermove', e=>{ if(e.pointerType !== 'mouse') return; tilt.x = (e.clientX / innerWidth - .5) * 2; tilt.y = (e.clientY / innerHeight - .5) * 2; ask(); }, {passive:true});
-  window.addEventListener('deviceorientation', e=>{ if(e.gamma == null) return; tilt.x = Math.max(-1, Math.min(1, e.gamma / 30)); tilt.y = Math.max(-1, Math.min(1, ((e.beta || 45) - 45) / 30)); ask(); }, {passive:true});
-  M.on && M.on('tab', ()=>{ scrollY = 0; ask(); rest(); });
+  M.on && M.on('tab', ()=>{ rest(); });
   M.on && M.on('viewclose', ()=>setTimeout(rest, 60));
   M.on && M.on('settings', k=>{ if(k === 'skyStyle' && root){ mountReal(); } if(k === 'theme' || k === 'loc' || k === 'method' || k === 'bg' || k === 'skyStyle') setTimeout(()=>{ apply(); }, 30); });
   document.addEventListener('visibilitychange', rest);

@@ -107,23 +107,23 @@ function designs(key, redraw){
 }
 function controls(key, redraw){
   const L = look(key);
-  const sec = (t, v, ...kids)=>h('section.cs-sec', h('div.cs-h', h('b', t), v ? h('span', v) : null), ...kids);
+  const sec = (ic, t, v, ...kids)=>h('section.cs-sec', h('div.cs-h', M.ic(ic), h('b', t), v ? h('span', v) : null), ...kids);
   const val = h('span', L.op ? M.n(L.op) + '٪' : 'تلقائي');
   const rg = h('input', {type:'range', min:20, max:100, step:5, value:L.op || 82, 'aria-label':'الشفافية', oninput:e=>{ put(key, 'op', +e.target.value); val.textContent = M.n(+e.target.value) + '٪'; auto.classList.remove('on'); }});
   const auto = h('button.chip' + (L.op ? '' : '.on'), {onclick:()=>{ put(key, 'op', 0); redraw(); }}, 'تلقائي');
   const dot = (v, label, bg, mark)=>h('button.cs-dot' + (L.tint.toLowerCase() === v.toLowerCase() ? '.on' : ''), {'aria-label':label, title:label, style:'background:' + bg, onclick:()=>{ put(key, 'tint', v); redraw(); }}, L.tint.toLowerCase() === v.toLowerCase() ? '✓' : mark || '');
   return h('div.col-flex.cs-ctl',
-    h('section.cs-sec', h('div.cs-h', h('b', 'الشفافية'), val), rg, h('div.cs-ends', h('small', 'شفافة'), h('small', 'معتمة')), auto),
-    sec('اللون', null, h('div.cs-dots', dot('', 'بدون لون', 'var(--s1,var(--s2))', '✕'), dot('accent', 'لون التطبيق', 'var(--p)', '★'), ...(M.ACCENTS || []).map(([c, t])=>dot(c, t, c)))),
-    sec('الحجم', null, M.seg([['s', 'مدمجة'], ['n', 'عادية'], ['l', 'واسعة']], L.size || 'n', v=>put(key, 'size', v === 'n' ? '' : v))),
-    sec('الزوايا', null, h('div.cs-corners', ...[[0, 'تلقائي'], [8, 'حادة'], [20, 'متوسطة'], [34, 'دائرية']].map(([r, t])=>h('button' + (L.r === r ? '.on' : ''), {onclick:()=>{ put(key, 'r', r); redraw(); }},
+    h('section.cs-sec', h('div.cs-h', M.ic('eye'), h('b', 'الشفافية'), val), rg, h('div.cs-ends', h('small', 'شفافة'), h('small', 'معتمة')), auto),
+    sec('t:palette', 'اللون', null, h('div.cs-dots', dot('', 'بدون لون', 'var(--s1,var(--s2))', '✕'), dot('accent', 'لون التطبيق', 'var(--p)', '★'), ...(M.ACCENTS || []).map(([c, t])=>dot(c, t, c)))),
+    sec('fullscreen', 'الحجم', null, M.seg([['s', 'مدمجة'], ['n', 'عادية'], ['l', 'واسعة']], L.size || 'n', v=>put(key, 'size', v === 'n' ? '' : v))),
+    sec('t:color-swatch', 'الزوايا', null, h('div.cs-corners', ...[[0, 'تلقائي'], [8, 'حادة'], [20, 'متوسطة'], [34, 'دائرية']].map(([r, t])=>h('button' + (L.r === r ? '.on' : ''), {onclick:()=>{ put(key, 'r', r); redraw(); }},
       h('i', {style:'border-radius:' + (r ? r / 2 + 2 : 10) + 'px'}), h('span', t))))));
 }
 function hidden(redraw){
   const list = (M.HOME_ORDER || []).filter(([k])=>!M.homeOn(k));
   if(!list.length) return null;
   const show = keys=>{ const B = Object.assign({}, M.cfg.homeBlocks); keys.forEach(k=>B[k] = true); M.save('homeBlocks', B); M.haptic && M.haptic(8); M.refreshScreen && M.refreshScreen('home'); redraw(); };
-  return h('section.cs-sec', h('div.cs-h', h('b', 'البطاقات المخفية')), h('small.muted', 'اضغط اسم البطاقة لتعود إلى الصفحة الرئيسية'),
+  return h('section.cs-sec', h('div.cs-h', M.ic('t:eye-off'), h('b', 'البطاقات المخفية')), h('small.muted', 'اضغط اسم البطاقة لتعود إلى الصفحة الرئيسية'),
     h('div.chips.cs-hid', ...list.map(([k, t])=>h('button.chip', {onclick:()=>{ show([k]); M.toast('ظهرت البطاقة'); }}, '+ ' + t))),
     list.length > 1 ? h('button.btn.tonal.sm', {onclick:()=>show(list.map(x=>x[0]))}, M.ic('eye'), 'أظهر الكل') : null);
 }
@@ -142,10 +142,10 @@ M.openCardSheet = function(key){
   apply();
   const body = h('div.col-flex.cs-sheet'); let sh;
   const draw = ()=>{
-    body.replaceChildren(...[stage(key), h('section.cs-sec', h('div.cs-h', h('b', 'الشكل'), h('span', (DESIGNS.find(x=>x[0] === look(key).st) || DESIGNS[0])[1])), designs(key, draw)), controls(key, draw),
+    body.replaceChildren(...[stage(key), h('section.cs-sec', h('div.cs-h', M.ic('t:layout-board'), h('b', 'الشكل'), h('span', (DESIGNS.find(x=>x[0] === look(key).st) || DESIGNS[0])[1])), designs(key, draw)), controls(key, draw),
       isHome(key) ? h('div.cs-tools',
         h('button', {onclick:()=>move(key, -1)}, M.ic('chevUp'), 'لأعلى'), h('button', {onclick:()=>move(key, 1)}, M.ic('chevDown'), 'لأسفل'),
-        h('button', {onclick:()=>{ const B = Object.assign({}, M.cfg.homeBlocks); B[key] = false; M.save('homeBlocks', B); M.refreshScreen && M.refreshScreen('home'); sh.close(); M.toast('أُخفيت البطاقة — تعيدها من إعدادات البطاقات'); }}, M.ic('eye'), 'إخفاء')) : null,
+        h('button', {onclick:()=>{ const B = Object.assign({}, M.cfg.homeBlocks); B[key] = false; M.save('homeBlocks', B); M.refreshScreen && M.refreshScreen('home'); sh.close(); M.toast('أُخفيت البطاقة — تعيدها من إعدادات البطاقات'); }}, M.ic('t:eye-off'), 'إخفاء')) : null,
       key ? h('button.btn.block', {onclick:()=>{ M.save({cardAll:Object.assign({}, look(key)), cardStyle:{}}); apply(); M.toast('طُبّقت على كل البطاقات'); }}, M.ic('check'), 'طبّق على كل البطاقات') : null,
       key === 'prayer' || key === 'page:prayer' ? h('button.btn.tonal.block', {onclick:()=>{ sh.close(); M.openSub('heroimg'); }}, M.ic('image'), 'صورة بطاقة الصلاة') : null,
       hidden(draw),

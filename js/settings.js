@@ -4,7 +4,7 @@
 const M = window.M, h = M.h;
 
 const row = (title, sub, control)=>h('div.item.static'+(control && control.classList && control.classList.contains('seg') ? '.stack' : ''), h('div.grow', h('div.t', title), sub ? h('div.s', sub) : null), control);
-const sec = (t)=>h('div.section-h', t);
+const sec = (t, ic)=>ic ? h('div.section-h.sec-ic', M.ic(ic), t) : h('div.section-h', t);
 const nav = (icon, title, sub, fn)=>M.item({icon, title, sub, onClick:fn, trail:M.ic('fwd')});
 const S = M.SETSUB = M.SETSUB || {};
 const sel = (opts, val, fn)=>h('select.field', {onchange:e=>fn(e.target.value)}, ...opts.map(([v, l])=>h('option', {value:v, selected:v === val}, l)));
@@ -44,7 +44,7 @@ const GROUPS = [
     ['heroimg', 't:photo', 'صورة بطاقة الصلاة', 'من جهازك أو صور جاهزة', 'heroimg', 'hero image prayer card picture photo صورة بطاقة'],
     ['icon', 't:app-window', 'أيقونة التطبيق', 'تغيير الأيقونة ولونها', 'icon', 'app icon launcher ايقونة'],
     ['widgets', 't:apps', 'الودجت (الأدوات)', 'تصاميم وألوان الودجت', 'widgets', 'widget home screen ودجت أدوات']]],
-  ['prayer', 't:pray', 'الصلاة', [
+  ['prayer', 't:pray', 'الصلاة والإشعارات', [
     ['prayer', 't:pray', 'مواقيت الصلاة', ()=>M.location().name+' • '+method(), 'prayer', 'prayer times location city method gps mawaqit مواقيت موقع مدينة طريقة الحساب'],
     ['prayerpage', 't:clock-hour-4', 'صفحة الصلاة', 'الواجهة، الإقامة، أوقات النهي', 'prayerpage', 'prayer page simple iqama forbidden times صفحة صلاة نهي']]],
   ['nfy', 'bell', 'التنبيهات والأصوات', [
@@ -53,17 +53,17 @@ const GROUPS = [
     ['alarm', 't:alarm', 'منبّه الصلاة', 'يرنّ حتى توقفه', 'alarm', 'alarm wake fajr منبه ايقاظ فجر'],
     ['focus', 't:moon-stars', 'وضع الهدوء وقت الصلاة', ()=>onoff(M.cfg.focus && M.cfg.focus.on), 'focus', 'silent vibrate focus quiet هدوء صامت اهتزاز'],
     ['live', 't:notification', 'الصلاة القادمة في الإشعارات', ()=>onoff(M.cfg.liveNotif), 'live', 'ongoing live notification now bar samsung live update countdown اشعار دائم حي شريط']]],
-  ['quran', 't:book-2', 'القرآن والختمة', [
+  ['quran', 't:book-2', 'القرآن والأذكار', [
     ['quran', 't:book-2', 'المصحف', 'القراءة، الترجمة، التفسير، القارئ', 'quran', 'quran mushaf reading translation tafsir reciter recitation مصحف قراءة ترجمة تفسير قارئ تلاوة'],
     ['downloads', 't:cloud-download', 'التنزيلات', 'التلاوات والتفاسير وصفحات المصحف للعمل دون اتصال', 'downloads', 'downloads offline recitation tafsir pages تنزيل تحميل دون اتصال'],
     ['audio', 't:volume', 'الملفات الصوتية', 'الكتم، التكرار، السرعة', 'audio', 'audio mute repeat speed playback صوت كتم تكرار سرعة'],
+    ['popdhikr', 's:beads', 'الأذكار المنبثقة', 'في مواعيدها وعند فتح التطبيق', 'popdhikr', 'dhikr popup window اذكار منبثقة نافذة'],
     ['popwird', 's:khatma', 'ورد الختمة المنبثق', 'آيات من ختمتك عند فتح التطبيق', 'popwird', 'khatma popup window wird نافذة منبثقة ختمة ورد']]],
   ['adh', 's:beads', 'الأذكار والأدعية', [
     ['adhkarset', 't:circles-relation', 'صفحات الأذكار', 'التشكيل، الشرح، الإغلاق التلقائي', 'adhkarset', 'adhkar azkar tashkeel diacritics morning evening اذكار تشكيل صباح مساء'],
     ['randset', 't:sparkles', 'الأذكار المنوعة', 'الخلفية، النص، التغيير التلقائي', 'randset', 'random dhikr background text auto change اذكار منوعة'],
     ['counterset', 's:counter', 'العدّاد', 'الصوت والاهتزاز والحجم', 'counterset', 'counter tasbih vibration sound size عداد مسبحة'],
-    ['duas', 't:heart-handshake', 'أدعيتي', 'تذكير يومي بأدعيتك', 'duas', 'my duas personal supplications ادعيتي دعاء'],
-    ['popdhikr', 's:beads', 'الأذكار المنبثقة', 'في مواعيدها وعند فتح التطبيق', 'popdhikr', 'dhikr popup window اذكار منبثقة نافذة']]],
+    ['duas', 't:heart-handshake', 'أدعيتي', 'تذكير يومي بأدعيتك', 'duas', 'my duas personal supplications ادعيتي دعاء']]],
   ['nav', 't:home-2', 'الرئيسية والتنقّل', [
     ['home', 't:home-2', 'الواجهة الرئيسية', 'الاسم، الأوقات، الاختصارات', 'home', 'home screen name shortcuts رئيسية اسم اختصارات'],
     ['cards', 't:layout-dashboard', 'بطاقات الواجهة الرئيسية', 'إظهار وترتيب وإضافة', 'cards', 'cards order show hide بطاقات ترتيب اخفاء'],
@@ -306,15 +306,15 @@ S.about = {title:'مزايا التطبيق', build(b){ about(b); }};
 
 /* ---- quran ---- */
 function quran(b){
-  b.append(sec('نظام القراءة'));
+  b.append(sec('نظام القراءة', 's:mushaf'));
   b.append(M.seg([['pages','نظام الصفحات'],['scroll','التمرير الطولي']], M.cfg.readMode, v=>{ M.save('readMode', v); }));
   b.append(h('div.tiny.muted', {style:'margin:6px 2px'}, 'يمكنك التبديل بينهما في أي وقت من داخل المصحف أيضًا. وفي المصحف زر الإعدادات للمظهر والإطار والتقليب والتنزيل.'));
-  b.append(sec('الترجمة والتفسير'));
+  b.append(sec('الترجمة والتفسير', 't:language'));
   b.append(h('div.list.card',
     row('الترجمة', 'تظهر تحت الآيات في التمرير الطولي وعند اللمس المطوّل', sel(M.TRANSLATIONS, M.cfg.translation, v=>M.save('translation', v))),
     row('النقل الحرفي (Transliteration)', '', M.switchEl(M.cfg.translit, v=>M.save('translit', v))),
     row('التفسير', 'يتطلب الإنترنت أول مرة ثم يُحفظ', sel(M.TAFSIRS, M.cfg.tafsir, v=>M.save('tafsir', v)))));
-  b.append(sec('التلاوة'));
+  b.append(sec('التلاوة', 't:volume'));
   b.append(h('div.list.card',
     row('القارئ', '', sel(M.RECITERS.map(r=>[r[0], r[1]]), M.cfg.reciter, v=>M.save('reciter', v))),
     row('الانتقال للسورة التالية', 'يكمل التلاوة تلقائيًا بعد نهاية السورة', M.switchEl(M.cfg.autoNext !== false, v=>M.save('autoNext', v))),
@@ -392,7 +392,7 @@ function general(b){
     };
     b.append(h('div.card.pad', {style:'margin-top:12px'}, h('div.bold', 'استيراد'), h('div.row-flex.gap-s', {style:'margin-top:8px'}, h('button.btn.tonal.sm', {onclick:()=>file.click()}, 'اختيار ملف'), h('button.btn.tonal.sm', {onclick:paste}, 'لصق نص النسخة')), file));
     b.append(h('div.card.pad', {style:'margin-top:12px'}, h('div.bold', 'إعادة الضبط'), h('div.small.muted', 'يعيد الإعدادات للافتراضي دون حذف بياناتك.'),
-      h('button.btn.danger.sm', {style:'margin-top:8px', onclick:async()=>{ if(await M.confirm('إعادة جميع الإعدادات للافتراضي؟', 'إعادة')){ M.store.del('settings'); location.reload(); } }}, 'إعادة الضبط')));
+      h('button.btn.danger.sm', {style:'margin-top:8px', onclick:async()=>{ if(await M.confirm('إعادة جميع الإعدادات للافتراضي؟', 'إعادة')){ M.store.del('settings'); location.reload(); } }}, M.ic('refresh'), 'إعادة الضبط')));
   }
   function about(b){
     const F = [

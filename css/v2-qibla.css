@@ -89,7 +89,7 @@ html[dir=ltr] .qb-banner{direction:ltr}
 .mini-compass .qm-dial{will-change:transform}
 .qibla-card.qm-aligned .qm-ring{stroke:var(--ok);stroke-opacity:1}
 .qibla-card.qm-aligned .qm-need path{fill:var(--ok)}
-.qibla-card.qm-aligned .mini-compass{animation:qmPulse 1.6s ease-in-out infinite;border-radius:50%}
+.qibla-card.qm-aligned .mini-compass{;border-radius:50%}
 .qm-ok{color:var(--ok);font-weight:700;margin-top:2px}
 .qm-ok.hide{display:none}
 @keyframes qmPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in oklab,var(--ok) 45%,transparent)}50%{box-shadow:0 0 0 8px transparent}}

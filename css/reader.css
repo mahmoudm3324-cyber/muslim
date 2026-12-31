@@ -293,7 +293,7 @@ html:is([data-theme=dark],[data-theme=amoled]) .reader[data-taj=off][data-rt=aut
 .qh-grid.c4 .qh-t{font-size:.72rem;overflow-wrap:normal}
 
 /* ===== Quran tab (2.3.1 redesign): hero, wird strip, quick surahs, tools grid, sticky index ===== */
-.qx-hero{position:relative;overflow:hidden;border-radius:26px;padding:18px 18px 16px;color:#fff;background:linear-gradient(150deg,color-mix(in oklab,var(--p) 88%,#000) 0%,color-mix(in oklab,var(--p) 62%,#06231f) 100%);box-shadow:0 12px 28px color-mix(in oklab,var(--p) 30%,transparent);isolation:isolate}
+.qx-hero{position:relative;overflow:hidden;border-radius:26px;padding:18px 18px 16px;color:#fff;background:linear-gradient(150deg,color-mix(in oklab,var(--p) 88%,#000) 0%,color-mix(in oklab,var(--p) 62%,#06231f) 100%);box-shadow:none;isolation:isolate}
 .qx-hero::before{content:"";position:absolute;inset:-30% -20% auto auto;width:240px;height:240px;z-index:-1;opacity:.13;background:repeating-conic-gradient(from 0deg,#fff 0 6deg,transparent 6deg 22.5deg);-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%)}
 .qx-hero-main{display:flex;flex-direction:column;gap:2px;width:100%;text-align:start;color:inherit;background:none;border:0;padding:0;font:inherit}
 .qx-k{font-size:.78rem;font-weight:700;opacity:.8}

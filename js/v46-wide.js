@@ -10,7 +10,7 @@
   const WIDE = matchMedia('(min-width: 980px) and (min-aspect-ratio: 5/4)');
   const ROW = 4;                                   // grid row unit (px): the board is measured in these
   const GAP = 14;                                  // space under a card
-  const FULL = '.page-top,.prayer-hero,.home-top,.catgrid,.mr-hero,.mr-jump,.mr-tip,.adx-wrap,.hero2,.ch-hero,.dl-hero,.dl-quick,.dl-coll,.dl-needs,.dr-hero,.qz-hero,.qz-grid,.kh-plans,.rel,.seg,.tabs2,.guide-intro,.pops-hero,.cal-hero,.dd-card,.btn.block,.ch-empty,.ch-empty+.ch-foot,.wb>.row-flex:first-child,.wb-full';  // across both columns
+  const FULL = '.page-top,.he-bar,.prayer-hero,.home-top,.catgrid,.mr-hero,.mr-jump,.mr-tip,.adx-wrap,.hero2,.ch-hero,.dl-hero,.dl-quick,.dl-coll,.dl-needs,.dr-hero,.qz-hero,.qz-grid,.kh-plans,.rel,.seg,.tabs2,.guide-intro,.pops-hero,.cal-hero,.dd-card,.btn.block,.ch-empty,.ch-empty+.ch-foot,.wb>.row-flex:first-child,.wb-full';  // across both columns
   const BOARDS = '#screen-home,#screen-prayer,#screen-adhkar,#screen-more .mr-box';
   const calm = ()=>M.cfg.anim === false || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -33,6 +33,11 @@
     const cols = colsFor(b), colH = new Array(cols).fill(0);
     if(b.style.getPropertyValue('--wb') !== String(cols)) b.style.setProperty('--wb', cols);
     const set = !!b.closest('[id^=view-settings-]');   // a settings page: a heading keeps all its controls beside it
+    const even = b.matches('#screen-home,#screen-prayer,.mr-box') && !root.classList.contains('home-editing');   // 6.9.1: columns that end on one line
+    if(even) kids.forEach(e=>{ if(e.dataset.wbh){ e.style.minHeight = ''; delete e.dataset.wbh; } });   // the cards' own heights first
+    const plan = even ? balance(b, kids, cols) : null;
+    let seg = [];                                  // the cards since the last one across the page
+    const flush = ()=>{ if(even && seg.length) level(seg, colH); seg = []; };
     let prev = 0;                                  // the column of the card before (0: it was across all of them)
     for(let i = 0; i < kids.length; i++){
       const grp = [kids[i]];
@@ -40,7 +45,9 @@
       else while((isHead(grp[grp.length - 1]) || (set && grp[grp.length - 1].matches('.seg') && isNote(kids[i + 1] || b))) && i + 1 < kids.length) grp.push(kids[++i]);
       const full = kids.length === 1 || (!set && grp.some(e=>e.matches(FULL)));
       const low = colH.reduce((m, x, k)=>x < colH[m] - 2 ? k : m, 0);   // the shortest column, the first of equals
-      const c = full ? 0 : isNote(grp[0]) && prev ? prev : low + 1;
+      if(full) flush();
+      const c = full ? 0 : isNote(grp[0]) && prev ? prev : plan && plan.has(grp[0]) ? plan.get(grp[0]) + 1 : low + 1;
+      if(!full) seg.push({grp, c});
       let r = full ? Math.max(...colH) : colH[c - 1];
       grp.forEach((e, k)=>{
         const hgt = e.offsetHeight, last = k === grp.length - 1;   // the laid-out height: an entrance animation's scale must not count
@@ -57,6 +64,59 @@
       prev = c;
       grp.forEach(e=>{ if(ro && !watched.has(e)){ watched.add(e); ro.observe(e); } });
     }
+    flush();
+  }
+  /* which column each card goes in so that the columns come out as even as they can; order is kept inside a column. The choice
+     holds until the cards themselves change, or a hand has touched the page: a card that opens must not send its neighbours away */
+  const plans = new WeakMap(); let touched = 0;
+  ['pointerdown', 'keydown'].forEach(t=>window.addEventListener(t, ()=>{ touched = Date.now(); }, {capture:true, passive:true}));
+  function balance(b, kids, cols){
+    const old = plans.get(b), names = kids.map(e=>[...e.classList].slice(0, 3).join('.')).join(' '), same = old && old.cols === cols && old.names === names;   // by name: the page is often drawn again with the same cards
+    if(same && (touched > old.at || Date.now() - old.at > 6000)) return new Map([...old.at0].map(([i, c])=>[kids[i], c]));
+    const map = new Map(); let seg = [];
+    const done = ()=>{
+      const n = seg.length; if(!n) return;
+      const col = [], sum = new Array(cols).fill(0);
+      seg.forEach((s, i)=>{ const c = sum.indexOf(Math.min(...sum)); col[i] = c; sum[c] += s.h; });
+      const cost = ()=>sum.reduce((a, x)=>a + x * x, 0);
+      for(let turn = 0, better = true; better && turn < 30; turn++){
+        better = false; const now = cost(); let best = now - 1, act = null;
+        for(let i = 1; i < n; i++){
+          for(let c = 0; c < cols; c++) if(c !== col[i]){ const a = col[i]; sum[a] -= seg[i].h; sum[c] += seg[i].h; const v = cost(); sum[a] += seg[i].h; sum[c] -= seg[i].h; if(v < best){ best = v; act = [[i, c]]; } }
+          for(let j = i + 1; j < n; j++) if(col[i] !== col[j]){ const d = seg[i].h - seg[j].h, a = col[i], c = col[j]; sum[a] -= d; sum[c] += d; const v = cost(); sum[a] += d; sum[c] -= d; if(v < best){ best = v; act = [[i, c], [j, a]]; } }
+        }
+        if(act){ act.forEach(([i, c])=>{ sum[col[i]] -= seg[i].h; col[i] = c; sum[c] += seg[i].h; }); better = true; }
+      }
+      seg.forEach((s, i)=>map.set(s.e, col[i])); seg = [];
+    };
+    for(let i = 0; i < kids.length; i++){
+      const grp = [kids[i]]; while(isHead(grp[grp.length - 1]) && i + 1 < kids.length) grp.push(kids[++i]);
+      if(grp.some(e=>e.matches(FULL))){ done(); continue; }
+      const hgt = grp.reduce((a, e)=>a + e.offsetHeight + GAP, 0);
+      if(isNote(grp[0]) && seg.length) seg[seg.length - 1].h += hgt; else seg.push({e:grp[0], h:hgt});
+    }
+    done();
+    plans.set(b, {names, cols, at0:[...map].map(([e, c])=>[kids.indexOf(e), c]), at:same ? old.at : Date.now()});
+    return map;
+  }
+  /* the shorter columns grow to the longest one: what is missing is shared among their cards, a little each */
+  function level(seg, colH){
+    const end = Math.max(...colH);
+    colH.forEach((x, k)=>{
+      const mine = seg.filter(s=>s.c === k + 1); let miss = end - x; if(!mine.length || miss < 1) return;
+      const cards = mine.map(s=>s.grp[s.grp.length - 1]), nat = cards.map(e=>e.offsetHeight), all = nat.reduce((a, v)=>a + v, 0);
+      let shift = 0;
+      mine.forEach((s, i)=>{
+        const add = i === mine.length - 1 ? miss : Math.min(miss, Math.round((end - x) * nat[i] / all)), e = cards[i]; miss -= add;
+        s.grp.forEach(g=>{
+          const p = placed.get(g), r = p.r + shift, n = p.n + (g === e ? add : 0);
+          g.style.gridRow = (r + 1) + ' / span ' + n; placed.set(g, {c:p.c, r, n});
+        });
+        if(add){ e.style.minHeight = (nat[i] + add * ROW) + 'px'; e.dataset.wbh = '1'; }
+        shift += add;
+      });
+      colH[k] = end;
+    });
   }
   /* two columns, three where there is room for them */
   const colsFor = b=>b.clientWidth - (parseFloat(getComputedStyle(b).paddingLeft) || 0) - (parseFloat(getComputedStyle(b).paddingRight) || 0) >= 1360 ? 3 : 2;
@@ -76,7 +136,7 @@
   function detach(){
     document.querySelectorAll('.wb').forEach(b=>{
       b.classList.remove('wb');
-      [...b.children].forEach(e=>{ e.style.gridColumn = ''; e.style.gridRow = ''; placed.delete(e); });
+      [...b.children].forEach(e=>{ if(e.dataset.wbh){ e.style.minHeight = ''; delete e.dataset.wbh; } e.style.gridColumn = ''; e.style.gridRow = ''; placed.delete(e); });
     });
   }
 
@@ -108,7 +168,7 @@
   }
   M.applyWide = apply;
   (WIDE.addEventListener ? WIDE.addEventListener('change', ()=>apply(true)) : WIDE.addListener(()=>apply(true)));
-  M.on && M.on('settings', k=>{ if(k === 'wideBoard') apply(true); if(k === 'edgeLight' || k === 'edge') setTimeout(()=>edge.test(), 400); });
+  M.on && M.on('settings', k=>{ if(k === 'wideBoard') apply(true); if(k === 'edgeGlow' || k === 'edge') setTimeout(()=>edge.test(), 400); });
   /* screens are drawn again when data changes: pick the new cards up */
   const again = typeof MutationObserver === 'function' ? new MutationObserver(()=>{ if(root.hasAttribute('data-wide')) attach(); }) : null;
   function watchScreens(){ if(again) document.querySelectorAll('.screen').forEach(s=>again.observe(s, {childList:true})); }
@@ -118,7 +178,7 @@
   const edge = (()=>{
     let last = 0;
     const curved = ()=>{ const cs = getComputedStyle(root); return (parseFloat(cs.getPropertyValue('--edge-l')) || 0) + (parseFloat(cs.getPropertyValue('--edge-r')) || 0) > 0; };
-    const allowed = ()=>M.cfg.edgeLight !== false && curved() && !calm() && document.visibilityState === 'visible';
+    const allowed = ()=>M.cfg.edgeGlow === true && curved() && !calm() && document.visibilityState === 'visible';
     function play(strong){
       if(!allowed()) return;
       const now = Date.now(); if(now - last < 4000) return; last = now;

@@ -382,7 +382,7 @@ function transSheet(){
   const body = h('div.col-flex',
     h('div.bold', 'لغة الترجمة'), M.chips(M.TRANSLATIONS, M.cfg.translation, v=>M.save('translation', v)),
     h('div.bold', 'كتاب التفسير'), M.chips(M.TAFSIRS, M.cfg.tafsir, v=>M.save('tafsir', v)),
-    h('div.row-flex', h('div.grow', h('div.bold', 'النقل الحرفي'), h('div.small.muted', 'كتابة الآية بحروف لاتينية')), M.switchEl(M.cfg.translit, v=>M.save('translit', v))),
+    h('div.row-flex', M.ic('quran'), h('div.grow', h('div.bold', 'النقل الحرفي'), h('div.small.muted', 'كتابة الآية بحروف لاتينية')), M.switchEl(M.cfg.translit, v=>M.save('translit', v))),
     h('div.tiny.muted', 'يظهران عند الضغط المطوّل على الآية وفي التمرير الطولي. التفسير يتطلب الإنترنت أول مرة.'));
   M.sheet({title:'التفسير والترجمة', content:body});
 }

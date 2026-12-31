@@ -206,7 +206,7 @@ M.openPodcasts = function(){
         if(!s) return M.toast('الرابط ليس بودكاست صوتيًا يمكن قراءته');
         if(!follows(s)) toggleFollow(s);
         tab = 'mine'; M.toast('أُضيف إلى متابَعاتك'); frame();
-      }}, 'إضافة بودكاست برابط RSS'));
+      }}, M.ic('plus'), 'إضافة بودكاست برابط RSS'));
     }
     function frame(){
       body.replaceChildren(M.seg([['discover', 'اكتشف'], ['mine', 'متابَعاتي']], tab, v=>{ tab = v; frame(); }));
@@ -229,7 +229,7 @@ function openShow(show){
       top.replaceChildren(h('div.card.pad',
         h('div.row-flex.gap-s', art(show.art, 80), h('div.grow', h('div', {style:'font-weight:700'}, show.name), h('div.muted.small', show.by), episodes.length ? h('div.muted.small', 'عدد الحلقات: ' + M.n(episodes.length)) : null)),
         h('div.row-flex.gap-s', {style:'margin-top:10px'},
-          h('button.btn.small' + (on ? '.tonal' : ''), {onclick:()=>{ toggleFollow(show); header(); }}, on ? 'تتابعه' : 'متابعة'),
+          h('button.btn.small' + (on ? '.tonal' : ''), {onclick:()=>{ toggleFollow(show); header(); }}, M.ic(on ? 'check' : 'plus'), on ? 'تتابعه' : 'متابعة'),
           h('button.btn.small.ghost', {onclick:()=>{ P.nextSpeed(); header(); }}, 'السرعة ' + speedText()))));
     }
     function shown(){

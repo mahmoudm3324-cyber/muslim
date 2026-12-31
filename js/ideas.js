@@ -191,7 +191,7 @@ function checklistCard(){
     const shown = CHK_UI.shown;
     const list = all ? items : items.filter(i=>shown.includes(i[0]));
     card.innerHTML = '';
-    card.append(h('div.section-h.in', 'عبادات اليوم', h('span.small.muted.num', M.n(done)+'/'+M.n(items.length))), h('div.bar', {style:'margin-bottom:6px'}, h('i', {style:'width:'+(done / items.length * 100)+'%'})));
+    card.append(M.cardHead('s:tracker', 'عبادات اليوم', null, h('span.cdh-n.num', M.n(done)+'/'+M.n(items.length))), h('div.bar.cdh-bar', h('i', {style:'width:'+(done / items.length * 100)+'%'})));
     if(!list.length) card.append(h('div.small.muted', {style:'padding:8px 2px'}, 'أتممت عبادات اليوم، تقبّل الله منك'));
     list.forEach(([k, n])=>card.append(h('button.chk-row'+(s[k] ? '.done' : ''), {'aria-pressed':String(!!s[k]), onclick:()=>{ chkToggle(k); M.haptic && M.haptic(10); draw(); }}, h('span.chk-box', {html:s[k] ? M.icon('check') : ''}), h('div.t.grow', n))));
     if(items.length > list.length || all) card.append(h('button.btn.tonal.sm.chk-more', {onclick:()=>{ all = CHK_UI.all = !all; draw(); }}, all ? 'إخفاء' : 'عرض الكل'));
@@ -209,8 +209,9 @@ function occasionCard(){
   const items = [['رمضان', daysTo(9, 1)], ['عيد الفطر', daysTo(10, 1)], ['عيد الأضحى', daysTo(12, 10)]].filter(x=>x[1] != null);
   if(!items.length) return null;
   const nxt = nextOccasion();
-  const cells = items.map(([n, d])=>h('div.occ-c', h('div.small.muted', n), h('b.num.occ-n', M.n(d)), h('div.tiny.muted', d === 0 ? 'اليوم' : d === 1 ? 'يوم' : d <= 10 ? 'أيام' : 'يومًا')));
-  return h('button.card.pad.occ-card.tri', {onclick:()=>M.openCalendar && M.openCalendar()}, h('div.occ-row', ...cells), nxt && nxt.days <= 30 && !['رمضان', 'عيد الفطر', 'عيد الأضحى'].includes(nxt.name) ? h('div.small.muted', {style:'margin-top:8px;text-align:center'}, nxt.name+(nxt.days === 0 ? ' اليوم' : nxt.days === 1 ? ' غدًا' : ' بعد '+M.cnt(nxt.days, 'يوم', true))) : null);
+  const near = Math.min(...items.map(x=>x[1]));
+  const cells = items.map(([n, d])=>h('div.occ-c'+(d === near ? '.near' : ''), h('div.small.muted', n), h('b.num.occ-n', M.n(d)), h('div.tiny.muted', d === 0 ? 'اليوم' : d === 1 ? 'يوم' : d <= 10 ? 'أيام' : 'يومًا')));
+  return h('button.card.pad.occ-card.tri', {onclick:()=>M.openCalendar && M.openCalendar()}, M.cardHead('calendar', 'المناسبات', nxt && nxt.days <= 30 && !['رمضان', 'عيد الفطر', 'عيد الأضحى'].includes(nxt.name) ? nxt.name+(nxt.days === 0 ? ' اليوم' : nxt.days === 1 ? ' غدًا' : ' بعد '+M.cnt(nxt.days, 'يوم', true)) : null, M.cardGo()), h('div.occ-row', ...cells));
 }
 const OCC = [[1, 1, 'رأس السنة الهجرية'], [1, 10, 'يوم عاشوراء'], [9, 1, 'شهر رمضان'], [10, 1, 'عيد الفطر'], [12, 9, 'يوم عرفة'], [12, 10, 'عيد الأضحى']];
 function nextOccasion(){
@@ -222,8 +223,8 @@ function nextOccasion(){
 /* ---- more home cards ---- */
 function dateCard(){
   const now = new Date(), hj = M.hijri(now);
-  return h('div.card.pad.date-card', h('div.row-flex', h('div.grow', h('div.title-font', {style:'font-size:2.6rem;font-weight:800;line-height:1'}, M.n(hj.d)), h('div.bold', M.HMONTHS[hj.m - 1]+' '+M.n(hj.y)+' هـ'), h('div.small.muted', M.WEEKDAYS[now.getDay()]+' '+M.n(now.getDate())+' '+M.GMONTHS[now.getMonth()]+' '+M.n(now.getFullYear()))),
-    h('button.icon-btn.tonal', {onclick:()=>M.share(M.WEEKDAYS[now.getDay()]+' '+M.fmtHijri(hj)+' الموافق '+M.n(now.getDate())+' '+M.GMONTHS[now.getMonth()]+' '+M.n(now.getFullYear()))}, M.ic('share'))));
+  return h('div.card.pad.date-card.rc', h('span.rc-ic.rc-day.num', M.n(hj.d)), h('div.grow', h('div.bold', M.HMONTHS[hj.m - 1]+' '+M.n(hj.y)+' هـ'), h('div.small.muted', M.WEEKDAYS[now.getDay()]+' '+M.n(now.getDate())+' '+M.GMONTHS[now.getMonth()]+' '+M.n(now.getFullYear()))),
+    h('button.icon-btn.tonal', {onclick:()=>M.share(M.WEEKDAYS[now.getDay()]+' '+M.fmtHijri(hj)+' الموافق '+M.n(now.getDate())+' '+M.GMONTHS[now.getMonth()]+' '+M.n(now.getFullYear()))}, M.ic('share')));
 }
 function stateCard(){
   const now = new Date(), hj = M.hijri(now), dow = now.getDay(); let t = null, s = '', fn = null;
@@ -233,7 +234,7 @@ function stateCard(){
   else if(dow === 1 || dow === 4){ t = dow === 1 ? 'يوم الاثنين' : 'يوم الخميس'; s = 'يُستحب صيامه'; fn = ()=>M.openGuide('fast_week'); }
   else if(hj.m === 12 && hj.d === 9){ t = 'يوم عرفة'; s = 'صيامه يكفّر سنتين لغير الحاج'; fn = ()=>M.openGuide('arafa'); }
   else { t = 'ذكّر نفسك'; s = 'أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ'; fn = ()=>M.openTasbih(); }
-  return h('button.card.pad.state-card', {onclick:fn}, h('div.small.muted', 'الحالة'), h('div.bold.title-font', t), h('div.small.muted', s));
+  return M.rowCard('t:sparkles', 'الحالة', t, s, fn);
 }
 function timeCard(){
   if(M.worshipCard) return M.worshipCard();
@@ -243,12 +244,12 @@ function timeCard(){
   else if(hr >= 11 && hr < 15){ t = 'صلاة الضحى والذكر'; s = 'سبّح واستغفر'; fn = ()=>M.openTasabih(); }
   else if(hr >= 15 && hr < 20){ t = 'أذكار المساء'; s = 'اختم نهارك بذكر الله'; fn = ()=>M.openAdhkarCategory('evening'); }
   else { t = 'أذكار النوم'; s = 'قبل أن تنام'; fn = ()=>M.openAdhkarCategory('sleep'); }
-  return h('button.card.pad.state-card', {onclick:fn}, h('div.small.muted', 'الوقت — '+(hr < 12 ? 'صباحًا' : 'مساءً')), h('div.bold.title-font', t), h('div.small.muted', s));
+  return M.rowCard('clock', 'الوقت — '+(hr < 12 ? 'صباحًا' : 'مساءً'), t, s, fn);
 }
 function audioCard(){
   const hr = new Date().getHours(), mor = hr < 14, id = mor ? 'r_morning' : 'r_evening';
   const btn = h('button.icon-btn.tonal', {onclick:()=>M.playSound(id)}, M.ic('play'));
-  return h('div.card.pad.state-card', h('div.row-flex', h('div.grow', h('div.small.muted', 'أذكار سمعية'), h('div.bold.title-font', mor ? 'أذكار الصباح' : 'أذكار المساء'), h('div.small.muted', 'استمع من موضع توقفك')), btn));
+  return M.rowCard('t:volume', 'أذكار سمعية', mor ? 'أذكار الصباح' : 'أذكار المساء', 'استمع من موضع توقفك', null, btn);
 }
 function prayerGridCard(){
   const t = M.prayerTimes(new Date()), info = M.nextPrayer(new Date());
@@ -257,45 +258,45 @@ function prayerGridCard(){
     const iq = k !== 'sunrise' && M.cfg.iqamaOn !== false && (M.cfg.iqama || {})[k] ? new Date(+t[k] + M.cfg.iqama[k] * 60000) : null;
     g.append(h('div.pg-tile'+(info.next.k === k ? '.next' : ''), h('div.small.bold', n), h('div.num.pg-t', M.fmt(t[k])), iq ? h('div.tiny.muted', 'الإقامة '+M.fmt(iq)) : null));
   });
-  return h('button.card.pad.pgrid-card', {onclick:()=>M.setTab('prayer')}, h('div.section-h.in', 'مواقيت الصلاة'), g);
+  return h('button.card.pad.pgrid-card', {onclick:()=>M.setTab('prayer')}, M.cardHead('s:mosque', 'مواقيت الصلاة', null, M.cardGo()), g);
 }
 function quranCard(){
   const l = M.QD.last, fresh = !l.page || (l.page <= 1 && !Object.keys(M.QD.pagesRead || {}).length);
-  return h('button.card.pad.state-card', {onclick:()=>M.openReader(fresh ? {page:1} : {page:l.page, sura:l.sura, ayah:l.ayah})}, h('div.row-flex', h('div.grow', h('div.small.muted', fresh ? 'ابدأ القراءة' : 'تابع القراءة'), h('div.bold.title-font', fresh ? 'سورة الفاتحة' : 'صفحة '+M.n(l.page)), fresh ? null : h('div.small.muted', M.n(Math.round(l.page / 6.04))+'٪ من المصحف')), h('span.lead', {html:M.icon('quran')})));
+  return M.rowCard('quran', fresh ? 'ابدأ القراءة' : 'تابع القراءة', fresh ? 'سورة الفاتحة' : 'صفحة '+M.n(l.page), fresh ? null : M.n(Math.round(l.page / 6.04))+'٪ من المصحف', ()=>M.openReader(fresh ? {page:1} : {page:l.page, sura:l.sura, ayah:l.ayah}));
 }
 function statsCard(){
   const days = []; let sum = 0;
   for(let i = 6; i >= 0; i--){ const d = M.addDays(new Date(), -i); const p = M.T ? M.T.dayScore(d).pct : 0; days.push(p); sum += p; }
   const today = days[6];
-  return h('button.card.pad.stats-card', {onclick:()=>M.openTracker({tab:'day'})}, h('div.row-flex', h('div.grow', h('div.small.muted', 'إنجاز اليوم'), h('b.num', {style:'font-size:1.8rem'}, M.n(Math.round(today * 100))+'٪')), h('div.grow', h('div.small.muted', 'معدل آخر سبعة أيام'), h('b.num', {style:'font-size:1.8rem'}, M.n(Math.round(sum / 7 * 100))+'٪'))),
+  return h('button.card.pad.stats-card', {onclick:()=>M.openTracker({tab:'day'})}, M.cardHead('s:stats', 'إحصائيات المتابعة', null, M.cardGo()), h('div.row-flex.st-two', h('div.grow', h('div.small.muted', 'إنجاز اليوم'), h('b.num', {style:'font-size:1.8rem'}, M.n(Math.round(today * 100))+'٪')), h('div.grow', h('div.small.muted', 'معدل آخر سبعة أيام'), h('b.num', {style:'font-size:1.8rem'}, M.n(Math.round(sum / 7 * 100))+'٪'))),
     h('div.week-bars', ...days.map(p=>h('i', {style:'height:'+Math.max(6, p * 44)+'px'}))));
 }
 function calStripCard(){
   const now = new Date(), start = M.addDays(now, -((now.getDay() + 1) % 7));
   const strip = h('div.cal-strip');
-  for(let i = 0; i < 7; i++){ const d = M.addDays(start, i), hj = M.hijri(d); strip.append(h('div.cs-d'+(M.dkey(d) === M.dkey(now) ? '.today' : ''), h('div.tiny.muted', M.WEEKDAYS[d.getDay()].slice(0, 3)), h('b.num', M.n(d.getDate())), h('div.tiny.muted.num', M.n(hj.d)))); }
-  return h('button.card.pad.cal-card', {onclick:()=>M.openCalendar && M.openCalendar()}, h('div.section-h.in', 'التقويم'), strip);
+  for(let i = 0; i < 7; i++){ const d = M.addDays(start, i), hj = M.hijri(d); strip.append(h('div.cs-d'+(M.dkey(d) === M.dkey(now) ? '.today' : ''), h('div.tiny.muted', M.dayShort(d)), h('b.num', M.n(d.getDate())), h('div.tiny.muted.num', M.n(hj.d)))); }
+  return h('button.card.pad.cal-card', {onclick:()=>M.openCalendar && M.openCalendar()}, M.cardHead('calendar', 'التقويم', M.HMONTHS[M.hijri(now).m - 1]+' '+M.n(M.hijri(now).y)+' هـ', M.cardGo()), strip);
 }
 function counterCard(){
   const k = 'quickCount'; const n = h('b.num', {style:'font-size:2.4rem'}, M.n(M.store.get(k, 0)));
-  const reset = h('button.icon-btn.tonal', {onclick:e=>{ e.stopPropagation(); M.store.set(k, 0); n.textContent = M.n(0); }}, M.ic('history'));
-  return h('div.card.pad.counter-card', {onclick:()=>{ const v = M.store.get(k, 0) + 1; M.store.set(k, v); n.textContent = M.n(v); if(M.cfg.cntVib !== false) M.haptic(8); }}, h('div.row-flex', h('div.grow', h('div.small.muted', 'العدّاد — اضغط للعدّ'), n), reset));
+  const reset = h('button.icon-btn.tonal', {'aria-label':'تصفير', onclick:e=>{ e.stopPropagation(); M.store.set(k, 0); n.textContent = M.n(0); }}, M.ic('refresh'));
+  return h('div.card.pad.counter-card.rc', {onclick:()=>{ const v = M.store.get(k, 0) + 1; M.store.set(k, v); n.textContent = M.n(v); if(M.cfg.cntVib !== false) M.haptic(8); }}, h('span.rc-ic', M.ic('s:counter')), h('div.grow', h('div.tiny.muted', 'العدّاد — اضغط للعدّ'), n), reset);
 }
 function myDuasCard(){
   const a = M.store.get('myDuas2', []);
-  return h('button.card.pad.state-card', {onclick:()=>M.openMyDuas()}, h('div.small.muted', 'أدعيتي'), a.length ? h('div.qfont', {style:'line-height:2'}, a[new Date().getDate() % a.length]) : h('div.small.muted', 'أضف أدعيتك لتظهر هنا'));
+  return a.length ? h('button.card.pad.state-card', {onclick:()=>M.openMyDuas()}, M.cardHead('s:mine', 'أدعيتي', null, M.cardGo()), h('div.qfont.sc-q', a[new Date().getDate() % a.length])) : M.rowCard('s:mine', 'أدعيتي', 'أضف أدعيتك', 'لتظهر هنا كل يوم', ()=>M.openMyDuas());
 }
 function lovedCard(){
   const a = M.store.get('loved', []);
-  return h('button.card.pad.state-card', {onclick:()=>M.openLoved()}, h('div.small.muted', 'أذكار الأحبة'), h('div.bold.title-font', a.length ? 'ادعُ لـ'+a[new Date().getDate() % a.length] : 'أضف من تحب'), h('div.small.muted', 'دعاء جاهز تشاركه معهم'));
+  return M.rowCard('heart', 'أذكار الأحبة', a.length ? 'ادعُ لـ'+a[new Date().getDate() % a.length] : 'أضف من تحب', 'دعاء جاهز تشاركه معهم', ()=>M.openLoved());
 }
 function trackWeekCard(){
   const strip = h('div.cal-strip');
-  for(let i = 6; i >= 0; i--){ const d = M.addDays(new Date(), -i); const p = M.T ? M.T.dayScore(d).pct : 0; strip.append(h('div.cs-d', h('div.tiny.muted', M.WEEKDAYS[d.getDay()].slice(0, 3)), h('span.dot-c', {style:'--p:'+Math.round(p * 100)+'%'}))); }
-  return h('button.card.pad.cal-card', {onclick:()=>M.openTracker({tab:'day'})}, h('div.section-h.in', 'متابعة العبادات'), strip);
+  for(let i = 6; i >= 0; i--){ const d = M.addDays(new Date(), -i); const p = M.T ? M.T.dayScore(d).pct : 0; strip.append(h('div.cs-d', h('div.tiny.muted', M.dayShort(d)), h('span.dot-c', {style:'--p:'+Math.round(p * 100)+'%'}))); }
+  return h('button.card.pad.cal-card', {onclick:()=>M.openTracker({tab:'day'})}, M.cardHead('s:tracker', 'متابعة العبادات', null, M.cardGo()), strip);
 }
 function customCards(){
-  return (M.cfg.customCards || []).map(c=>h('div.card.pad.state-card', h('div.small.muted', c.title), h('div.qfont', {style:'line-height:2'}, c.text)));
+  return (M.cfg.customCards || []).map(c=>h('div.card.pad.state-card', M.cardHead('s:bookmarks', c.title), h('div.qfont.sc-q', c.text)));
 }
 M.HOME_ORDER = [
  ['ramadan', 'رمضان', 'تظهر في شهر رمضان: العدّاد وصلوات اليوم والورد'],

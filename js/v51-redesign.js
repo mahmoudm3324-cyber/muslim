@@ -126,7 +126,7 @@ function editions(body, view){
 /* ---------- radio: the sleep timer next to the player ---------- */
 function radioPage(body){
   const now = body.querySelector('.radio-now2');
-  if(now && M.openSleepTimer) now.after(h('button.btn.tonal.sm.r5-sleep', {type:'button', onclick:()=>M.openSleepTimer()}, M.ic('moon'), 'مؤقت النوم'));
+  if(now && M.openSleepTimer) now.after(h('button.btn.tonal.sm.r5-sleep', {type:'button', onclick:()=>M.openSleepTimer()}, M.ic('clock'), 'مؤقت النوم'));
 }
 
 /* ---------- Hajj & Umrah: season countdown, ticking the steps, the pilgrim's bag ---------- */
@@ -228,7 +228,7 @@ function settings(body){
     box.replaceChildren(h('div.bold.r5-qh', M.ic('t:bolt'), 'تحكّم سريع'),
       seg([['auto', 'تلقائي'], ['light', 'فاتح'], ['dark', 'داكن']], M.cfg.theme || 'auto', v=>M.save('theme', v)),
       seg([['0.9', 'خط صغير'], ['1', 'متوسط'], ['1.15', 'كبير'], ['1.3', 'أكبر']], String(+M.cfg.fontScale || 1), v=>M.save('fontScale', +v)),
-      h('div.r5-grid2', tog('nfMaster', 'الإشعارات', true, 'bell'), tog('bgMove', 'حركة الخلفية', true, 'sparkle'), tog('haptics', 'الاهتزاز', true, 't:device-mobile-vibration'), tog('sound', 'الأصوات', true, 'volume')),
+      h('div.r5-grid2', tog('nfMaster', 'الإشعارات', true, 'bell'), tog('bgMove', 'حركة الخلفية', true, 'sparkle'), tog('haptics', 'الاهتزاز', true, 'settings'), tog('sound', 'الأصوات', true, 'volume')),
       h('div.r5-q3', h('button.btn.tonal.sm', {type:'button', onclick:()=>M.openShortcutsEditor()}, 'اختصاراتي'), h('button.btn.tonal.sm', {type:'button', onclick:()=>M.openSub('floaters')}, 'الأزرار العائمة'),
         h('button.btn.tonal.sm', {type:'button', onclick:()=>M.openSub('backup')}, 'نسخة احتياطية')));
   }

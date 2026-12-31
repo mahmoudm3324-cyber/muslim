@@ -84,8 +84,8 @@ M.screens.home = {
       const nm = h('div.nx-n.title-font'), tm = h('div.nx-t.small'), cd = h('div.cd.num'), bar = h('i'), cap = h('div.small.muted', 'الصلاة القادمة');
       let focus = null, focusT = null; // a prayer picked from the row below: the card shows it for a few seconds
       const hero = h('button.card.accent.prayer-hero.home-prayer', {onclick:()=>M.setTab('prayer')},
-        h('div.hero-top', h('div.hero-nm', cap, nm), h('div.cd-wrap', cd)), tm,
-        h('div.bar.hero-bar', bar), (M.heroImg ? M.heroImg('home') : null));
+        h('div.hero-top', h('div.hero-nm', cap, nm), h('div.cd-wrap', cd)),
+        h('div.bar.hero-bar', bar), tm, (M.heroImg ? M.heroImg('home') : null));
       const tick = ()=>{
         paintGreet(el);
         if(focus){
@@ -127,25 +127,24 @@ M.screens.home = {
       const ad = M.adhkarProgressToday ? M.adhkarProgressToday() : {morning:0, evening:0};
       const pr = (M.QD.pagesRead[M.dkey()] || []).length;
       const st = M.T ? M.T.streak() : 0;
-      el.append(h('div.card.pad.prog-card', h('div.section-h.in', 'تقدّم اليوم', h('button.link', {onclick:()=>M.openTracker({tab:'day'})}, 'التفاصيل')),
+      el.append(h('div.card.pad.prog-card', M.cardHead('s:stats', 'تقدّم اليوم', st ? 'سلسلة '+M.n(st)+' '+(st > 10 ? 'يومًا' : st > 2 ? 'أيام' : 'يوم') : 'ابدأ سلسلتك اليوم', h('button.link', {onclick:()=>M.openTracker({tab:'day'})}, 'التفاصيل')),
         h('div.grid4.prog-g',
           pg('محاسبة', sc.pct, M.n(Math.round(sc.pct * 100))+'٪', ()=>M.openTracker({tab:'day'})),
           pg('الصباح', ad.morning, M.n(Math.round(ad.morning * 100))+'٪', ()=>M.openAdhkarCategory && M.openAdhkarCategory('morning')),
           pg('المساء', ad.evening, M.n(Math.round(ad.evening * 100))+'٪', ()=>M.openAdhkarCategory && M.openAdhkarCategory('evening')),
-          pg('ورد القرآن', Math.min(1, pr / (M.cfg.wird || 4)), M.n(pr)+'/'+M.n(M.cfg.wird || 4), ()=>M.setTab('quran'))),
-        h('div.small.muted.streak', M.ic('flame'), ' ', (st ? 'سلسلة '+M.n(st)+' '+(st > 10 ? 'يومًا' : st > 2 ? 'أيام' : 'يوم') : 'ابدأ سلسلتك اليوم'))));
+          pg('ورد القرآن', Math.min(1, pr / (M.cfg.wird || 4)), M.n(pr)+'/'+M.n(M.cfg.wird || 4), ()=>M.setTab('quran')))));
     }
 
     /* ayah of the day */
     if(B.ayah !== false){
-      const [s, a] = M.ayahOfDay(); const box = h('div.card.pad.ayah-card', h('div.small.muted', 'آية اليوم'), h('div.ayah-t.qfont', '…'), h('div.small.muted.ayah-ref', ''));
+      const [s, a] = M.ayahOfDay(); const box = h('div.card.pad.ayah-card', M.cardHead('quran', 'آية اليوم', ' '), h('div.ayah-t.qfont', '…')); box.querySelector('.cdh-s').classList.add('ayah-ref');
       const act = h('div.row-flex.gap-s.ayah-act');
       box.append(act); el.append(box);
       M.loadQuran().then(()=>{
         box.querySelector('.ayah-t').textContent = M.ayahText(s, a); box.querySelector('.ayah-ref').textContent = 'سورة '+M.sname(s)+' • آية '+M.arNum(a);
         act.append(h('button.btn.tonal.sm', {onclick:()=>M.openReader({sura:s, ayah:a})}, M.ic('quran'), 'في المصحف'),
           h('button.btn.tonal.sm', {onclick:()=>M.player.play(s, a)}, M.ic('play'), 'استمع'),
-          h('button.btn.tonal.sm', {onclick:()=>M.share('﴿'+M.ayahText(s, a)+'﴾ — سورة '+M.sname(s)+' آية '+M.arNum(a))}, M.ic('share')));
+          h('button.icon-btn.cdh-b', {'aria-label':'مشاركة', onclick:()=>M.share('﴿'+M.ayahText(s, a)+'﴾ — سورة '+M.sname(s)+' آية '+M.arNum(a))}, M.ic('share')));
       }).catch(()=>{ box.querySelector('.ayah-t').textContent = ''; });
     }
 
@@ -163,13 +162,13 @@ M.screens.home = {
     /* dhikr */
     if(B.dhikr !== false && M.dhikrOfTheDay){
       const [t, s] = M.dhikrOfTheDay();
-      el.append(h('div.card.pad.dhikr-card', h('div.small.muted', 'ذكر اليوم'), h('div.qfont.dh-text', t), h('div.tiny.muted', s),
-        h('div.row-flex.gap-s', h('button.btn.tonal.sm', {onclick:()=>M.openTasbih()}, M.ic('beads'), 'سبّح'), h('button.btn.tonal.sm', {onclick:()=>M.copy(t)}, M.ic('copy')))));
+      el.append(h('div.card.pad.dhikr-card', M.cardHead('beads', 'ذكر اليوم', null), h('div.qfont.dh-text', t), h('div.cdh-src', s),
+        h('div.row-flex.gap-s', h('button.btn.tonal.sm', {onclick:()=>M.openTasbih()}, M.ic('beads'), 'سبّح'), h('span.grow'), h('button.icon-btn.cdh-b', {'aria-label':'نسخ', onclick:()=>M.copy(t)}, M.ic('copy')))));
     }
     if(B.hadith !== false && M.hadithOfDay){
       const [t, src] = M.hadithOfDay();
-      el.append(h('div.card.pad.dhikr-card', h('div.small.muted', 'حديث اليوم'), h('div.qfont.dh-text', t), h('div.tiny.muted', src),
-        h('div.row-flex.gap-s', h('button.btn.tonal.sm', {onclick:()=>M.share(t+' — '+src)}, M.ic('share')), h('button.btn.tonal.sm', {onclick:()=>M.copy(t)}, M.ic('copy')))));
+      el.append(h('div.card.pad.dhikr-card', M.cardHead('t:book-2', 'حديث اليوم', null), h('div.qfont.dh-text', t), h('div.cdh-src', src),
+        h('div.row-flex.gap-s', h('button.btn.tonal.sm', {onclick:()=>M.share(t+' — '+src)}, M.ic('share'), 'مشاركة'), h('span.grow'), h('button.icon-btn.cdh-b', {'aria-label':'نسخ', onclick:()=>M.copy(t)}, M.ic('copy')))));
     }
     const occ = M.nextOccasion && M.nextOccasion();
     if(occ) el.append(h('button.card.pad.occ-card', {onclick:()=>M.openCalendar()}, h('div.row-flex', h('span.lead', {html:M.icon('calendar')}), h('div.grow', h('div.small.muted', 'المناسبة القادمة'), h('div.bold', occ.text), h('div.tiny.muted', M.fmtHijri(occ.hj, true))), h('div.badge.num', occ.days === 0 ? 'اليوم' : occ.days === 1 ? 'غدًا' : 'بعد '+M.cnt(occ.days, 'يوم', true)))));

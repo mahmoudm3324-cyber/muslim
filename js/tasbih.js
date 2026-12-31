@@ -103,7 +103,7 @@ M.openTasbih = function(){
     root.append(h('div.sb-tools',
       tool('undo', 'تراجع', ()=>tap(-1)),
       tool(auto ? 'pause' : 'play', auto ? 'إيقاف' : 'تلقائي', toggleAuto, auto ? '.on' : ''),
-      tool('target', 'العدد والهدف', numberSheet),
+      tool('s:counter', 'العدد والهدف', numberSheet),
       tool('refresh', 'تصفير', async()=>{ if(await M.confirm('تصفير عدّاد «'+it.t+'»؟', 'تصفير')){ s.counts[it.id] = 0; W(s); update(); } })));
     root.append(h('div.chips.sb-shapes', ...SHAPES.map(([id, t])=>h('button.chip' + (style === id ? '.on' : ''), {onclick:()=>{ M.save('sbStyle', id); M.haptic(6); draw(); }}, t))));
     const stToday = h('b.num'), stAll = h('b.num'), stLoops = h('b.num');

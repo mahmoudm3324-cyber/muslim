@@ -18,7 +18,9 @@ const C = (h,s,l)=>`hsl(${h} ${Math.max(0,Math.min(100,s))}% ${l}%)`;
 M.ACCENTS = [['#0f8a6d','زمردي'],['#1f6feb','أزرق'],['#7c4dff','بنفسجي'],['#c2185b','وردي'],['#e65100','برتقالي'],['#b8860b','ذهبي'],['#00838f','فيروزي'],['#5d4037','بني'],['#455a64','رمادي']];
 
 M.resolveSkin = ()=>M.cfg.skin === 'auto' ? (M.isIOS ? 'glass' : 'material') : M.cfg.skin;
-M.resolveTheme = ()=>M.cfg.theme === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : M.cfg.theme;
+/* with the real sky behind the app, «تلقائي» follows the sky itself: dark from dusk to dawn (Theme.swift, Theme.kt) */
+M.realSkyOn = ()=>(M.cfg.bg || 'aurora') === 'sky' && M.cfg.skyStyle !== 'paint' && !!M.skyReal && !!M.skyNight;
+M.resolveTheme = ()=>M.cfg.theme === 'auto' ? ((M.realSkyOn() ? M.skyNight() > .5 : matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light') : M.cfg.theme;
 M.skinName = s=>s === 'glass' ? 'Liquid Glass' : 'Material You';
 
 /* the app colour follows the chosen launcher icon unless the user picked a colour by hand */
@@ -178,6 +180,9 @@ function bgSrc(){
 }
 M.bgTone = function(){
   const r = document.documentElement, src = bgSrc();
+  /* the real sky at night under a light theme: no picture to read, the words on it are white (Ink.swift) */
+  const skyShown = M.cfg.bgScope === 'all' || (M.curTab === 'home' && !(M.views && M.views.length));
+  if(M.realSkyOn() && skyShown && M.resolveTheme() === 'light' && M.skyNight() > .5){ r.setAttribute('data-bgon', ''); r.dataset.bglum = r.dataset.bgbody = 'dark'; return; }
   if(!src || !r.hasAttribute('data-bgon')){ delete r.dataset.bglum; return; }
   const set = L=>{
     const d = Math.max(0, Math.min(1, +M.cfg.bgDim || 0)), s0 = M.resolveTheme && M.resolveTheme() === 'light' ? .96 : .08;

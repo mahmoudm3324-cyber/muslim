@@ -152,7 +152,7 @@ M.openTracker = function(opts){
           const t = name.trim();
           if(!t){ M.toast('اكتب اسم البند أولًا'); return; }
           M.store.set('trkMine', mine.concat([{id:'my_'+Date.now(), t, w:+points}])); name = ''; draw(); paint();
-        }}, 'إضافة البند'));
+        }}, M.ic('plus'), 'إضافة البند'));
       M.TRACKER.forEach(sec=>{
         box.append(h('div.section-h', sec.name), h('div.list.card', sec.items.map(it=>h('div.row-flex.gap-s', {style:'padding:10px 14px'}, h('div.grow', it.t),
           M.switchEl(!off.includes(it.id), on=>{ const now = M.store.get('trkHide', []).filter(x=>x !== it.id); if(!on) now.push(it.id); M.store.set('trkHide', now); paint(); })))));

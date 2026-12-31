@@ -140,7 +140,7 @@ function build(mode){
     const cur = M.cfg.fontScale || 1, paintS = v=>{ sample.style.fontSize = (1.5 * v) + 'rem'; }; paintS(cur);
     const near = sizes.reduce((x, y)=>Math.abs(y[0] - cur) < Math.abs(x[0] - cur) ? y : x)[0];
     const seg = M.seg(sizes.map(([v, l])=>[String(v), l]), String(near), v=>{ M.save('fontScale', +v); paintS(+v); });
-    return {el: h('div.ob-page', ...head('t:user', 'نتعرّف عليك', 'نحيّيك باسمك، ونضبط اللغة وحجم الخط على راحتك.'),
+    return {el: h('div.ob-page', ...head('s:look', 'نتعرّف عليك', 'نحيّيك باسمك، ونضبط اللغة وحجم الخط على راحتك.'),
       card(hello, name),
       lab('لغة الواجهة'), langs,
       ...((M.lang || 'ar') === 'ar' ? [lab('شكل الأرقام'), h('div.ob-st', dg)] : []),

@@ -61,9 +61,9 @@ bdi{unicode-bidi:isolate}
 #bg-dim{position:absolute;inset:0;background:var(--s0);opacity:0;transition:opacity .4s}
 #bg.has-img #bg-img{opacity:1}
 .blob{position:absolute;border-radius:50%;opacity:.55;will-change:transform;transform:translateZ(0)}
-.blob.b1{width:60vmax;height:60vmax;top:-20vmax;inset-inline-end:-18vmax;background:radial-gradient(closest-side,var(--p),transparent);animation:float1 22s ease-in-out infinite alternate}
-.blob.b2{width:48vmax;height:48vmax;bottom:-18vmax;inset-inline-start:-14vmax;background:radial-gradient(closest-side,var(--gold),transparent);opacity:.4;animation:float2 26s ease-in-out infinite alternate}
-.blob.b3{width:34vmax;height:34vmax;top:35%;inset-inline-start:25%;background:radial-gradient(closest-side,var(--pc),transparent);opacity:.6;animation:float3 30s ease-in-out infinite alternate}
+.blob.b1{width:60vmax;height:60vmax;top:-20vmax;inset-inline-end:-18vmax;background:radial-gradient(closest-side,var(--p),transparent)}
+.blob.b2{width:48vmax;height:48vmax;bottom:-18vmax;inset-inline-start:-14vmax;background:radial-gradient(closest-side,var(--gold),transparent);opacity:.4}
+.blob.b3{width:34vmax;height:34vmax;top:35%;inset-inline-start:25%;background:radial-gradient(closest-side,var(--pc),transparent);opacity:.6}
 @keyframes float1{to{transform:translate(-9vmax,12vmax) scale(1.15)}}
 @keyframes float2{to{transform:translate(12vmax,-10vmax) scale(1.2)}}
 @keyframes float3{to{transform:translate(-14vmax,-8vmax) scale(.85)}}
@@ -91,7 +91,7 @@ html[data-anim=off] *,html[data-anim=off] *::before,html[data-anim=off] *::after
 .card{position:relative;background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--card-r,24px);box-shadow:var(--card-shadow);-webkit-backdrop-filter:var(--card-blur,none);backdrop-filter:var(--card-blur,none)}
 .card.pad{padding:16px}
 .card + .card{margin-top:12px}
-.card.accent{background:linear-gradient(140deg,var(--p),color-mix(in oklab,var(--p) 55%,#000));color:var(--on-p);border-color:transparent}
+.card.accent{background:var(--p);color:var(--on-p);border-color:transparent}
 .card.accent .muted{color:color-mix(in oklab,var(--on-p) 75%,transparent)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:var(--btn-r,999px);font-weight:700;font-size:.95rem;background:var(--p);color:var(--on-p);transition:transform .25s var(--spring),filter .2s,background .2s;position:relative;overflow:hidden}
 .btn:active{transform:scale(.95)}

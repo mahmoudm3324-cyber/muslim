@@ -15,7 +15,7 @@
 .sn-bar{height:5px;border-radius:9px;background:color-mix(in oklab,var(--on-s) 14%,transparent);overflow:hidden;width:100%}
 .sn-bar>i{display:block;height:100%;background:var(--p);border-radius:9px;transition:width .35s var(--ease,ease)}
 .sn-bar.big{height:9px;margin:2px 0}
-.sn-bar.busy>i{background-image:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);background-size:60px 100%;background-repeat:no-repeat;animation:sn-shine 1.1s linear infinite;background-color:var(--p)}
+.sn-bar.busy>i{background-image:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);background-size:60px 100%;background-repeat:no-repeat;background-color:var(--p)}
 @keyframes sn-shine{from{background-position:-60px 0}to{background-position:calc(100% + 60px) 0}}
 .sn-note{line-height:1.9;margin-top:6px}
 

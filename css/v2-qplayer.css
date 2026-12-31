@@ -4,7 +4,7 @@ html:has(#view-qplayer) .nowplaying,html:has(#view-qplayer) .miniplayer,html:has
 
 /* aurora */
 .qp-aurora{position:absolute;inset:0 0 auto 0;height:620px;z-index:-1;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
-.qp-aurora i{position:absolute;width:300px;height:300px;border-radius:50%;filter:blur(70px);opacity:.55;animation:qpdrift 16s ease-in-out infinite alternate}
+.qp-aurora i{position:absolute;width:300px;height:300px;border-radius:50%;filter:blur(70px);opacity:.55}
 .qp-aurora i:nth-child(1){background:var(--p);top:-60px;inset-inline-start:-40px}
 .qp-aurora i:nth-child(2){background:var(--gold,#c9a24a);top:120px;inset-inline-end:-80px;animation-duration:21s;animation-delay:-6s;opacity:.35}
 .qp-aurora i:nth-child(3){background:color-mix(in oklab,var(--p) 60%,#4aa3ff);top:300px;inset-inline-start:30%;animation-duration:26s;animation-delay:-11s;opacity:.3}
@@ -15,14 +15,14 @@ html:has(#view-qplayer) .nowplaying,html:has(#view-qplayer) .miniplayer,html:has
 /* disc */
 .qp-art{position:relative;width:min(64vw,250px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;margin:20px 0 8px;color:var(--on-p);
   background:conic-gradient(from 210deg,color-mix(in oklab,var(--p) 80%,#fff),var(--p),color-mix(in oklab,var(--p) 65%,#000),var(--p),color-mix(in oklab,var(--p) 80%,#fff));
-  box-shadow:0 18px 46px color-mix(in oklab,var(--p) 42%,transparent),inset 0 0 0 10px color-mix(in oklab,#000 8%,transparent),inset 0 0 0 11px rgba(255,255,255,.22);
+  box-shadow:inset 0 0 0 10px color-mix(in oklab,#000 8%,transparent),inset 0 0 0 11px rgba(255,255,255,.22);
   transition:transform .6s var(--spring,cubic-bezier(.2,.9,.3,1.2))}
-.qp-art::before{content:"";position:absolute;inset:14%;border-radius:50%;background:radial-gradient(circle at 30% 25%,color-mix(in oklab,var(--p) 55%,#fff),var(--p) 70%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.qp-art::before{content:"";position:absolute;inset:14%;border-radius:50%;background:var(--p);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
 .qp-art::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 5px,rgba(255,255,255,.045) 5px 6px);animation:qpspin 14s linear infinite;animation-play-state:paused}
 .qp-art.on{transform:scale(1.03)}
 .qp-art.on::after{animation-play-state:running}
 .qp-glow{position:absolute;inset:-6%;border-radius:50%;background:radial-gradient(circle,color-mix(in oklab,var(--p) 55%,transparent),transparent 68%);opacity:0;transform:scale(.9);z-index:-1}
-.qp-art.on .qp-glow{opacity:.8;animation:qppulse 2.6s ease-in-out infinite}
+.qp-art.on .qp-glow{opacity:.8}
 @keyframes qppulse{50%{transform:scale(1.12);opacity:.4}}
 @keyframes qpspin{to{transform:rotate(360deg)}}
 .qp-prog{position:absolute;inset:-14px;width:calc(100% + 28px);height:calc(100% + 28px);transform:rotate(-90deg) scaleY(-1);z-index:1}
@@ -34,7 +34,7 @@ html:has(#view-qplayer) .nowplaying,html:has(#view-qplayer) .miniplayer,html:has
 .qp-name{font-size:clamp(1.7rem,9vw,2.4rem);line-height:1.35;text-shadow:0 2px 12px rgba(0,0,0,.25)}
 .qp-eq{display:flex;align-items:flex-end;gap:3px;height:16px;margin-top:8px;opacity:.9}
 .qp-eq i{width:3px;height:4px;border-radius:2px;background:currentColor;transition:height .3s}
-.qp-art.on .qp-eq i{animation:qpbar 1s ease-in-out infinite alternate}
+.qp-art.on .qp-eq i{}
 .qp-art.on .qp-eq i:nth-child(2){animation-delay:-.3s;animation-duration:.8s}
 .qp-art.on .qp-eq i:nth-child(3){animation-delay:-.6s;animation-duration:1.2s}
 .qp-art.on .qp-eq i:nth-child(4){animation-delay:-.15s;animation-duration:.9s}
@@ -68,7 +68,7 @@ html:has(#view-qplayer) .nowplaying,html:has(#view-qplayer) .miniplayer,html:has
 .qp-sm,.qp-md{width:46px;height:46px}
 .qp-sm svg{width:22px;height:22px;transform:scaleX(-1)}
 .qp-md svg{width:22px;height:22px}
-.qp-play{width:68px;height:68px;border-radius:50%;border:0;background:linear-gradient(145deg,color-mix(in oklab,var(--p) 85%,#fff),var(--p));color:var(--on-p);display:grid;place-items:center;box-shadow:0 8px 22px color-mix(in oklab,var(--p) 50%,transparent);cursor:pointer;transition:transform .15s}
+.qp-play{width:68px;height:68px;border-radius:50%;border:0;background:var(--p);color:var(--on-p);display:grid;place-items:center;box-shadow:none;cursor:pointer;transition:transform .15s}
 .qp-play:active{transform:scale(.92)}
 .qp-play svg{width:30px;height:30px}
 .qp-play.pop svg{animation:qppop .35s var(--spring,cubic-bezier(.2,.9,.3,1.4))}
@@ -82,7 +82,7 @@ html:has(#view-qplayer) .nowplaying,html:has(#view-qplayer) .miniplayer,html:has
 .qp-tool:active{transform:scale(.93)}
 .qp-tool svg{width:20px;height:20px}
 .qp-sp{font-size:1.05rem;line-height:20px;height:20px}
-.qp-tool.on{background:var(--p);color:var(--on-p);border-color:transparent;box-shadow:0 6px 16px color-mix(in oklab,var(--p) 40%,transparent)}
+.qp-tool.on{background:var(--p);color:var(--on-p);border-color:transparent;box-shadow:none}
 /* Quran player tools: two rows of three with the label beside the icon on phones */
 @media (max-width:400px){
   .qp-tools{grid-template-columns:repeat(3,minmax(0,1fr))}

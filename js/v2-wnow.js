@@ -95,7 +95,7 @@ M.worshipCard = function(){
     if(!force && sig === lastSig) return; lastSig = sig;
     const gear = h('button.icon-btn.wn-gear', {'aria-label':'تخصيص وقت العبادة', onclick:e=>{ e.stopPropagation(); M.openWorshipCfg(); }}, M.ic('settings'));
     const kids = [];
-    kids.push(c.title ? h('div.wn-h', h('span.wn-hl', 'وقت العبادة'), gear) : h('div.wn-h.bare', gear));
+    kids.push(c.title ? M.cardHead('t:hourglass', 'وقت العبادة', null, gear) : h('div.wn-h.bare', gear));
     if(main) kids.push(mainRow(main));
     else if(nx) kids.push(mainRow(nx, true));
     else kids.push(h('div.small.muted.wn-empty', 'لا شيء مفعّل — اضغط الترس لاختيار ما يظهر هنا.'));

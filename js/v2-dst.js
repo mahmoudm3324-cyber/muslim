@@ -104,5 +104,5 @@ function open(){
   }});
 }
 M.openDst = open;
-try{ M.addSection({id:'dst', title:'التوقيت الصيفي والشتوي', icon:'clock', group:'الصلاة والمواسم', fn:open}); }catch(e){ console.error(e); }
+try{ M.addSection({id:'dst', title:'التوقيت الصيفي والشتوي', icon:'s:sun', group:'الصلاة والمواسم', fn:open}); }catch(e){ console.error(e); }
 })();

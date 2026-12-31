@@ -18,7 +18,7 @@ let openGroup = '';
 function dress(nav, bar){
   if(!root.hasAttribute('data-rail')) return;
   const link = (ic, t, fn, cls)=>h('button.rl-b'+(cls || ''), {'aria-label':t, title:t, onclick:()=>{ closePages(); fn(); }}, h('span.rl-i', {html:M.icon(ic)}), h('span.rl-t', t));
-  const brand = h('button.rl-brand', {'aria-label':'المسلم', onclick:()=>{ closePages(); M.setTab('home'); }}, h('span.rl-logo', {html:M.icon('s:mosque')}), h('span.rl-name', 'المسلم'));
+  const brand = h('button.rl-brand', {'aria-label':'المسلم', onclick:()=>{ closePages(); M.setTab('home'); }}, h('img.rl-logo', {src:'img/icons/'+(M.cfg.appIcon || 10)+'.jpg', alt:''}), h('span.rl-name', 'المسلم'));
   const groups = h('div.rl-groups');
   const drawGroups = ()=>{
     groups.replaceChildren(...M.orgGroups().filter(([g])=>GI[g]).map(([g, secs])=>{
@@ -49,7 +49,8 @@ function railSync(){
   window.dispatchEvent(new Event('resize'));
 }
 new MutationObserver(railSync).observe(root, {attributes:true, attributeFilter:['data-wide', 'data-native']});
-M.on('settings', k=>{ if(k === 'sideBar' || typeof k === 'object') railSync(); if(k === 'lang' || k === 'navItems') openGroup = ''; });
+M.on('settings', k=>{ if(k === 'appIcon' || typeof k === 'object'){ const l = document.querySelector('.rl-logo'); if(l) l.src = 'img/icons/'+(M.cfg.appIcon || 10)+'.jpg'; }
+  if(k === 'sideBar' || typeof k === 'object') railSync(); if(k === 'lang' || k === 'navItems') openGroup = ''; });
 
 /* ---- 2. pages as boards ---- */
 const PAGES = {tracker:'.trk-content', khatma:':scope > .col-flex', tatawwu:':scope', health:':scope > div:first-child', zakat2:'.zk2-body', calendar:':scope > div:first-child', friday:':scope', notifs:'.nfx-tab',

@@ -412,7 +412,7 @@ function openFavs(){
     box.replaceChildren(...a.map(f=>{
       const bk = BY[f.b]; if(!bk) return null;
       return h('div.card.sn-h', {onclick:()=>openAt(bk, f.c, f.n)},
-        h('div.sn-hh', h('span.badge', bk.t), h('span.sn-hn.num', hnum(f.n)), h('span.grow'), iconBtn('bookmark', 'إزالة من المحفوظات', ()=>{ STSET('fav', favs().filter(x=>!(x.b === f.b && x.n === f.n))); bus.emit('fav'); }, 'sn-on.sn-bm')),
+        h('div.sn-hh', h('span.badge', bk.t), h('span.sn-hn.num', hnum(f.n)), h('span.grow'), iconBtn('trash', 'إزالة من المحفوظات', ()=>{ STSET('fav', favs().filter(x=>!(x.b === f.b && x.n === f.n))); bus.emit('fav'); }, 'sn-on.sn-bm')),
         h('div.sn-ht.qfont', f.s));
     }));
   }
@@ -480,5 +480,5 @@ function resultCard(bk, c, arr, row, words){
 
 /* ---------- public ---------- */
 M.openSunnahBook = key=>{ if(BY[key]) openBook(BY[key]); };
-M.addSection({id:'sunnah', title:'كتب السنة', icon:'s:mushaf', group:'الكتب والمكتبة', fn:()=>M.openSunnah()});
+M.addSection({id:'sunnah', title:'كتب السنة', icon:'scroll', group:'الكتب والمكتبة', fn:()=>M.openSunnah()});
 })();

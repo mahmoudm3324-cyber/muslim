@@ -37,13 +37,13 @@ M.screens.home.build = function(el){
     const parts = [];
     const n = M.homeOn('smart') ? SAFE(()=>M.smartNow(), null) : null;
     if(n) parts.push(h('button.card.pad.smart-card', {onclick:()=>{ M.haptic && M.haptic(8); n.go(); }, dataset:{sn:n.id, hk:'smart', ck:'smart'}},
-      h('span.smart-ic', M.ic(n.ic)), h('div.grow', h('div.tiny.muted', n.k), h('div.bold', n.t), h('div.small.muted', n.s)), h('span.smart-go', M.ic('fwd'))));
+      h('span.rc-ic', M.ic(n.ic)), h('div.grow', h('div.tiny.muted', n.k), h('div.bold', n.t), h('div.small.muted', n.s)), M.cardGo()));
     if(M.homeOn('khatma')){
       const k = M.khatmaProgress(), l = M.QD.last, pct = Math.round(k.pct * 100);
       parts.push(h('button.card.pad.smart-card.kh-ring', {dataset:{hk:'khatma', ck:'khatma'}, onclick:()=>{ M.haptic && M.haptic(8); M.openReader({page:l.page, sura:l.sura, ayah:l.ayah}); }},
         M.ring(k.pct, 56, 6, h('span.smart-mush', M.ic('s:mushaf'))),
         h('div.grow', h('div.tiny.muted', 'ختمتك'), h('div.bold', k.pages && !pct ? 'أقل من '+M.n(1)+'٪ من المصحف' : M.n(pct)+'٪ من المصحف'), h('div.small.muted', k.pages ? 'تابع من صفحة '+M.arNum(l.page) : 'ابدأ من الفاتحة')),
-        h('span.smart-go', M.ic('fwd'))));
+        M.cardGo()));
     }
     const order = M.homeOrder();
     parts.forEach(p=>{
@@ -134,7 +134,7 @@ function addToggles(){
         row('بطاقة ختمتك', 'نسبة ما قرأته من المصحف، ولمسة واحدة للمتابعة', M.switchEl(M.homeOn('khatma'), v=>M.save('homeBlocks', Object.assign({}, M.cfg.homeBlocks, {khatma:v})))),
         row('تذكّر آخر مكان', 'يفتح التطبيق على التبويب الذي كنت فيه، والقسم إن كان قبل أقل من نصف ساعة', sw('rememberPlace', true)),
         M.can('widgets') ? row('ودجت يتبع الوقت (أندرويد)', 'فاتح بالنهار وداكن من المغرب إلى الفجر', sw('wdgTimed', false)) : null),
-      h('div.section-h', 'وضع القراءة الهادئ'),
+      h('div.section-h.sec-ic', M.ic('t:moon-stars'), 'وضع القراءة الهادئ'),
       h('div.small.muted', {style:'margin:0 4px 8px'}, 'ضوء دافئ وتعتيم تدريجي في المصحف مع الليل، ولا تظهر نوافذ الأذكار المنبثقة داخل التطبيق أثناء القراءة. إشعارات الجهاز نفسها تُضبط من إعدادات الهاتف.'),
       M.seg([['night', 'بالليل'], ['on', 'دائمًا'], ['off', 'متوقف']], M.cfg.calmRead || 'off', v=>M.save('calmRead', v)));
   };

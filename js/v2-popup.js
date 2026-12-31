@@ -288,22 +288,19 @@ const BSZ = {sm:48, md:56, lg:64};
 function placeBub(root){
   const b = root.querySelector('.pop-bubble'); if(!b || FLOAT()) return;
   const u = ucfg(), S = BSZ[u.bsz || 'sm'] || 48, W = root.clientWidth || innerWidth, H = root.clientHeight || innerHeight;
+  const free = document.documentElement.hasAttribute('data-win') && u.bx != null;   // with a mouse the circle stays where it is put
   const side = u.bs || (getComputedStyle(root).direction === 'rtl' ? 'l' : 'r'), y = Math.max(.06, Math.min(.88, +u.by || .62));
   b.style.width = b.style.height = S + 'px'; b.style.insetInlineEnd = 'auto'; b.style.right = 'auto';
-  b.style.left = (side === 'r' ? W - S - 10 : 10) + 'px'; b.style.top = Math.min(H - S - 8, y * H) + 'px';
+  b.style.left = (free ? Math.max(4, Math.min(W - S - 4, u.bx * W)) : side === 'r' ? W - S - 10 : 10) + 'px'; b.style.top = Math.min(H - S - 8, y * H) + 'px';
 }
 M.popupBubbleSize = ()=>{ if(open && open.el) placeBub(open.el); };
-/* the circle's emblems: the Mushaf open on its stand (رحل) for the khatma, the word «أذكار» for the adhkar */
-const REHAL = '<svg viewBox="0 0 64 40" aria-hidden="true" fill="currentColor"><path d="M3 8.5c10-4.5 20-3 28.2 6.3v8.6C22.8 15 13 13.6 3 16.8z"/><path d="M61 8.5c-10-4.5-20-3-28.2 6.3v8.6C41.2 15 51 13.6 61 16.8z"/>'
-  + '<path d="M9 7.2c8.6-2.6 16 .2 22 6.4M55 7.2c-8.6-2.6-16 .2-22 6.4" fill="none" stroke="currentColor" stroke-width=".9" opacity=".55"/>'
-  + '<path d="M1.5 19.6 31 33.8l1.8-2.9L4 17z"/><path d="M62.5 19.6 33 33.8l-1.8-2.9L60 17z"/><path d="M12.5 37.6 24 30.4l3 1.8-12.6 7z"/><path d="M51.5 37.6 40 30.4l-3 1.8 12.6 7z"/></svg>';
 function bubBtn(){ return h('button.icon-btn.pop-x.pop-tobub', {'aria-label':'تصغير إلى دائرة', title:'دائرة', onclick:()=>bubble(true)}, h('i.pop-tobub-i')); }
 function shell(kind){
-  const root = h('div.pop-root.popk-'+kind+'.pz-'+SZ(), {role:'dialog', 'aria-modal':'true'});
+  const root = h('div.pop-root.popk-'+kind+'.pz-'+SZ()+(ucfg().pal === 'sand' ? '.zen-sand' : ''), {role:'dialog', 'aria-modal':'true'});
   const scrim = h('div.pop-scrim', {onclick:()=>{ if(open && open.el === root && !FLOAT()) bubble(true); else close('scrim'); }});
   const card = h('div.pop-card');
   const bub = h('div.pop-bubble',
-    h('button.pop-bub-main', {'aria-label':kind === 'wird' ? 'افتح ورد الختمة' : 'افتح الذكر'}, kind === 'wird' ? h('span.pop-bub-ring', {html:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/></svg>'}) : null, kind === 'wird' ? h('span.pop-bub-ic.rehal', {html:REHAL}) : h('span.pop-bub-ic.athkar', 'أذكار'), h('i.pop-bub-dot')),
+    h('button.pop-bub-main', {'aria-label':kind === 'wird' ? 'افتح ورد الختمة' : 'افتح الذكر'}, kind === 'wird' ? h('span.pop-bub-ring', {html:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/></svg>'}) : null, h('span.pop-bub-ic', {html:M.icon(kind === 'wird' ? 's:mushaf' : kind === 'dua' ? 'heart' : 's:beads')}), h('i.pop-bub-dot')),
     FLOAT() ? h('button.pop-bub-x', {'aria-label':'إغلاق', onclick:e=>{ e.stopPropagation(); close('x'); }}, M.ic('close')) : null);
   root.append(scrim, card, bub);
   /* the circle: tap = open the card; drag (in the app) = move it up or down */
@@ -322,7 +319,7 @@ function shell(kind){
     if(KZ() && KZ().hot){ KZ().hide(); bub.classList.add('bye'); M.haptic && M.haptic(20); setTimeout(()=>close('drag'), 200); return; }
     KZ() && KZ().hide();
     const H = root.clientHeight || innerHeight, W = root.clientWidth || innerWidth, S = bub.offsetWidth || 50;
-    uset({by:Math.max(.06, Math.min(.88, bub.offsetTop / H)), bs:bub.offsetLeft + S / 2 < W / 2 ? 'l' : 'r'}); bub.classList.add('snap'); placeBub(root); setTimeout(()=>bub.classList.remove('snap'), 400); };
+    uset({by:Math.max(.06, Math.min(.88, bub.offsetTop / H)), bs:bub.offsetLeft + S / 2 < W / 2 ? 'l' : 'r', bx:document.documentElement.hasAttribute('data-win') ? bub.offsetLeft / W : null}); bub.classList.add('snap'); placeBub(root); setTimeout(()=>bub.classList.remove('snap'), 400); };
   main.addEventListener('pointerup', up); main.addEventListener('pointercancel', up);
   main.addEventListener('click', ()=>{ if(bm){ bm = false; return; } bubble(false); });
   (document.getElementById('app') || document.body).append(root);
@@ -345,7 +342,7 @@ function shell(kind){
     g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
     g.addEventListener('touchmove', tm, {passive:false});
   });
-  const key = e=>{ if(e.key === 'Escape') close('esc'); };
+  const key = e=>{ if(e.key === 'Escape' && !(document.documentElement.hasAttribute('data-win') && M.sheetStack && M.sheetStack.length)){ e.preventDefault(); close('esc'); } };
   document.addEventListener('keydown', key);
   return {root, card, key};
 }
@@ -770,8 +767,10 @@ function sizeBlock(){
   paint();
   return h('div.col-flex.pops-szb',
     opts,
-    h('div.pops-move', M.ic('chevUp'), h('div.grow.small.muted', 'لرفع النافذة أو إنزالها اسحب الشريط الصغير الذي أعلاها، وستظهر بعد ذلك في نفس المكان.'),
-      h('button.btn.tonal.sm', {onclick:()=>{ uset({dy:0}); syncNative({posReset:true}); M.toast && M.toast('رجعت النافذة لمكانها الأصلي'); }}, 'المكان الأصلي')));
+    h('div.nf-lbl', 'ألوان النافذة'),
+    M.seg([['app', 'ألوان التطبيق'], ['sand', 'بيج وأخضر']], ucfg().pal === 'sand' ? 'sand' : 'app', v=>{ uset({pal:v}); if(open && open.el) open.el.classList.toggle('zen-sand', v === 'sand'); }),
+    h('div.pops-move', M.ic('chevUp'), h('div.grow.small.muted', document.documentElement.hasAttribute('data-win') ? 'اسحب النافذة من أعلاها إلى أي مكان، وستظهر بعد ذلك في نفس المكان.' : 'لرفع النافذة أو إنزالها اسحب الشريط الصغير الذي أعلاها، وستظهر بعد ذلك في نفس المكان.'),
+      h('button.btn.tonal.sm', {onclick:()=>{ uset({dy:0, bx:null}); M.store.set('winPos', {x:0, y:0}); syncNative({posReset:true}); M.toast && M.toast('رجعت النافذة لمكانها الأصلي'); }}, 'المكان الأصلي')));
 }
 M.openPopups = function(part){
   if(!M.openView) return;

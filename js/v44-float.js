@@ -45,7 +45,7 @@ S.floaters = {title:'الأزرار العائمة', build(b){
   /* each size control carries a live preview circle */
   const PV = {sm:.82, md:1, lg:1.16};
   const seg3 = (val, fn, ic)=>{
-    const dot = h('span.fb-pv', {html:M.icon(ic || 's:grid')}); dot.style.transform = 'scale(' + (PV[val] || 1) + ')';
+    const dot = h('span.fb-pv', {html:M.icon(ic || 'grid')}); dot.style.transform = 'scale(' + (PV[val] || 1) + ')';
     const seg = M.seg([['sm', 'صغير'], ['md', 'متوسط'], ['lg', 'كبير']], val, v=>{ dot.style.transform = 'scale(' + (PV[v] || 1) + ')'; fn(v); M.haptic && M.haptic(6); });
     return h('div.fb-size', seg, h('span.fb-pvbox', dot));
   };
@@ -77,7 +77,7 @@ S.floaters = {title:'الأزرار العائمة', build(b){
       try{ M.bubble && M.bubble.reset ? M.bubble.reset() : M.store.set('nbPos', null); M.npReset && M.npReset(); M.popupCfg && M.popupCfg.uset({by:.62, bs:''}); M.popupBubbleSize && M.popupBubbleSize(); }catch(e){}
       M.toast && M.toast('عادت الأزرار إلى أماكنها'); }}, M.ic('refresh'), 'إرجاع الأزرار إلى أماكنها'),
     h('div.section-h', 'النوافذ المنبثقة'),
-    h('div.list.card', link('s:grid', 'اختصارات الدائرة', 'الأقسام التي تظهر عند فتحها', ()=>M.openShortcutsEditor && M.openShortcutsEditor()),
+    h('div.list.card', link('settings', 'اختصارات الدائرة', 'الأقسام التي تظهر عند فتحها', ()=>M.openShortcutsEditor && M.openShortcutsEditor()),
       link('s:beads', 'الأذكار المنبثقة', 'في مواعيدها وعند فتح التطبيق', ()=>M.openPopups && M.openPopups('dhikr')),
       link('s:khatma', 'ورد الختمة المنبثق', 'آيات من ختمتك عند فتح التطبيق', ()=>M.openPopups && M.openPopups('wird'))));
 }};

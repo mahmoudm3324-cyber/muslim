@@ -205,7 +205,7 @@ M.openMushafEditions = function(){
   draw(); refreshStats().then(()=>{ if(!view.closed) draw(); });
   return view;
 };
-M.addSection({id:'mushaf_editions', title:'طبعات المصحف', icon:'s:mushaf', group:'القرآن الكريم', fn:()=>M.openMushafEditions()});
+M.addSection({id:'mushaf_editions', title:'طبعات المصحف', icon:'layers', group:'القرآن الكريم', fn:()=>M.openMushafEditions()});
 
 /* ------------------------------------------------------------------ */
 /* 3) TAJWEED COLOUR LEGEND                                            */

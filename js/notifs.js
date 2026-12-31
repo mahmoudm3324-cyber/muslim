@@ -353,8 +353,8 @@ function openItem(d, onChange){
         h('textarea.field', {placeholder:'النص', rows:2, maxLength:160, onchange:e=>M.nfSet(d.id, {body:e.target.value.trim()})}, c.body || '')));
     }
     body.append(h('div.section-h', 'صوت الإشعار'));
-    if(M.libPick && d.kind === 'adhan' && !d.plain) body.append(h('button.btn.tonal.block', {style:'margin-bottom:10px', onclick:()=>{ sh.close(); M.libPick({type:'prayer', p:d.id}, ()=>{ onChange && onChange(); }); }}, M.ic('play'), 'اختر أذانًا من المكتبة الصوتية'));
-    else if(M.openSounds && (d.snd || d.pool)) body.append(h('button.btn.ghost.block', {style:'margin-bottom:10px', onclick:()=>{ sh.close(); M.openSounds({tab:'voice', onDone:()=>{ onChange && onChange(); }}); }}, M.ic('play'), 'استمع للتسجيلات في المكتبة الصوتية'));
+    if(M.libPick && d.kind === 'adhan' && !d.plain) body.append(h('button.btn.tonal.block', {style:'margin-bottom:10px', onclick:()=>{ sh.close(); M.libPick({type:'prayer', p:d.id}, ()=>{ onChange && onChange(); }); }}, M.ic('s:mosque'), 'اختر أذانًا من المكتبة الصوتية'));
+    else if(M.openSounds && (d.snd || d.pool)) body.append(h('button.btn.ghost.block', {style:'margin-bottom:10px', onclick:()=>{ sh.close(); M.openSounds({tab:'voice', onDone:()=>{ onChange && onChange(); }}); }}, M.ic('s:mosque'), 'استمع للتسجيلات في المكتبة الصوتية'));
     const cur = c.snd || 'auto';
     if(cur !== 'silent'){
       const own = c.vol != null;

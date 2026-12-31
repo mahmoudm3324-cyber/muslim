@@ -1,6 +1,6 @@
 /* ===== 5.0: the sky of the new app, on the web (the same code as feature/sky in the Kotlin app) =====
    Sunlight scattered in a 100 km atmosphere (Rayleigh for the blue, Mie for the haze round the sun) in a WebGL shader,
-   drawn small and scaled up (a sky has no fine detail); on top, drawn sharp: the stars, a falling star every few seconds,
+   drawn small and scaled up (a sky has no fine detail); on top, drawn sharp: the stars,
    the sun, and the moon in its real phase, each where it really is for the place and the moment. Where WebGL is missing,
    the drawn sky of 4.9 stays. v49-sky.js owns the layer and says when to paint and when to rest. */
 (function(){
@@ -62,10 +62,12 @@ void main(){
   col = col + nightCol * night;
   if(cloud > 0.0 && dir.y > 0.0){
     vec2 cp = dir.xz / (dir.y + 0.12) * 1.6 + vec2(t * 0.055, t * 0.016);
+    // where the titles stand (the top third) the clouds are thin, so white words stay clear by day
+    float quiet = mix(0.25, 1.0, smoothstep(0.16, 0.40, uv.y));
     float n = fbm(cp);
-    float c = smoothstep(0.62 - cloud * 0.24, 0.90, n) * smoothstep(0.0, 0.18, dir.y);
+    float c = smoothstep(0.62 - cloud * 0.24, 0.90, n) * smoothstep(0.0, 0.18, dir.y) * quiet;
     float n2 = fbm(cp * 0.55 + vec2(31.0 - t * 0.022, 7.0 + t * 0.009));
-    float c2 = smoothstep(0.56, 0.88, n2) * smoothstep(0.02, 0.30, dir.y) * 0.6;
+    float c2 = smoothstep(0.56, 0.88, n2) * smoothstep(0.02, 0.30, dir.y) * 0.6 * quiet;
     float day = clamp(sunDir.y * 5.0, 0.0, 1.0);
     vec3 lowSun = vec3(2.3, 1.35, 0.95);
     vec3 cc = mix(lowSun, vec3(2.4, 2.45, 2.55), day) * (0.78 + 0.22 * (1.0 - n));
@@ -108,6 +110,9 @@ const wrap = a=>{ let x = a % (2 * Math.PI); if(x > Math.PI) x -= 2 * Math.PI; i
 function rnd(seed){ let s = seed >>> 0; return ()=>{ s = (s + 0x6D2B79F5) >>> 0; let x = s; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
 const STARS = (()=>{ const r = rnd(7); return Array.from({length:760}, ()=>{ const az = r() * 2 * Math.PI, e = r(); return {az, el:e * e * 1.3, mag:r(), tw:r() * 6.28}; }); })();
 
+/* 0 day … 1 night, for the place (Astro.night) */
+M.skyNight = ()=>{ const l = (M.location && M.location()) || {lat:30.0444, lng:31.2357}; return Math.max(0, Math.min(1, (0.05 - sunAt(+(M.skyNow || new Date()), l.lat, l.lng)[0]) / 0.23)); };
+
 /* v49-sky.js calls this once, with its layer; null keeps the drawn sky */
 M.realSky = function(root){
   const gc = h('canvas.sky-gl'), oc = h('canvas.sky-ov'), veil = h('div.sky-veil');
@@ -142,7 +147,8 @@ M.realSky = function(root){
     // the words keep their colour: a veil of the theme's own tone, stronger where the real sky is farthest from it
     const dark = root.dataset.dark === '1', n = sky.night;
     veil.style.background = dark ? 'linear-gradient(180deg,rgba(4,10,24,' + (0.48 - 0.40 * n) + '),rgba(4,10,24,' + (0.62 - 0.40 * n) + '))'
-      : 'linear-gradient(180deg,rgba(244,248,252,' + (0.42 + 0.40 * n) + '),rgba(246,248,250,' + (0.62 + 0.24 * n) + '))';
+      // under a light theme the veil thins out as night falls: the night stays a night and its words turn white (theme.js bgTone)
+      : n > .5 ? 'linear-gradient(180deg,rgba(4,10,24,.06),rgba(4,10,24,.16))' : 'linear-gradient(180deg,rgba(244,248,252,' + (0.42 + 0.40 * n) + '),rgba(246,248,250,' + (0.62 + 0.24 * n) + '))';
   }
   function size(){
     const w = root.clientWidth || innerWidth, ht = root.clientHeight || innerHeight, q = document.documentElement.dataset.fx === 'low' ? 4 : 2.2, d = Math.min(2, devicePixelRatio || 1);
@@ -170,18 +176,9 @@ M.realSky = function(root){
     const glow = (x, y, r, inner, outer)=>{ if(!(Number.isFinite(x) && Number.isFinite(y) && r > 0 && Number.isFinite(r))) return; const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, inner); g.addColorStop(1, outer); dot(x, y, r, g); };
     if(n > .05) STARS.forEach(s=>{
       const p = screen(s.el, wrap(s.az - sky.view + time * .0035)); if(!p) return;
-      const a = n * Math.max(0, Math.min(1, s.el / .25)) * (.35 + .65 * s.mag) * (.62 + .38 * Math.sin(time * (1.4 + s.mag * 2.2) + s.tw));
+      const a = n * Math.max(0, Math.min(1, s.el / .25)) * (.35 + .65 * s.mag) * .85;
       dot(p[0], p[1], .6 + s.mag * 1.1, 'rgba(255,255,255,' + Math.max(0, Math.min(1, a)) + ')');
     });
-    if(n > .4 && !calm()){
-      const period = 6.5, k = Math.floor(time / period), f = (time - k * period) / .9;
-      if(f >= 0 && f <= 1){
-        const r = rnd(k * 31 + 5), fx = W * (.15 + .7 * r()), fy = H * (.06 + .3 * r()), dx = r() < .5 ? 1 : -1, dy = .45 + .35 * r();
-        const hx = fx + dx * f * W * .42, hy = fy + dy * f * W * .42, b = Math.max(0, f - .28), tx = fx + dx * b * W * .42, ty = fy + dy * b * W * .42;
-        const g = ctx.createLinearGradient(tx, ty, hx, hy); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,' + n * (1 - f) + ')');
-        ctx.strokeStyle = g; ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(hx, hy); ctx.stroke();
-      }
-    }
     if(sky.sEl > -.03){ const p = screen(sky.sEl, sky.sAz); if(p){ glow(p[0], p[1], 99, 'rgba(255,245,217,.55)', 'rgba(255,230,178,0)'); dot(p[0], p[1], 11, '#fffaea'); } }
     if(sky.mEl > -.02){
       const p = screen(sky.mEl, sky.mAz);

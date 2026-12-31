@@ -1,0 +1,177 @@
+/* ===== 6.9 calm: nothing blinks, beats, shines or glows; flat colours, one accent, words that read clearly ===== */
+
+/* ---- one shape for the surfaces, a hairline in place of a shadow ---- */
+html[data-skin][data-theme],html[data-solid][data-skin][data-theme]{--card-r:18px;--hero-r:20px;--card-shadow:none}
+html[data-skin][data-theme] .card.pad{box-shadow:none}
+html[data-skin][data-theme] .prayer-hero.card{border-radius:20px}
+html[data-skin][data-theme] :is(.mr-g.mg,.mr-hero,.mr-pins,.ch-hero,.kd2-hero,.dl-hero,.hero2,.qx-hero,.dh-hero,.fb-hero){border-radius:20px;box-shadow:none}
+html[data-skin][data-theme] :is(.btn,.seg button.on,.chip.on){box-shadow:none}
+
+/* ---- the head of a card is its icon and its title, with no box behind the icon ---- */
+.cdh{gap:9px}
+.cdh-i,.dd-card .cdh-i{width:24px;height:30px;border-radius:0;background:none}
+.cdh-i svg{width:22px;height:22px}
+html[data-skin][data-theme]{--tile:color-mix(in srgb,var(--on-s) 5.5%,transparent)}
+.rc-ic{width:46px;height:46px;border-radius:13px;background:var(--tile)}
+.rc-ic svg{width:24px;height:24px}
+html[data-skin][data-theme] #screen-home .q64 .tile.q64-t .ti{border-radius:15px;background:var(--tile)!important}
+html[data-skin] :is(.cat-ic,.adx-ic,.item>.lead:not([class*=" "])){background:var(--tile)}
+
+/* ---- «المزيد»: one accent for every group ---- */
+html[data-skin][data-theme] :is(.mr-g,.mr-chip,.mr-pin,.mr-st,[class*=mr-c]){--g:var(--p)}
+.mr-g::before{display:none}
+html[data-skin][data-theme] .mr-g.mg{background:var(--card-bg);box-shadow:inset 0 0 0 1px var(--card-border)}
+html[data-skin][data-theme] .mr-gi{background:none;color:var(--p-ink,var(--p));box-shadow:none}
+
+/* ---- nothing moves by itself but what says «loading» ---- */
+.sky-stars i{animation:none!important;opacity:.6}
+.sky-sun,.sky-sun::before,.sky-sun::after{animation:none!important}
+:is(.pz-tw,.pz-flick,.pz-pulse){animation:none!important}
+.pz-flash{animation:none!important;opacity:0!important}
+.qx-hero::before{display:none}
+:is(.nowplaying .np-eq,.nbnp-eq,.qp-eq,.rn-eq) i{animation:none!important}
+.nowplaying.playing .np-eq i:nth-child(odd),.nbnp.playing .nbnp-eq i:nth-child(odd){transform:scaleY(.55)}
+.nowplaying.playing .np-eq i:nth-child(even),.nbnp.playing .nbnp-eq i:nth-child(even){transform:scaleY(.95)}
+:is(.qp-art.on .qp-eq,.radio-now2.on .rn-eq) i:nth-child(odd){height:8px}
+:is(.qp-art.on .qp-eq,.radio-now2.on .rn-eq) i:nth-child(even){height:15px}
+.qp-glow,.qp-aurora,.ob-nw-glow,.pop-bub-main::before,.sn-bar.busy>i::after{display:none!important}
+html[data-skin=glass] :is(.card,.tile)::before{display:none!important}
+/* the soft background: still, and much fainter */
+.blob{opacity:.2}.blob.b2{display:none}.blob.b3{opacity:.2}
+/* a title is written in one colour */
+.cal-mn{background:none;color:var(--on-s);-webkit-text-fill-color:currentColor}
+.zk2-mini,.hero2{box-shadow:none}
+/* a coloured plate on the dark themes: deep under white words, not the pale accent and not a mid tone */
+html[data-skin]:is([data-theme=dark],[data-theme=amoled]){--p-deep:color-mix(in oklab,var(--p) 36%,#0a1113);--hero-g:var(--p-deep);--rim:rgba(255,255,255,.1)}
+html[data-skin][data-theme=dark] :is(.card.accent:not(:has(.hero-photo)),.hero2,.qx-hero,.mr-hero),html[data-skin][data-theme=amoled] :is(.card.accent:not(:has(.hero-photo)),.hero2,.qx-hero,.mr-hero){background:var(--p-deep)!important;color:#fff!important;--on-p:#fff;--on-pc:#fff;--on-sv:rgba(255,255,255,.84)}
+/* cards over the sky or a photo stay a card: nearly opaque, never a grey mist */
+html[data-bgon]:not([data-theme=dark]):not([data-theme=amoled]) #screens .card:not(.accent):not(.hero2):not([class*=hero]){--card-bg:color-mix(in oklab,#fff 95%,transparent)}
+html[data-bgon]:is([data-theme=dark],[data-theme=amoled]) #screens .card:not(.accent):not(.hero2):not([class*=hero]){--card-bg:color-mix(in oklab,#151c1f 94%,transparent)}
+html[data-skin][data-theme] .mr-grid .tile{background:none!important;border:0!important;box-shadow:none!important}
+
+/* ---- words and icons that were too faint (measured on every page, light and dark) ---- */
+::placeholder{color:var(--on-sv);opacity:1}
+.dr-q::placeholder{color:#5a6080}
+.kd2-tile{background:color-mix(in oklab,var(--c) 74%,#000)}
+.kd2-star{color:color-mix(in oklab,var(--on-s) 62%,transparent)}
+.kd2-chk.on .kd2-star{background:#b06a00;transform:none}
+.lib-sec-ic{background:var(--tile);color:var(--p-ink)}
+.bg-t>svg{color:#1d3138}
+html[data-skin][data-theme] .btn.danger{background:color-mix(in oklab,var(--danger) 12%,transparent);color:color-mix(in oklab,var(--danger) 72%,#000)}
+html[data-skin]:is([data-theme=dark],[data-theme=amoled]) .btn.danger{background:color-mix(in oklab,var(--danger) 24%,transparent);color:color-mix(in oklab,var(--danger) 45%,#fff)}
+html[data-skin][data-theme] :is(.card.accent,.hero2) .btn:not(.tonal):not(.ghost):not(.danger){background:rgba(255,255,255,.96);color:#14343c!important}
+.fst-btn{color:#fff;background:rgba(255,255,255,.2)}
+.fst-btn.on{background:#fff;color:#14343c}
+.rq-an,.rq-orn,.ad2-fl,.mr-tip svg,.zk2-note .ic,.lib-off-note .ic{color:color-mix(in oklab,var(--gold,#b8892f) 58%,#000)}
+:is([data-theme=dark],[data-theme=amoled]) :is(.rq-an,.rq-orn,.ad2-fl,.mr-tip svg,.zk2-note .ic,.lib-off-note .ic){color:color-mix(in oklab,var(--gold,#d9b863) 82%,#fff)}
+span.chev svg.ic,.dl-need>svg:last-child{opacity:.85}
+.mr-sti{color:var(--p-ink)}
+.ch-ic{color:color-mix(in oklab,var(--cc) 66%,#000)}
+:is([data-theme=dark],[data-theme=amoled]) .ch-ic{color:color-mix(in oklab,var(--cc) 55%,#fff)}
+html[data-skin][data-theme] .ab-f .lead,html[data-skin][data-theme] .ab-h .lead{color:var(--on-p)}
+.nbc-pi.on,.item.on .t,.lk-th.on>b,.ks-d.today>span,.hj-mini-a,.nbc-val,.slp-val,.mq-gm,.ts3-bsml,.ad2-lbl,.lib-plays-f .btn.ghost,.fb-card .btn.ghost,.nf-s{color:var(--p-ink)!important}
+.nf-s,.hero-prev .nx-t{opacity:1}
+.bg-t span{background:rgba(0,0,0,.66)}
+.cd-pre-n{background:rgba(0,0,0,.68);color:#fff}
+.tj-btn>small{opacity:1}
+.ks-d.today .sub,.wd-t{opacity:1}
+/* words on a coloured plate: the plate is deep enough on the light themes too */
+html[data-skin][data-theme=light] :is(.card.accent,.hero2,.nm-hero):not(:has(.hero-photo)),html[data-skin]:not([data-theme]) :is(.card.accent,.hero2):not(:has(.hero-photo)){background:color-mix(in oklab,var(--p) 82%,#000)}
+:is(.card.accent,.hero2) :is(.small,.muted,.tiny){opacity:1}
+/* the two quiet lines that stand straight on a sky or a photo get a card's ground */
+html[data-bgon] #screen-adhkar .ad-hint,html[data-bgon] #screen-prayer>.tiny.muted.center{background:var(--card-bg);border-radius:14px;padding:8px 12px;color:var(--p-ink)}
+html[data-bgon] #screen-adhkar .ad-hint .muted,html[data-bgon] #screen-prayer>.tiny.muted.center{color:var(--on-sv)!important}
+html[data-bgon]:not([data-theme=dark]):not([data-theme=amoled]) :is(#screen-adhkar .ad-hint,#screen-prayer>.tiny.muted.center){background:#fff}
+:is(.hero-nm,.card.accent) .small.muted,.nm-hero-top .small{color:#fff;opacity:1}
+.screen span.chev svg.ic{opacity:.85!important}
+.kd2-tile{background:color-mix(in oklab,var(--c) 66%,#000)}
+html:not([data-theme=dark]):not([data-theme=amoled]) ::placeholder{color:color-mix(in oklab,var(--on-s) 74%,transparent)}
+:is(.card.accent,.hero2,.prayer-hero,.nm-hero) :is(.small,.muted,.nx-t){opacity:1}
+.ks-t.hot span,.ts3-bsml{opacity:1}
+html .ks-t.hot span{color:var(--on-p)}
+/* a list of duas: one quiet ground, not four tints; a light page's cards are white */
+html[data-skin][data-theme] .dua-tint{background:var(--card-bg)!important;box-shadow:inset 0 0 0 1px var(--card-border)}
+html[data-skin][data-theme]:not([data-theme=dark]):not([data-theme=amoled]) :is(.view,.screen){--card-bg:#fff}
+.qp-art{background:color-mix(in oklab,var(--p) 82%,#000)}.qp-art.on{transform:none}.qp-art::after{animation:none}
+.ch-sug button{background:var(--tile);box-shadow:none}
+:is(.ch-sug,.ch-card) .ch-ic{color:var(--p-ink);background:var(--tile)}
+.dr-bk{background:var(--card-bg);box-shadow:inset 0 0 0 1px var(--card-border)}.dr-bk i{display:none}
+.pl-chip.future{opacity:.8}.btn[disabled],.ts-dk:disabled{opacity:.55}
+.ob-nw-s1,.ob-nw-s2{animation:none}.ob-nw-s2{transform:rotate(22.5deg)}
+/* headings and lines that stand straight on a chosen photo, light page: a white edge parts them from the picture's details */
+html[data-bgon][data-bglum=light]:has(#bg[data-kind=photo],#bg[data-kind=image]):not([data-theme=dark]):not([data-theme=amoled]) .screen :is(.page-top h1,.page-top .sub,.page-top .loc-btn,.home-top .greet,.home-top .sub,.home-top .date-line>:not(.badge),.ad-head>*,.section-h){text-shadow:0 0 2px #fff,0 0 4px #fff,0 0 8px #fff,0 0 14px #fff!important}
+html:not([data-theme=dark]):not([data-theme=amoled]) .ad2-why svg.ic{color:#7a5a14}
+
+/* ===== 6.9.1 the computer screen ===== */
+/* the side bar's mark is the app's own icon */
+img.rl-logo{object-fit:cover;background:none;box-shadow:0 0 0 1px color-mix(in oklab,var(--on-s) 14%,transparent)}
+/* a card made taller to end level with its neighbour keeps its foot at the bottom */
+html[data-wide] .wb>[data-wbh]{box-sizing:border-box}
+/* the welcome fills the window: the emblem (or the step's title) on one side, what there is to do on the other */
+html[data-wide] #view-onboarding .view-body{padding:0!important}
+html[data-wide] .ob{--obx:clamp(40px,6vw,120px)}
+html[data-wide] .ob .ob-top{padding:22px 32px 6px}
+html[data-wide] .ob>.ob-bar{margin-inline:32px}
+html[data-wide] .ob .ob-stage{position:static}
+html[data-wide] .ob :is(.ob-page,.ob-page-in){animation:none}
+html[data-wide] .ob .ob-page{padding:min(5vh,48px) calc(42% + var(--obx)/2) 24px var(--obx);padding-inline:calc(42% + var(--obx)/2) var(--obx);gap:14px}
+html[data-wide] .ob .ob-foot{padding-inline:calc(42% + var(--obx)/2) var(--obx);padding-bottom:28px}
+html[data-wide] .ob .ob-foot .btn{max-width:520px;width:100%;margin-inline:auto;height:56px}
+html[data-wide] .ob .ob-foot .ob-legal{text-align:center}
+html[data-wide] .ob .ob-page>.ob-hd{position:absolute;top:0;bottom:0;inset-inline-start:var(--obx);width:calc(42% - var(--obx)*1.3);margin:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:26px;animation:none}
+html[data-wide] .ob .ob-hd .ob-hd-t{flex:none}
+html[data-wide] .ob .ob-hd .ob-star{scale:1.7;transform-origin:center;margin:22px}
+html[data-wide] .ob .ob-hd .ob-h{font-size:clamp(2.1rem,3vw,3.2rem)}
+html[data-wide] .ob .ob-hd .ob-p{font-size:1.08rem;max-width:30em}
+/* the night page and the last one */
+html[data-wide] .ob.ob-night{justify-content:center}
+html[data-wide] .ob.ob-night .ob-stage{flex:0 1 auto}
+html[data-wide] .ob.ob-night .ob-page{padding-top:0!important;padding-bottom:26px}
+html[data-wide] .ob.ob-night .ob-bgx::before{inset:0;-webkit-mask-image:none;mask-image:none;opacity:.12}
+html[data-wide] .ob .ob-nw-emb{position:absolute;top:50%;inset-inline-start:calc(21% + var(--obx)/2);translate:calc(var(--ob-d)*-50%) -50%;margin:0;zoom:clamp(1.5,calc(100vw/900px),2.1);animation:none}
+html[data-wide] .ob .ob-nw-hi{font-size:1.15rem}
+html[data-wide] .ob .ob-nw-t{font-size:clamp(3.6rem,5.4vw,5.6rem)!important}
+html[data-wide] .ob .ob-nw-p{font-size:1.2rem}
+html[data-wide] .ob .ob-nw-tiles{gap:22px;margin-top:30px}
+html[data-wide] .ob .ob-nw-tiles>div{width:92px}
+html[data-wide] .ob .ob-nw-tiles span{width:68px;height:68px;border-radius:20px}
+html[data-wide] .ob .ob-nw-tiles span svg{width:32px;height:32px}
+html[data-wide] .ob .ob-nw-tiles b{font-size:.92rem}
+html[data-wide] .ob .ob-nw-next{font-size:.95rem;margin-top:28px}
+html[data-wide] .ob .ob-nw-pr{font-size:.86rem;margin-top:10px}
+html[data-wide] .wb>[data-wbh]:is(.ayah-card,.dhikr-card,.chk-card){display:flex;flex-direction:column}
+html[data-wide] .wb>[data-wbh]:is(.ayah-card,.dhikr-card,.chk-card)>*{flex:none}
+html[data-wide] .wb>[data-wbh]:is(.ayah-card,.dhikr-card,.chk-card)>:last-child{margin-top:auto!important}
+html[data-wide] .wb>[data-wbh]:is(.ayah-card,.dhikr-card)>:nth-child(2){margin-top:auto!important}
+html[data-wide] .wb>[data-wbh].prog-card{display:flex;flex-direction:column;justify-content:space-between}
+html[data-wide] .ob.ob-steps .ob-page{justify-content:safe center}
+html[data-wide] .ob .ob-done-ck{position:absolute;top:50%;inset-inline-start:calc(21% + var(--obx)/2);translate:calc(var(--ob-d)*-50%) -50%;width:clamp(190px,19vw,300px);height:clamp(190px,19vw,300px);animation:none}
+html[data-wide] .ob .ob-done-ck svg{width:40%;height:40%;stroke-width:1.8}
+html[data-wide] .ob .ob-done .ob-h{font-size:clamp(2.4rem,3.4vw,3.4rem)!important}
+
+/* pop-ups are windows where there is a mouse (js/v69-windows.js) */
+.win-x{display:none}
+html[data-win] .sheet{inset:0!important;margin:auto;width:min(600px,calc(100% - 48px));height:fit-content;max-height:min(84%,860px);border-radius:22px!important;transform:scale(.97);opacity:0;transition:transform .2s ease-out,opacity .16s ease-out;box-shadow:0 0 0 1px color-mix(in oklab,var(--on-s) 10%,transparent),0 24px 60px -12px rgba(0,0,0,.45)}
+html[data-win] .sheet.in{transform:none;opacity:1}
+html[data-win] .sheet .grab{width:auto;height:26px;margin:0;background:none;border-radius:0;display:grid;place-items:center}
+html[data-win] .sheet .grab::before{content:'';width:34px;height:4px;border-radius:9px;background:var(--outline-v)}
+html[data-win] .sheet .sheet-h{padding-top:0;padding-inline-end:58px}
+html[data-win] .win-x{display:grid;place-items:center;position:absolute;top:10px;inset-inline-end:12px;z-index:3;width:36px;height:36px;border:0;border-radius:50%;background:var(--chip-bg,var(--s2));color:var(--on-s);cursor:pointer}
+html[data-win] .win-x svg{width:18px;height:18px}
+html[data-win] .sheet:not(:has(>.sheet-h))>.grab{height:50px}
+html[data-win] .dialog .box{border-radius:22px;transform:scale(.97);transition:transform .2s ease-out,opacity .16s ease-out}
+html[data-win] .dialog.in .box{transform:none}
+html[data-win] :is(.grab,.sheet-h,.dialog h3,.pop-grab,.zen-head,.pop-head){cursor:move;user-select:none;-webkit-user-select:none;touch-action:none}
+html.win-drag,html.win-drag *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+html[data-win] .win-on{transition:none!important;will-change:translate}
+/* the khatma and dhikr cards: no veil, the page behind them stays in use */
+html[data-win] .pop-root{pointer-events:none}
+html[data-win] .pop-root :is(.pop-card,.pop-bubble){pointer-events:auto}
+html[data-win] .pop-root .pop-scrim{display:none}
+html[data-win] .pop-root .pop-card{box-shadow:0 0 0 1px color-mix(in oklab,var(--on-s) 12%,transparent),0 24px 60px -12px rgba(0,0,0,.5)}
+
+/* the khatma and dhikr cards wear the app's colours; sand and olive stay as a choice («ألوان النافذة») */
+html[data-theme] .pop-root.zen:not(.zen-sand){--z-card:#fff;--z-surf:color-mix(in oklab,var(--on-s) 7%,var(--z-card));--z-surf2:color-mix(in oklab,var(--on-s) 12%,var(--z-card));--z-line:color-mix(in oklab,var(--on-s) 14%,var(--z-card));
+  --z-quran:var(--on-s);--z-ink:var(--on-s);--z-soft:color-mix(in oklab,var(--on-s) 80%,var(--z-card));--z-mut:var(--on-sv);
+  --z-sage:var(--p);--z-sage2:color-mix(in oklab,var(--p) 86%,#000);--z-sage-s:color-mix(in oklab,var(--p) 13%,transparent);--z-sage-b:color-mix(in oklab,var(--p) 36%,transparent);--z-cta:var(--on-p)}
+html:is([data-theme=dark],[data-theme=amoled]) .pop-root.zen:not(.zen-sand){--z-card:var(--s1)}

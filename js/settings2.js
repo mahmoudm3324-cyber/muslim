@@ -15,7 +15,7 @@ S.date = {title:'ضبط التاريخ', build(b){
   b.append(h('div.list.card',
     row('إظهار التاريخ', 'في الواجهة الرئيسية', sw('showDate', true)),
     row('بداية الأسبوع', 'يُطبَّق على التقويم', M.seg([['6', 'السبت'], ['0', 'الأحد'], ['1', 'الاثنين']], String(M.cfg.weekStart == null ? 6 : M.cfg.weekStart), v=>M.save('weekStart', +v)))));
-  b.append(h('div.list.card', {style:'margin-top:12px'}, M.item({icon:'t:calendar-month', title:'ضبط التاريخ الهجري', sub:'البلد، تقديم أو تأخير يوم، نوع الحساب — من التقويم', onClick:()=>M.openCalendar(), trail:M.ic('fwd')})));
+  b.append(h('div.list.card', {style:'margin-top:12px'}, M.item({icon:'s:crescent', title:'ضبط التاريخ الهجري', sub:'البلد، تقديم أو تأخير يوم، نوع الحساب — من التقويم', onClick:()=>M.openCalendar(), trail:M.ic('fwd')})));
   b.append(sec('شكل التاريخ'));
   b.append(M.seg([['both', 'هجري وميلادي'], ['hijri', 'هجري أولًا'], ['greg', 'ميلادي أولًا']], M.cfg.dateFmt || 'both', x=>M.save('dateFmt', x)));
   b.append(note('يظهر الشكل المختار في الواجهة الرئيسية والودجت.'));
@@ -467,7 +467,7 @@ S.perf = {title:'الأداء والشاشة', build(b){
   b.append(M.seg([['auto', 'تلقائي'], [0, 'بدون'], [8, 'خفيف'], [14, 'متوسط'], [22, 'واسع']], M.cfg.edge == null ? 'auto' : M.cfg.edge, v=>M.save('edge', v)));
   b.append(note('يُبعد المحتوى (والمصحف) عن الجانبين المنحنيين حتى لا يُقصّ النص أو تُلمس الحافة بالخطأ. «تلقائي» يأخذ القياس من الهاتف إن أعلنه، وإن لم يتغيّر شيء فاختر عرضًا يدويًا.'));
   b.append(h('div.list.card', {style:'margin-top:12px'},
-    row('إضاءة الحواف', 'ضوء هادئ يسري على الجانبين المنحنيين عند فتح التطبيق وعند الأذان', M.switchEl(M.cfg.edgeLight !== false, v=>M.save('edgeLight', v))),
+    row('إضاءة الحواف', 'ضوء هادئ يسري على الجانبين المنحنيين عند فتح التطبيق وعند الأذان', M.switchEl(M.cfg.edgeGlow === true, v=>M.save('edgeGlow', v))),
     h('button.item', {onclick:()=>M.edgeLight && M.edgeLight.test()}, h('div.grow', h('div.t', 'تجربة الإضاءة')), M.ic('play'))));
   }
   b.append(h('div.section-h', 'الشاشات العريضة'));

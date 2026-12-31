@@ -1,0 +1,138 @@
+/* ===== 6.8 the cards, drawn again in one way (the same in the apps: CardHead, RowCard, CardGround)
+   a clean ground with a hairline and a soft shadow · one head: a tinted icon, the title, a quiet line, one action at the end
+   · no box inside a box · nothing shrunk, nothing cut, no empty half ===== */
+
+/* ---- the ground of every card ---- */
+html[data-skin=material][data-theme],html[data-solid][data-skin=material][data-theme]{--card-r:24px;--card-bg:#fff;--cs-base:#fff;--card-border:color-mix(in srgb,var(--on-s) 8%,transparent);--card-shadow:0 1px 2px rgba(15,30,35,.04),0 10px 26px -18px rgba(15,30,35,.22);
+  --tint:color-mix(in srgb,var(--p) 12%,transparent);--well:color-mix(in srgb,var(--on-s) 4.5%,transparent)}
+html[data-skin=glass]{--tint:color-mix(in srgb,var(--p) 16%,transparent);--well:color-mix(in srgb,var(--on-s) 6%,transparent)}
+html[data-skin=material]:is([data-theme=dark],[data-theme=amoled]),html[data-solid][data-skin=material]:is([data-theme=dark],[data-theme=amoled]){--card-bg:var(--s2);--cs-base:var(--s2);--card-border:rgba(255,255,255,.08);--card-shadow:0 1px 0 rgba(255,255,255,.03) inset;--tint:color-mix(in srgb,var(--p) 20%,transparent);--well:rgba(255,255,255,.055)}
+html[data-skin=material] .card{border:1px solid var(--card-border);box-shadow:var(--card-shadow)}
+html[data-skin=material] .card.accent{border-color:transparent}
+html[data-skin][data-theme] .card.pad{border-radius:var(--card-r,24px)}
+html[data-skin][data-theme] .prayer-hero.card{border-radius:28px}
+
+/* ---- the head ---- */
+.cdh{display:flex;align-items:center;gap:11px;min-height:36px;margin-bottom:12px;text-align:start}
+.cdh .cdh-s{text-align:start}
+.cdh>.grow{min-width:0;display:flex;flex-direction:column}
+.cdh-i{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--tint);color:var(--p-ink,var(--p))}
+.cdh-i svg{width:20px;height:20px}
+.cdh-t{font-size:1rem;font-weight:800;line-height:1.4}
+.cdh-s{color:var(--on-sv);font-size:.78rem;line-height:1.45;font-weight:500}
+.cdh .link{flex:none;font-size:.82rem;font-weight:700;color:var(--p-ink,var(--p));padding:6px 12px;border-radius:99px;background:var(--tint)}
+.cdh-n{flex:none;font-size:.82rem;font-weight:800;color:var(--p-ink,var(--p));padding:4px 11px;border-radius:99px;background:var(--tint)}
+.cdh-go{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--on-sv);background:var(--well)}
+.cdh-go svg{width:14px;height:14px}
+.icon-btn.cdh-b{flex:none;width:40px;height:40px;min-width:40px;min-height:40px;border-radius:50%;background:var(--well)}
+.icon-btn.cdh-b svg{width:19px;height:19px}
+.cdh-src{font-size:.78rem;line-height:1.7;color:var(--on-sv);text-align:center;text-wrap:balance}
+.bar.cdh-bar{height:6px;border-radius:99px;margin-bottom:4px}
+
+/* ---- a card that is one line: icon, words, arrow ---- */
+.rc,.smart-card{display:flex!important;flex-direction:row!important;align-items:center;gap:14px!important;text-align:start;min-height:0}
+.rc>.grow,.rc .row-flex>.grow,.smart-card>.grow{min-width:0;flex:1}
+.rc-ic{flex:none;width:50px;height:50px;border-radius:17px;display:grid;place-items:center;background:var(--tint);color:var(--p-ink,var(--p))}
+.rc-ic svg{width:26px;height:26px}
+.rc-day{font-size:1.45rem;font-weight:800}
+.rc .bold,.smart-card .bold{font-size:1.02rem;line-height:1.5}
+.date-card.rc>.row-flex,.counter-card .row-flex{width:100%;gap:14px}
+.sc-q{line-height:2;font-size:1.15rem;text-align:center}
+#screen-home .hs-s.rc>.hs-in{display:flex;flex-direction:column;align-items:flex-start;gap:8px;position:relative}
+#screen-home .hs-s.rc>.hs-in>.grow{flex:none;width:100%}
+#screen-home .hs-s.rc>.hs-in>:is(.cdh-go,.icon-btn){position:absolute;top:0;inset-inline-end:0}
+#screen-home :is(.hs-m,.hs-l).rc>.hs-in{flex-direction:row;align-items:center;justify-content:flex-start;gap:14px}
+#screen-home .hs-s .row-flex{flex-wrap:wrap;gap:8px}
+
+/* ---- home: one rhythm ---- */
+#screen-home{--gap:14px}
+#screen-home>.card,#screen-home>.hs-pair,#screen-home>.he-bar{margin-top:0!important;margin-bottom:var(--gap)!important}
+#screen-home>.card.pad,#screen-home .hs-pair>.card.pad{padding:16px}
+
+/* the next prayer */
+.prayer-hero .hero-bar{height:7px;margin-top:20px}
+html[data-skin][data-theme] .prayer-hero:not(:has(.onwhite)) .hero-bar{background:rgba(255,255,255,.26)}
+html[data-skin][data-theme] .prayer-hero:not(:has(.onwhite)) .hero-bar>i{background:#fff}
+.home-prayer .nx-t{margin-top:9px;opacity:.94}
+/* the day's times */
+#screen-home>.card.ht-card{padding:8px}
+.home-times{gap:2px}
+.ht{border-radius:18px;padding:10px 0 9px}
+.ht .ht-ic{margin-bottom:3px}
+html[data-skin] .ht.next{background:var(--p);color:var(--on-p);box-shadow:none}
+html[data-skin] .ht.next :is(.tiny,.small,.muted,.ht-ic){color:inherit!important;opacity:1}
+/* the worship of the hour */
+#screen-home .card.wn{padding:16px;gap:0}
+.card.wn .wn-gear{background:var(--well);border-radius:50%;width:40px;height:40px;min-width:40px;min-height:40px;opacity:1;color:var(--on-sv)}
+.wn-main{padding:12px;border-radius:18px;background:var(--tint);box-shadow:none}
+.wn-act{box-shadow:none}
+.wn-next{margin-top:8px;padding:6px 4px!important}
+/* the day's list */
+.chk-row{padding:11px 2px!important;border-top:1px solid color-mix(in srgb,var(--on-s) 7%,transparent);border-radius:0!important}
+.bar+.chk-row{border-top:0}
+.chk-box{border-radius:50%!important}
+#screen-home .chk-more{width:100%;margin-top:8px;background:var(--well);color:var(--p-ink,var(--p))}
+/* the shortcuts: the icons alone, no box around each */
+#screen-home .card.q64{padding:16px}
+#screen-home .q64 .grid4.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;margin:0}
+#screen-home .q64 .tile.q64-t{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;min-height:0;border-radius:18px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;font-size:.76rem;font-weight:600;line-height:1.35;color:var(--on-s)}
+html[data-skin][data-theme] #screen-home .q64 .tile.q64-t .ti{width:54px;height:54px;border-radius:19px;display:grid;place-items:center;background:var(--tint)!important;color:var(--p-ink,var(--p))!important;box-shadow:none!important;border:0!important;margin:0}
+#screen-home .q64 .tile.q64-t .ti svg{width:27px;height:27px}
+.q64-links{display:flex;gap:6px}
+/* the day's progress */
+.prog-g{margin:4px 0 0}
+.pg .tiny{font-weight:600}
+.pg .ring .tiny{font-size:.82rem;font-weight:800}
+/* the seasons ahead */
+.occ-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.occ-c{display:flex;flex-direction:column;align-items:center;padding:12px 4px 10px;border-radius:18px;background:var(--well)}
+.occ-n{font-size:1.75rem;font-weight:800;line-height:1.35}
+.occ-c.near{background:var(--tint)}
+.occ-c.near .occ-n{color:var(--p-ink,var(--p))}
+/* a text a day: the dua, the verse, the dhikr, the hadith */
+.dd-card{background:var(--card-bg)!important;border-radius:var(--card-r,24px)}
+html[data-bgon] #screens .dd-card{background:var(--card-bg)!important}
+.dd-t,.ayah-card .ayah-t,.dhikr-card .dh-text{margin:2px 0 8px;text-align:center;text-wrap:pretty}
+.dd-card .cdh-i{background:color-mix(in srgb,var(--gold,#d9b863) 22%,transparent);color:color-mix(in srgb,var(--gold,#d9b863) 55%,var(--on-s))}
+.dd-f,.ayah-act,#screen-home .dhikr-card .row-flex{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--on-s) 7%,transparent)}
+.ayah-act .cdh-b{margin-inline-start:auto}
+:is(.dd-f,.ayah-act,.dhikr-card .row-flex) .btn.sm{background:var(--tint);color:var(--p-ink,var(--p))}
+/* numbers and weeks */
+.st-two>.grow{padding:10px 14px;border-radius:18px;background:var(--well)}
+.week-bars{margin-top:14px}
+#screen-home .pg-tile{background:var(--well);border-radius:18px;border:0;box-shadow:none}
+#screen-home .pg-tile.next{background:var(--p);color:var(--on-p)}
+#screen-home .pg-tile.next *{color:inherit!important}
+/* the opaque look (its rule paints every card with the page's grey) */
+html[data-solid][data-skin][data-theme] :is(.card:not(.accent):not(.hero2),.tile,.trk-wrap,.tb-btn){background:var(--card-bg)}
+#screen-home>button.card,#screen-home .hs-pair>.card{width:100%}
+/* the week strips: seven even days */
+.cal-strip{gap:2px}
+.cal-strip>.cs-d{flex:1;min-width:0;align-items:center;gap:3px;padding:8px 0;border:0;border-radius:15px;background:none}
+.cal-strip>.cs-d.today{background:var(--p);color:var(--on-p)}
+.cal-strip>.cs-d.today :is(.muted,b){color:inherit!important;opacity:1}
+.cal-strip>.cs-d :is(b,.tiny){white-space:nowrap}
+.st-two{gap:10px;text-align:center}
+.st-two>.grow{flex:1}
+/* one tint for the icons of every card and row */
+html[data-skin] :is(.cat-ic,.adx-ic,.item>.lead:not([class*=" "])){background:var(--tint);color:var(--p-ink,var(--p))}
+html[data-bgon][data-skin][data-theme] #screens .card .home-times .ht.next :is(.tiny.muted,.small,.ht-ic){color:var(--on-p)!important}
+html[data-bgon][data-skin][data-theme] #screens .card .cal-strip>.cs-d.today :is(.tiny.muted,b){color:var(--on-p)!important}
+html[data-bgon][data-skin][data-theme] #screens .card .pg-tile.next :is(.small,.tiny.muted,.num){color:var(--on-p)!important}
+/* two small cards beside each other: icons on one line at the top, words on one line at the foot */
+#screen-home .hs-s.rc>.hs-in{justify-content:space-between}
+.rc .icon-btn.tonal{width:40px;height:40px;min-width:40px;min-height:40px;background:var(--well)}
+.rc .icon-btn.tonal svg{width:19px;height:19px}
+/* the six times: three in a row, as in the apps */
+#screen-home .pg-tile{padding:10px 4px;text-align:center}
+#screen-home .pg-tile .num{white-space:nowrap}
+#screen-home .pgrid{grid-template-columns:repeat(3,1fr)}
+#screen-home .pg-tile{outline:0}
+#screen-home .pg-tile .pg-t{font-size:1rem;font-weight:800}
+.week-bars{height:44px}
+#screen-home .hs-w.rc>.hs-in{flex-direction:row;align-items:center;justify-content:flex-start;gap:14px}
+/* at a large text size the countdown goes under the prayer's name (the name was cut to «الف…») */
+.prayer-hero .hero-top{flex-wrap:wrap;row-gap:0}
+.hero-nm{flex:1 0 auto;max-width:100%}
+.prayer-hero .cd-wrap{margin-inline-start:auto}

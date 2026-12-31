@@ -102,7 +102,7 @@ function open(){
   M.openView({id:'mosques', title:'المساجد القريبة', nopad:true, build:(body, view)=>{ view.el.classList.add('mq-v');
     body.classList.add('mq-body');
     let rad = M.store.get('mosques:rad', 2000), pos = null, all = null, src = '', token = 0, sel = null, mapApi = null, shown = [];
-    const mapEl = h('div.mq-map'), card = h('div.mq-sel'), list = h('div.mq-list'), info = h('div.tiny.muted.mq-info'), chips = h('div.mq-chips'), locBtn = h('button.mq-loc', {'aria-label':'موقعي', onclick:()=>{ if(mapApi && pos) mapApi.center(pos); locate(); }}, M.ic('s:qibla'));
+    const mapEl = h('div.mq-map'), card = h('div.mq-sel'), list = h('div.mq-list'), info = h('div.tiny.muted.mq-info'), chips = h('div.mq-chips'), locBtn = h('button.mq-loc', {'aria-label':'موقعي', onclick:()=>{ if(mapApi && pos) mapApi.center(pos); locate(); }}, M.ic('target'));
     const stage = h('div.mq-stage', mapEl, h('div.mq-over', chips, locBtn), card);
     const drawChips = ()=>{
       chips.replaceChildren();
@@ -237,5 +237,5 @@ function open(){
   }});
 }
 M.openMosques = open;
-try{ M.addSection({id:'mosques', title:'المساجد القريبة', icon:'mosque', group:'الصلاة والمواسم', fn:open}); }catch(e){ console.error(e); }
+try{ M.addSection({id:'mosques', title:'المساجد القريبة', icon:'pin', group:'الصلاة والمواسم', fn:open}); }catch(e){ console.error(e); }
 })();

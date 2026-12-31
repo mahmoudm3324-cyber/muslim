@@ -82,7 +82,7 @@ M.addHomeNotice && M.addHomeNotice(()=>{
   if(hm && !M.noticeSnoozed('travel', 2)){
     const d = km(hm.lat, hm.lng, l.lat, l.lng);
     if(d >= TRAVEL){
-      const el = h('div.card.pad.tv-banner', h('span.lead', {html:M.icon('compass')}),
+      const el = h('div.card.pad.tv-banner', h('span.lead', {html:M.icon('pin')}),
         h('div.grow', h('div.bold', 'أنت على سفر'), h('div.small.muted', 'على بعد '+M.n(Math.round(d))+' كم من '+hm.name+'. يجوز لك قصر الصلاة وجمعها.'),
           h('div.tv-act',
             h('button.btn.sm', {onclick:rules}, 'صلاة المسافر'),

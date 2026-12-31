@@ -18,7 +18,7 @@ const M = window.M = window.M || {};
   if(window.visualViewport) visualViewport.addEventListener('resize', function(){ setTimeout(back, 60); });
   document.addEventListener('focusout', function(){ setTimeout(back, 120); });
 }catch(e){} })();
-M.VERSION = '6.6.0';
+M.VERSION = '6.9.1';
 M.$ = (s,r)=>(r||document).querySelector(s);
 M.$$ = (s,r)=>Array.from((r||document).querySelectorAll(s));
 
@@ -158,6 +158,7 @@ M.dkey = function(d){ d = d || new Date(); return d.getFullYear()+'-'+M.pad(d.ge
 M.parseKey = k=>{ const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); };
 M.addDays = (d,n)=>{ const x = new Date(d); x.setDate(x.getDate()+n); return x; };
 M.WEEKDAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+M.dayShort = d=>{ const n = M.WEEKDAYS[d.getDay()]; return !M.lang || M.lang === 'ar' ? n.slice(2) : String(M.tr(n)).slice(0, 3); };   // «أحد», «اثنين»: three letters of «الأحد» and «الأربعاء» are the same
 M.GMONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 M.HMONTHS = ['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
 M.fmtTime = function(d, tz){
@@ -262,6 +263,11 @@ M.icon = function(name, cls){
   return '<svg class="ic'+f+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(P[name]||P.dot)+'</svg>';
 };
 M.ic = function(name, cls){ const w = document.createElement('span'); w.style.display = 'contents'; w.innerHTML = M.icon(name, cls); return w.firstChild; };
+/* 6.8 the pieces every home card is made of (CardHead, RowCard in the apps): a tinted icon, the title with a quiet line, and what stands at the end */
+M.cardHead = function(ic, title, sub, ...end){ return M.h('div.cdh', M.h('span.cdh-i', M.ic(ic)), M.h('div.grow', M.h('b.cdh-t', title), sub ? M.h('small.cdh-s', sub) : null), ...end); };
+M.cardGo = ()=>M.h('span.cdh-go', M.ic('fwd'));
+M.rowCard = function(ic, kicker, title, sub, fn, end){ return M.h(fn ? 'button.card.pad.state-card.rc' : 'div.card.pad.state-card.rc', fn ? {onclick:fn} : {}, M.h('span.rc-ic', M.ic(ic)),
+  M.h('div.grow', M.h('div.tiny.muted', kicker), M.h('div.bold', title), sub ? M.h('div.small.muted', sub) : null), end || M.cardGo()); };
 
 /* ---------- haptics & sound ---------- */
 M.haptic = function(ms){

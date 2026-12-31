@@ -264,7 +264,7 @@ function bubMenu(){
 function buildBubble(){
   loadBubPos();
   bub.layer = h('div.nb-layer');
-  bub.btn = h('button.nb-btn', {'aria-label':'القائمة السريعة — اسحب لتحريك الدائرة', 'aria-haspopup':'true', 'aria-expanded':'false'}, h('span.nb-glyph', h('span.nb-ico', {html:'<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="5" y="5" width="14" height="14" rx="2" transform="rotate(45 12 12)"/></g><g fill="currentColor"><circle cx="10.2" cy="10.2" r="1.15"/><circle cx="13.8" cy="10.2" r="1.15"/><circle cx="10.2" cy="13.8" r="1.15"/><circle cx="13.8" cy="13.8" r="1.15"/></g></svg>'}), h('span.nb-x', {html:M.icon('close')})));
+  bub.btn = h('button.nb-btn', {'aria-label':'القائمة السريعة — اسحب لتحريك الدائرة', 'aria-haspopup':'true', 'aria-expanded':'false'}, h('span.nb-glyph', h('span.nb-ico', {html:M.icon('grid')}), h('span.nb-x', {html:M.icon('close')})));
   bub.el = h('div.nb-bub.nb-off', {dataset:{side:bub.side}}, bub.btn);
   const app = M.$('#app'); app.append(bub.layer, bub.el);
   /* pointer: tap = toggle, drag = move, long-press = menu, fling outwards = dismiss */

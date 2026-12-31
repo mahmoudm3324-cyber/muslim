@@ -826,7 +826,7 @@ M.openReader = async function(opts){
   function moreSheet(){
     const item = (ic, t, sub, fn)=>h('button.item', {onclick:()=>{ ms.close(); setTimeout(fn, 120); }}, h('span.lead', {html:M.icon(ic)}), h('div.grow', h('div.t', t), sub ? h('div.s', sub) : null));
     const list = h('div.list',
-      item(R.mode === 'pages' ? 'scroll' : 'pages', R.mode === 'pages' ? 'التمرير الطولي' : 'نظام الصفحات', 'تبديل نظام القراءة', ()=>switchMode()),
+      item(R.mode === 'pages' ? 'list' : 'pages', R.mode === 'pages' ? 'التمرير الطولي' : 'نظام الصفحات', 'تبديل نظام القراءة', ()=>switchMode()),
       item('search', 'الانتقال السريع', 'صفحة، سورة، جزء', ()=>jumpSheet()),
       item('settings', 'إعدادات القراءة', 'القراءة، المظهر، التلاوة، الترجمة، التنزيل', ()=>readerSettings()),
       item('volume', 'اختيار القارئ', (M.RECITERS.find(r=>r[0] === M.cfg.reciter) || [])[1], ()=>reciterSheet()),

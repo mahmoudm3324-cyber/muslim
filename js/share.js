@@ -61,7 +61,7 @@ M.share = function(text){
   const mark = ()=>M.$$('.shr-th', strip).forEach(b=>b.classList.toggle('on', b.dataset.src === src));
   strip.append(h('button.shr-th.none', {dataset:{src:''}, 'aria-label':'بدون صورة', onclick:()=>pick('')}, 'لون'),
     ...BGS.map((s, i)=>h('button.shr-th', {dataset:{src:s}, 'aria-label':'خلفية '+(i + 1), style:'background-image:url("'+M.bgThumb(s)+'")', onclick:()=>pick(s)})));
-  const mode = h('div.shr-mode', h('button.on', {onclick:()=>{}}, M.ic('image'), 'صورة'), h('button', {onclick:()=>{ sh.close(); shareText(text); }}, M.ic('note'), 'نص'));
+  const mode = h('div.shr-mode', h('button.on', {onclick:()=>{}}, M.ic('image'), 'صورة'), h('button', {onclick:()=>{ sh.close(); shareText(text); }}, M.ic('text'), 'نص'));
   const save = window.Android && window.Android.saveImage ? h('button.icon-btn.tonal', {'aria-label':'حفظ في الصور', onclick:()=>{ if(!canvas) return; try{ window.Android.saveImage(canvas.toDataURL('image/png').split(',')[1], 'muslim-card.png'); M.toast('تم حفظ الصورة'); }catch(e){} }}, M.ic('download')) : null;
   const body = h('div.col-flex.shr', mode, box, h('div.small.muted', 'اختر الخلفية'), strip,
     h('div.row-flex.gap-s.shr-acts', h('button.btn.grow', {onclick:async ()=>{ if(!canvas) return; await sendCanvas(canvas, text); }}, M.ic('share'), 'مشاركة الصورة'),

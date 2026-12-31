@@ -13,8 +13,8 @@ i.spin{width:30px;height:30px;border-radius:50%;border:3px solid color-mix(in ok
 html[data-rail] .web-upd{bottom:20px;inset-inline:auto 24px;width:400px;margin:0}
 
 /* ---- one hero for every page: the accent card of the iPhone app (Hero in UI/Components.swift) ---- */
-html[data-skin][data-theme] .hero2{background:linear-gradient(135deg,color-mix(in srgb,var(--p) 86%,#fff),color-mix(in srgb,var(--p) 60%,#000));color:var(--on-p);border-color:transparent}
-html[data-skin][data-theme=dark] .hero2,html[data-skin][data-theme=amoled] .hero2{background:linear-gradient(135deg,color-mix(in srgb,var(--p) 94%,#fff),color-mix(in srgb,var(--p) 84%,#000));color:var(--on-p)}
+html[data-skin][data-theme] .hero2{background:var(--p);color:var(--on-p);border-color:transparent}
+html[data-skin][data-theme=dark] .hero2,html[data-skin][data-theme=amoled] .hero2{background:var(--p);color:var(--on-p)}
 html[data-solid][data-skin][data-theme] .hero2{background:var(--p)}
 .hero2 :is(.hero2-t,.hero2-k,.hero2-s,.hero2-st b,.hero2-st span){color:inherit}
 .hero2-ic{background:color-mix(in srgb,var(--on-p) 16%,transparent)}
@@ -88,3 +88,33 @@ html[data-skin][data-theme] .wgc-mt.on{background:color-mix(in oklab,var(--p-dee
 .pl-stats>*{margin:0!important}
 
 .wgc-mt{white-space:normal;line-height:1.25;min-width:0}
+
+/* 6.7 a small drawing before the title of a group, as on the iPhone */
+.section-h.sec-ic{justify-content:flex-start;gap:8px}
+.section-h.sec-ic>svg,.cs-h>svg{width:20px;height:20px;flex:none;color:var(--p)}
+.cs-h>svg+b{flex:1}
+
+/* 6.7 the dark theme's coloured cards, as on the iPhone: the next-prayer card keeps white words on a deep ground (it was a pale plate),
+   the others go from the bright accent to a deeper one instead of one flat pale colour */
+html[data-skin]:is([data-theme=dark],[data-theme=amoled]) .card.accent:is(.prayer-hero,.hero):not(:has(.hero-photo.onwhite)),
+html[data-solid][data-skin]:is([data-theme=dark],[data-theme=amoled]) .card.accent:is(.prayer-hero,.hero):not(:has(.hero-photo.onwhite)){
+  background:var(--p-deep);color:#fff}
+html[data-solid][data-skin]:is([data-theme=dark],[data-theme=amoled]) .card.accent:not(.hero):not(.prayer-hero){
+  background:var(--p);color:var(--on-p)}
+.card.accent.zk2-res .zk2-btns .btn:not(.tonal){color:inherit}
+/* a light card on a night sky: a little less of the night through it */
+html[data-sky][data-bgon]:not([data-theme=dark]):not([data-theme=amoled]) #screens .card:not(.accent):not(.hero2):not([class*=hero]){--card-bg:color-mix(in oklab,var(--s0,#fff) 93%,transparent)}
+/* the small words and the plain buttons on a coloured card */
+html:is([data-theme=dark],[data-theme=amoled]) .card.accent:not(.hero):not(.prayer-hero) :is(small,.small,.tiny,.muted){opacity:1!important;color:color-mix(in oklab,var(--on-p) 96%,transparent)!important}
+html[data-skin] .card.accent .btn.ghost{color:inherit!important;border-color:currentColor!important}
+html .card.accent:not(.hero):not(.prayer-hero) small{opacity:1!important}
+
+/* 6.7 the floating circles as on the iPhone: the app's colour drawn on a quiet ground lightly tinted with it (Floating.swift ShortcutBubble) */
+html[data-skin][data-theme] .nb-btn{background:color-mix(in oklab,var(--p) 20%,#fff);color:var(--p);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--on-s) 9%,transparent),0 6px 16px -2px rgba(0,0,0,.28)}
+html[data-skin]:is([data-theme=dark],[data-theme=amoled]) .nb-btn{background:color-mix(in oklab,var(--p) 20%,var(--s2))}
+.nb-ico svg{width:25px;height:25px}
+/* the khatma's and the adhkar's circles (ZenOrb): the same ground, a ring in the app's colour */
+html[data-skin] .pop-root .pop-bub-main{color:var(--p)!important;background:#fff!important;box-shadow:inset 0 0 0 3px color-mix(in oklab,var(--p) 70%,#fff),0 5px 12px rgba(0,0,0,.24)!important}
+html[data-skin]:is([data-theme=dark],[data-theme=amoled]) .pop-root .pop-bub-main{background:var(--s2)!important;box-shadow:inset 0 0 0 3px color-mix(in oklab,var(--p) 70%,var(--s2)),0 5px 12px rgba(0,0,0,.4)!important}
+.pop-root .pop-bub-ring circle{stroke:var(--p)}
+.pop-bub-ic svg{width:26px;height:26px}

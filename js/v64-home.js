@@ -8,9 +8,9 @@
 const M = window.M, h = M.h;
 if(!M || !M.screens || !M.screens.home) return;
 
-const SIZES = {prayer:['', 'm', 'l'], times:['', 'm'], quranc:['', 's', 'm'], progress:['m'], occasion:['m'], duaday:['l', 'm'], ayah:['m', 'l'],
-  dhikr:['m', 'l'], hadith:['m', 'l'], state:['s', 'm'], date:['s', 'm'], prayergrid:['', 'm', 'l'], audio:['s', 'm'], calstrip:['m'], stats:['m'],
-  trackweek:['m'], counter:['s', 'm'], myduas:['s', 'm'], loved:['s', 'm']};
+const SIZES = {prayer:['', 'm', 'l'], times:['', 'm'], quranc:['', 's', 'm'], progress:['', 'm'], occasion:['', 'm'], duaday:['', 'm', 'l'], ayah:['', 'm', 'l'],
+  dhikr:['', 'm', 'l'], hadith:['', 'm', 'l'], state:['s', 'm'], date:['s', 'm'], prayergrid:['', 'm', 'l'], audio:['s', 'm'], calstrip:['', 'm'], stats:['', 'm'],
+  trackweek:['', 'm'], counter:['s', 'm'], myduas:['s', 'm'], loved:['s', 'm']};
 const NAMES = {s:'صغير', m:'متوسط', l:'كبير', '':'تلقائي'};
 M.homeSizes = k=>SIZES[k] || [''];
 M.homeSize = k=>{ const v = (M.cfg.homeSize || {})[k], a = M.homeSizes(k); return v !== undefined && a.includes(v) ? v : a[0]; };
@@ -29,20 +29,11 @@ function quickCard(el){
   grid.querySelectorAll('.tile').forEach(t=>{ t.classList.remove('card'); t.classList.add('q64-t'); });
   const links = h('div.q64-links', count % 4 === 0 && M.openAllSections ? h('button.link', {type:'button', onclick:()=>M.openAllSections()}, 'الكل') : null,
     h('button.link', {type:'button', onclick:()=>M.openShortcutsEditor && M.openShortcutsEditor()}, 'تعديل'));
-  const card = h('div.card.q64', {dataset:{ck:'quick', hk:'quick'}}, h('div.q64-h', h('b', 'اختصاراتي'), links), grid);
+  const card = h('div.card.q64', {dataset:{ck:'quick', hk:'quick'}}, M.cardHead('t:apps', 'اختصاراتي', null, links), grid);
   head.replaceWith(card);
 }
 
-/* ---------- sizes ---------- */
-function fit(box){
-  // what is inside stands in the middle, and is shrunk (to 70% at the least) when it is too much
-  const inn = box.firstElementChild; if(!inn) return;
-  inn.style.transform = '';
-  const H = box.clientHeight - (parseFloat(getComputedStyle(box).paddingTop) || 0) - (parseFloat(getComputedStyle(box).paddingBottom) || 0);
-  const k = inn.scrollHeight > H && H > 0 ? Math.max(.7, H / inn.scrollHeight) : 1;
-  inn.style.transform = k < 1 ? 'scale(' + k + ')' : '';
-  box.classList.toggle('hs-top', k < 1);
-}
+/* ---------- sizes: the least height of a card; one with more to say grows, its words are never shrunk or cut ---------- */
 /* half the width of the column a card stands in (on a board of two or three columns, not half the whole screen) */
 function halfOf(el){
   const cs = getComputedStyle(el), w = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), c = el.classList.contains('wb') ? +el.style.getPropertyValue('--wb') || 2 : 1;
@@ -51,26 +42,23 @@ function halfOf(el){
 function sizes(el){
   const nodes = [...el.children].filter(n=>n.dataset.ck && n.dataset.ck !== 'quick');
   const count = {}; nodes.forEach(n=>count[n.dataset.ck] = (count[n.dataset.ck] || 0) + 1);
-  const sized = [];
   nodes.forEach(n=>{
     const k = n.dataset.ck, s = M.homeSize(k);
     if(!s || count[k] > 1 || !n.classList.contains('card')) return;
     n.classList.add('hs', 'hs-' + s);
     const inn = h('div.hs-in'); while(n.firstChild) inn.append(n.firstChild); n.append(inn);
-    sized.push(n);
   });
   // small cards go in twos: one with no small neighbour takes the next small card up beside it, so no hole is left
   const smalls = [...el.children].filter(n=>n.classList.contains('hs-s'));
   for(let i = 0; i < smalls.length; i += 2){
     const a = smalls[i], b = smalls[i + 1];
-    const pair = h('div.hs-pair'); a.before(pair); pair.append(a); if(b) pair.append(b); else pair.append(h('div'));
+    // the last one left alone spans the row: half a row stood empty beside it
+    if(!b){ a.classList.replace('hs-s', 'hs-w'); break; }
+    const pair = h('div.hs-pair'); a.before(pair); pair.append(a, b);
   }
-  const measure = ()=>{
-    el.style.setProperty('--hw', halfOf(el) + 'px');
-    sized.forEach(fit);
-  };
+  const measure = ()=>el.style.setProperty('--hw', halfOf(el) + 'px');
   measure(); requestAnimationFrame(measure);
-  if(!el._hsObs && window.ResizeObserver){ el._hsObs = new ResizeObserver(M.debounce ? M.debounce(()=>{ if(el.querySelector('.hs')) { el.style.setProperty('--hw', halfOf(el) + 'px'); el.querySelectorAll('.hs').forEach(fit); } }, 80) : ()=>{}); el._hsObs.observe(el); }
+  if(!el._hsObs && window.ResizeObserver){ el._hsObs = new ResizeObserver(M.debounce ? M.debounce(()=>{ if(el.querySelector('.hs')) el.style.setProperty('--hw', halfOf(el) + 'px'); }, 80) : ()=>{}); el._hsObs.observe(el); }
 }
 
 /* ---------- edit mode ---------- */

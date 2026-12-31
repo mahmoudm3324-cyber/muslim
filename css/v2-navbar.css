@@ -44,7 +44,7 @@ html[data-theme=dark] .nb-layer.go .nb-scrim,html[data-theme=amoled] .nb-layer.g
 .nb-bub.nb-anim{transition:transform .38s var(--sp)}
 .nb-bub.nb-off{display:none}
 .nb-btn{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;border:0;padding:0;color:#fff;touch-action:none;cursor:pointer;
-  background:linear-gradient(145deg,color-mix(in oklab,var(--p) 78%,#fff),var(--p));
+  background:var(--p);
   box-shadow:0 8px 20px -6px rgba(0,0,0,.5),inset 0 1.5px 0 rgba(255,255,255,.4);transition:opacity .45s,transform .4s var(--sp)}
 html[data-skin=material] .nb-btn{background:var(--pc);color:var(--on-pc);box-shadow:0 6px 16px -4px rgba(0,0,0,.4)}
 .nb-glyph{display:grid;place-items:center;transition:transform .35s var(--sp)}
@@ -89,13 +89,13 @@ html[data-theme=dark] .nbnp-prog,html[data-theme=amoled] .nbnp-prog{stroke:color
 .nbnp.ind.playing .nbnp-prog{animation:nbSpin 1.6s linear infinite}
 @keyframes nbSpin{to{transform:rotate(360deg)}}
 .nbnp-disc{position:absolute;inset:6px;border-radius:50%;border:0;padding:0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;touch-action:none;
-  background:linear-gradient(145deg,color-mix(in oklab,var(--p) 78%,#fff),var(--p));box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+  background:var(--p);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 .nbnp-disc:active{transform:scale(.94)}
 .nbnp.drag .nbnp-disc{transform:scale(1.08)}
 .nbnp-gl svg{width:17px;height:17px;display:block}
 .nbnp-eq{display:flex;align-items:flex-end;gap:2px;height:9px}
 .nbnp-eq i{display:block;width:2.5px;height:100%;border-radius:2px;background:#fff;transform-origin:bottom;transform:scaleY(.25)}
-.nbnp.playing .nbnp-eq i{animation:nbEq .9s ease-in-out infinite}
+.nbnp.playing .nbnp-eq i{}
 .nbnp.playing .nbnp-eq i:nth-child(2){animation-duration:.7s;animation-delay:-.25s}
 .nbnp.playing .nbnp-eq i:nth-child(3){animation-duration:1.1s;animation-delay:-.5s}
 .nbnp.playing .nbnp-eq i:nth-child(4){animation-duration:.8s;animation-delay:-.1s}
@@ -112,7 +112,7 @@ html[data-skin=glass] .nbnp-panel{background:color-mix(in oklab,var(--s0) 80%,tr
 .nbnp-s{font-size:.74rem;color:var(--on-sv);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nbnp-ctl{display:flex;align-items:center;justify-content:space-between;gap:2px}
 .nbnp-ctl .icon-btn{width:38px;height:38px}
-.nbnp-pp{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--p);color:var(--on-p,#fff);box-shadow:0 4px 12px -4px var(--p);border:0;padding:0}
+.nbnp-pp{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--p);color:var(--on-p,#fff);box-shadow:none;border:0;padding:0}
 .nbnp-pp svg{width:22px;height:22px}.nbnp-pp:active{transform:scale(.92)}
 .nbnp-ctl .hide{display:none}
 .nbnp-x{color:var(--on-sv)}
@@ -170,7 +170,7 @@ html[data-skin] #tabbar .tab.on svg{transform:none}
 .nbnp.drag{opacity:var(--nb-np-op,1)}
 .nbc-val{font-weight:700;color:var(--p)}
 .nbc-range{width:100%;accent-color:var(--p);margin:4px 0}
-.nbnp-demo{position:relative;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;opacity:var(--nb-np-op,1);background:linear-gradient(145deg,color-mix(in oklab,var(--p) 78%,#fff),var(--p));box-shadow:0 6px 16px -6px rgba(0,0,0,.4)}
+.nbnp-demo{position:relative;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;opacity:var(--nb-np-op,1);background:var(--p);box-shadow:0 6px 16px -6px rgba(0,0,0,.4)}
 .nbnp-demo i{position:absolute;inset:-3px;border-radius:50%;border:3px solid color-mix(in oklab,var(--p) 40%,transparent)}
 .nbnp-demo svg{width:22px;height:22px}
 .nbc-pv{background:color-mix(in srgb,var(--card-bg) calc(var(--nb-bar-a,1) * 100%),transparent)}
@@ -185,7 +185,7 @@ html[data-skin] #tabbar .tab.on svg{transform:none}
 .nbnp-gl{position:absolute;inset:0;display:grid;place-items:center}
 .nbnp-gl svg{width:24px;height:24px;display:block;fill:currentColor}
 .nbnp-eq{display:none!important}
-.nbnp.playing .nbnp-disc{animation:nbPulse 2.4s ease-in-out infinite}
+.nbnp.playing .nbnp-disc{}
 @keyframes nbPulse{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 0 color-mix(in oklab,var(--p) 45%,transparent)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 6px color-mix(in oklab,var(--p) 0%,transparent)}}
 @media (prefers-reduced-motion:reduce){.nbnp.playing .nbnp-disc{animation:none}}
 .nbnp-disc .np-eq{display:none!important}
