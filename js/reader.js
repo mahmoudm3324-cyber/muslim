@@ -1029,7 +1029,7 @@ M.openReader = async function(opts){
         if(l[0] === 'b' && !bisG) bisG = [l[3] ? 1 : pg[0], l[1]];
         if(l[0] === 'h') nameG[l[1]] = l[2];
         if(l[0] !== 'w') return;
-        l[2].forEach(w=>{ if(w[3] === 2) return; const k = w[1] * 1000 + w[2]; let e = ayMap.get(k); if(!e){ e = []; ayMap.set(k, e); } let t = e[e.length - 1]; if(!t || t[0] !== pg[0]){ t = [pg[0], '']; e.push(t); } t[1] += (t[1] ? ' ' : '') + w[0]; });
+        l[2].forEach(w=>{ if(w[3] === 2) return; const k = w[1] * 1000 + w[2]; let e = ayMap.get(k); if(!e){ e = []; ayMap.set(k, e); } let t = e[e.length - 1]; if(!t || t[0] !== pg[0]){ t = [pg[0], '']; e.push(t); } t[1] += (t[1] ? ' ' : '') + (w[0].length > 1 ? [...w[0]].reverse().join('') : w[0]); });   // in running text the letters go right to left: the word, then its pause mark
       }));
     }
     return ayMap.get(s * 1000 + a) || [];
