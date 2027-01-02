@@ -1,0 +1,105 @@
+{
+ "version": 1,
+ "items": [
+  {
+   "id": "azkar_afasi0",
+   "title": "أذكار المساء",
+   "by": "الشيخ مشاري العفاسي",
+   "kind": "evening",
+   "url": "https://archive.org/download/azkar_afasi/%25E2%2580%25AB%25D8%25A7%25D8%25B0%25D9%2583%25D8%25A7%25D8%25B1%20%25D8%25A7%25D9%2584%25D9%2585%25D8%25B3%25D8%25A7%25D8%25A1%20%25D8%25A8%25D8%25B5%25D9%2588%25D8%25AA%20%25D8%25A7%25D9%2584%25D8%25B9%25D9%2581%25D8%25A7%25D8%25B3%25D9%258A%25E2%2580%25AC.mp3",
+   "mb": 5.2,
+   "sec": 905,
+   "src": "archive.org/details/azkar_afasi"
+  },
+  {
+   "id": "azkar-alsaba1",
+   "title": "أذكار الصباح",
+   "by": "رامي محمد",
+   "kind": "morning",
+   "url": "https://archive.org/download/azkar-alsaba7-Ramy-mohamed-qurancloud/azkar-alsaba7-Ramy-mohamed-qurancloud.mp3",
+   "mb": 22.3,
+   "sec": 974,
+   "src": "archive.org/details/azkar-alsaba7-Ramy-mohamed-qurancloud"
+  },
+  {
+   "id": "Athkar2472472",
+   "title": "أذكار الصباح والمساء",
+   "by": "الشيخ هاني الرفاعي",
+   "kind": "both",
+   "url": "https://archive.org/download/Athkar247247247247247247247247niAlrefaei/Athkar%20Hani%20Alrefaei.mp3",
+   "mb": 15.7,
+   "sec": 1023,
+   "src": "archive.org/details/Athkar247247247247247247247247niAlrefaei"
+  },
+  {
+   "id": "AthkarIdrees3",
+   "title": "أذكار الصباح والمساء",
+   "by": "الشيخ إدريس أبكر",
+   "kind": "both",
+   "url": "https://archive.org/download/AthkarIdreesAbka245724724724724r/Athkar%20Idrees%20Abkar.mp3",
+   "mb": 13.9,
+   "sec": 900,
+   "src": "archive.org/details/AthkarIdreesAbka245724724724724r"
+  },
+  {
+   "id": "Athkar2457244",
+   "title": "أذكار الصباح",
+   "by": "فيصل لبان",
+   "kind": "morning",
+   "url": "https://archive.org/download/Athkar2457247247247247247FaisalLabban/Athkar%20Alsabah%20-%20Faisal%20Labban.mp3",
+   "mb": 7.0,
+   "sec": 448,
+   "src": "archive.org/details/Athkar2457247247247247247FaisalLabban"
+  },
+  {
+   "id": "Athkar2457245",
+   "title": "أذكار المساء",
+   "by": "فيصل لبان",
+   "kind": "evening",
+   "url": "https://archive.org/download/Athkar2457247247247247247FaisalLabban/Athkar%20Almasaa%20-%20Faisal%20Labban.mp3",
+   "mb": 7.3,
+   "sec": 469,
+   "src": "archive.org/details/Athkar2457247247247247247FaisalLabban"
+  },
+  {
+   "id": "Gfghjioiupio6",
+   "title": "أذكار الصباح",
+   "by": "الشيخ سلمان العتيبي",
+   "kind": "morning",
+   "url": "https://archive.org/download/Gfghjioiupioitytewtetrytiouopoeteralfirdwsiy1433_gmail_201801/%D8%A7%D8%B0%D9%83%D8%A7%D8%B1%20%D8%A7%D9%84%D8%B5%D8%A8%D8%A7%D8%AD%20%D8%A8%D8%B5%D9%88%D8%AA%20%D8%B3%D9%84%D9%85%D8%A7%D9%86%20%D8%A7%D9%84%D8%B9%D8%AA%D9%8A%D8%A8%D9%89%20%D8%AA%D9%84%D8%A7%D9%88%D8%A9%20%D9%85%D8%A8%D9%83%D9%8A%D8%A9%20%D8%AE%D8%A7%D8%B4%D8%B9%D8%A9.mp3",
+   "mb": 9.7,
+   "sec": 635,
+   "src": "archive.org/details/Gfghjioiupioitytewtetrytiouopoeteralfirdwsiy1433_gmail_201801"
+  },
+  {
+   "id": "Gfghjioiupio7",
+   "title": "أذكار المساء",
+   "by": "الشيخ سلمان العتيبي",
+   "kind": "evening",
+   "url": "https://archive.org/download/Gfghjioiupioitytewtetrytiouopoeteralfirdwsiy1433_gmail_201801/%D8%A7%D8%B0%D9%83%D8%A7%D8%B1%20%D8%A7%D9%84%D9%85%D8%B3%D8%A7%D8%A1%20%D8%A8%D8%B5%D9%88%D8%AA%20%D8%B3%D9%84%D9%85%D8%A7%D9%86%20%D8%A7%D9%84%D8%B9%D8%AA%D9%8A%D8%A8%D9%89%20%D8%AA%D9%84%D8%A7%D9%88%D8%A9%20%D9%85%D8%A8%D9%83%D9%8A%D8%A9%20%D8%AE%D8%A7%D8%B4%D8%B9%D8%A9.mp3",
+   "mb": 9.0,
+   "sec": 588,
+   "src": "archive.org/details/Gfghjioiupioitytewtetrytiouopoeteralfirdwsiy1433_gmail_201801"
+  },
+  {
+   "id": "3568585368358",
+   "title": "أذكار الصباح",
+   "by": "عبد العزيز بن إبراهيم",
+   "kind": "morning",
+   "url": "https://archive.org/download/3568585368358353568568thkarAlsabahAbdulazizBinIbrahim/AthkarAlsabah-AbdulazizBinIbrahim.mp3",
+   "mb": 18.0,
+   "sec": 1172,
+   "src": "archive.org/details/3568585368358353568568thkarAlsabahAbdulazizBinIbrahim"
+  },
+  {
+   "id": "3568585368359",
+   "title": "أذكار المساء",
+   "by": "عبد العزيز بن إبراهيم",
+   "kind": "evening",
+   "url": "https://archive.org/download/3568585368358353568568thkarAlsabahAbdulazizBinIbrahim/AthkarAlmasaa-AbdulazizBinIbrahim.mp3",
+   "mb": 14.7,
+   "sec": 957,
+   "src": "archive.org/details/3568585368358353568568thkarAlsabahAbdulazizBinIbrahim"
+  }
+ ]
+}

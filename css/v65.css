@@ -1,0 +1,222 @@
+/* 6.5 the pages brought next to the iPhone app: all sections as tiles, the settings page, the adhkar cards, the extra prayer times */
+.as-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.as-grid .tile{position:relative;min-width:0;margin:0!important}
+.as-g .section-h{gap:8px;justify-content:flex-start}
+.sec-hint{margin:2px 4px 6px}
+/* «المزيد»: the search field on the picture stays white in both themes */
+html[data-theme=dark] .mr-qw,html[data-theme=amoled] .mr-qw{background:rgba(255,255,255,.95);color:#3a4b4f}
+html[data-theme=dark] .mr-q,html[data-theme=amoled] .mr-q{color:#152022}
+.mr-q::placeholder{color:#5b6b6f;opacity:1}
+/* settings: the app card, one heading for all the groups, each with a tile and a count */
+.st-app{width:100%;display:flex;align-items:center;gap:12px;padding:14px;margin-bottom:12px;border:0;font:inherit;color:inherit;text-align:start;cursor:pointer}
+.st-app-ic{width:50px;height:50px;flex:none;border-radius:15px;display:grid;place-items:center;background:var(--p);color:var(--on-p)}
+.st-app-ic svg{width:26px;height:26px}
+.st-app-t{font-weight:800;font-size:1.1rem}
+.st-app-n{color:var(--p-ink,var(--p));font-weight:700;white-space:nowrap}
+.st-find>:is(.st-app,.r5-quick,.st-all){display:none!important}
+.st-all{margin-bottom:0}
+.st-g .st-gh{margin-top:12px}
+.st-gn{padding:1px 9px;border-radius:99px;font-size:.78rem;color:var(--on-sv);background:color-mix(in oklab,var(--on-s) 8%,transparent)}
+.r5-tog{justify-content:flex-start;text-align:start}
+.r5-tog svg{width:18px;height:18px;flex:none}
+.r5-qh{display:flex;align-items:center;gap:8px}.r5-qh svg{width:18px;height:18px;color:var(--p-ink,var(--p))}
+.r5-q3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.r5-q3 .btn{padding-inline:6px;min-width:0;white-space:normal;line-height:1.35}
+/* adhkar: both small cards on top carry the same soft tint, with the page's own text colour */
+#screen-adhkar .card.cat.ad-sm.ad-str{background:color-mix(in oklab,var(--p) 16%,var(--card-bg))!important;color:var(--on-s)}
+#screen-adhkar .ad-sm.ad-str .cat-ic{background:var(--pc);color:var(--on-pc,var(--p))}
+/* prayer: the three extra times side by side */
+.ex3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;text-align:center}
+.ex3>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ex3 b{white-space:nowrap}
+/* notifications: three tabs, a picture for every group */
+.nfx>.seg{width:100%;margin:12px 0}
+.nfx-tab{display:flex;flex-direction:column;gap:12px}
+.nfx-tab>*{margin:0!important}
+.nfx-gi{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;background:color-mix(in oklab,var(--on-s) 7%,transparent);color:var(--on-sv)}
+.nfx-gi.on{background:var(--pc);color:var(--on-pc,var(--p))}
+.nfx-gi svg{width:19px;height:19px}
+.nfx-gh.static{cursor:default}
+.nfx-box .item{width:100%}
+.nfq{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 14px 14px}
+.nfq-t{display:flex;flex-direction:column;gap:4px;min-width:0}
+
+/* ================= wide screens: a computer window, a tablet on its side (js/v65-wide.js) ================= */
+html[data-rail]{--rail-w:248px}
+@media (max-width:1279px){html[data-rail]{--rail-w:96px}}
+html[data-railoff]{--rail-w:0px}
+html[data-rail]:not([data-railoff]) :is(#screens,#views){right:calc(var(--edge-r,0px) + var(--rail-w))}
+html[data-rail][dir=ltr]:not([data-railoff]) :is(#screens,#views){right:var(--edge-r,0px);left:calc(var(--edge-l,0px) + var(--rail-w))}
+html[data-rail] :is(#screens,#tabbar,#views){transition:none}
+html[data-rail][data-skin] #tabbar{inset:0 var(--edge-r,0px) 0 auto;width:var(--rail-w);z-index:11;padding:calc(var(--sat) + 14px) 12px calc(var(--sab) + 12px);display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;
+  pointer-events:auto;transform:none!important;opacity:1!important;overflow:hidden;background:color-mix(in oklab,var(--s0) 78%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);
+  box-shadow:inset 1px 0 0 color-mix(in oklab,var(--on-s) 9%,transparent)}
+html[data-rail][dir=ltr][data-skin] #tabbar{inset:0 auto 0 var(--edge-l,0px);box-shadow:inset -1px 0 0 color-mix(in oklab,var(--on-s) 9%,transparent)}
+html[data-solid][data-rail][data-skin] #tabbar,html[data-fx=low][data-rail][data-skin] #tabbar{background:var(--s0);-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-railoff] #tabbar{display:none!important}
+html[data-rail][data-skin][data-theme] #tabbar .bar{flex-direction:column;align-items:stretch;gap:3px;width:100%;margin:0;padding:0;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible;transform:none!important;flex:none}
+html[data-rail][data-skin] #tabbar .bar::after{display:none}
+html[data-rail][data-skin] #tabbar .tab{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;height:46px;padding:0 14px;border-radius:15px;color:var(--on-s)}
+html[data-rail][data-skin] #tabbar .tab .lb{font-size:.94rem;font-weight:650;color:inherit}
+html[data-rail][data-skin] #tabbar .tab .ind{width:24px;height:24px;display:grid;place-items:center}
+html[data-rail][data-skin] #tabbar .lens{top:0;height:var(--lens-h,46px);width:100%!important;inset-inline:0;border-radius:15px;transform:translateY(var(--lens-y,0))!important;transition:transform .32s cubic-bezier(.3,1.2,.4,1)}
+.rl-brand,.rl-b,.rl-s{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;font:inherit;color:var(--on-s);text-align:start;cursor:pointer;flex:none;border-radius:13px}
+.rl-brand{padding:4px 8px 14px;font-weight:800;font-size:1.2rem}
+.rl-logo{width:42px;height:42px;flex:none;border-radius:14px;display:grid;place-items:center;background:var(--p);color:var(--on-p)}
+.rl-logo svg{width:23px;height:23px}
+.rl-h{margin:12px 14px 4px;font-size:.78rem;font-weight:700;color:var(--on-sv);flex:none}
+.rl-groups{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px;scrollbar-width:thin}
+.rl-b{height:42px;padding:0 14px}
+.rl-i{width:22px;height:22px;flex:none;display:grid;place-items:center;color:var(--p-ink,var(--p))}
+html:is([data-theme=dark],[data-theme=amoled]) .rl-i{color:color-mix(in oklab,var(--p) 60%,#fff)}
+.rl-i svg{width:20px;height:20px}
+.rl-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.9rem;font-weight:600}
+.rl-c{display:grid;opacity:.55;transition:transform .25s}.rl-c svg{width:16px;height:16px}
+.rl-g.on .rl-c{transform:rotate(180deg)}
+.rl-sub{display:flex;flex-direction:column;padding:2px 0 6px;margin-inline-start:24px;border-inline-start:1.5px solid color-mix(in oklab,var(--p) 30%,transparent)}
+.rl-s{height:36px;padding:0 12px;gap:10px;border-radius:11px}
+.rl-s .rl-t{font-size:.86rem;font-weight:500}
+.rl-s .rl-i svg{width:17px;height:17px}
+.rl-foot{flex:none;display:flex;flex-direction:column;gap:2px;padding-top:8px;margin-top:4px;border-top:1px solid color-mix(in oklab,var(--on-s) 9%,transparent)}
+/* the narrow side bar (a tablet, a small window): pictures with their names under them */
+@media (max-width:1279px){
+  html[data-rail][data-skin] #tabbar{padding-inline:8px}
+  html[data-rail][data-skin] #tabbar .tab{flex-direction:column;justify-content:center;gap:3px;height:58px;padding:0 2px}
+  html[data-rail][data-skin] #tabbar .tab .lb{font-size:.72rem}
+  .rl-name,.rl-h,.rl-groups{display:none}
+  .rl-brand{justify-content:center;padding:0 0 10px}
+  .rl-foot{margin-top:auto}
+  .rl-foot .rl-b{flex-direction:column;justify-content:center;height:54px;gap:3px;padding:0 2px}
+  .rl-foot .rl-t{flex:none;max-width:100%;font-size:.68rem}
+}
+/* a low window keeps the items; the groups scroll */
+@media (max-height:640px){.rl-h{display:none}html[data-rail][data-skin] #tabbar .tab{height:40px}.rl-b{height:36px}}
+
+/* the content: wider pages, their titles in line with them */
+html[data-wide]{--vw:1160px}
+@media (min-width:1700px){html[data-wide]{--vw:1500px}}
+html[data-wide] .screen{padding-inline:max(24px,calc((100% - var(--vw)) / 2))}
+html[data-wide] .view{--vp:max(24px,calc((100% - var(--vw)) / 2))}
+html[data-wide] .view-body:not(.nopad){padding-inline:var(--vp)}
+html[data-wide] .view-head{padding-inline:max(12px,calc(var(--vp) - 12px))}
+html[data-wide] .view-head h2{font-size:1.45rem}
+/* pages that are read keep a readable measure */
+html[data-wide] :is(#view-prophet,#view-sunnah-read,#view-sunnah-ch,#view-dream,[id^=view-guide-],[id^=view-ibook-],#view-ruqya2,#view-hajj,#view-ramadan,#view-nawafil,#view-tasmee,#view-hifz,#view-tajweed,#view-tasbih,#view-cards,#view-stats,#view-pod-show,#view-qada,#view-challenges,#view-mine,#view-myduas2,#view-adhkar-favs,#view-occasion){--vw:900px}
+html[data-wide] :is(#view-settings-heroimg,#view-settings-icon,#view-navbar_cfg,#view-shortcuts,#view-settings-cards,#view-settings-widgets){--vw:860px}
+html[data-wide] :is(.sec-sticky,.st-search){margin-inline:0!important;padding-inline:0!important;border-radius:16px}
+html[data-wide] .screen>.sec-sticky{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* grids that were made for a phone */
+html[data-wide] .as-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+html[data-wide] #screen-more .mr-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))!important}
+html[data-wide] #screen-adhkar .catgrid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+html[data-wide] #screen-adhkar .catgrid:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-wide] .pr-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+html[data-wide] .sn-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+html[data-wide] .nm-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+html[data-wide] .ad2-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+html[data-wide] .qz-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+html[data-wide] .kd2-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+html[data-wide] .dl-needs{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+html[data-wide] .dr-abc{grid-template-columns:repeat(14,minmax(0,1fr))}
+html[data-wide] .dl-coll{margin-inline:0;padding-inline:0;flex-wrap:wrap}
+html[data-wide] .dst-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;align-items:start}
+html[data-wide] .dst-list>*{margin:0!important}
+/* cards one under the other become two columns */
+html[data-wide] .dh-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px;align-items:start}
+html[data-wide] .dh-list>*{margin:0!important}
+html[data-wide] :is(.pod-out,.lib-body,.qp-rows){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;align-items:start}
+html[data-wide] :is(.pod-out,.lib-body,.qp-rows)>*{margin:0!important;min-width:0}
+html[data-wide] :is(.pod-out,.lib-body,.qp-rows)>:is(.section-h,.chips,.empty,.btn,.muted,.field,.seg){grid-column:1/-1}
+html[data-wide] .qp-lib{max-width:var(--vw)!important;margin-inline:auto}
+html[data-wide] .hal-box{columns:2;column-gap:16px}
+html[data-wide] .hal-box>*{break-inside:avoid}
+/* long lists in columns; a list that is dragged into order stays one */
+html[data-wide] .view-body .list.card:has(>.item:nth-child(9)):not(:has(.rord,.nbc-grip)){display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));column-gap:8px}
+html[data-wide] .view-body .list.card:has(>.item:nth-child(9))>:not(.item){grid-column:1 / -1}
+/* rows of chips fold instead of running off the side */
+html[data-wide] :is(.view-body,.screen) :is(.chips,.rel-row,.mr-jump,.sb-pick){flex-wrap:wrap;overflow:visible;margin-inline:0;padding-inline:0;-webkit-mask:none;mask:none}
+/* a sheet is a window in the middle, not a drawer at the foot */
+html[data-wide] .sheet{bottom:max(24px,6vh);max-height:min(86%,860px);border-radius:28px;inset-inline:max(0px,calc((100% - 680px) / 2))}
+html[data-wide] .sheet:not(.in){opacity:0}
+html[data-rail]:not([data-railoff]) :is(.nowplaying,.miniplayer){inset-inline:auto;right:calc(var(--rail-w) + 24px);left:24px;max-width:760px;margin-inline:auto}
+html[data-rail][dir=ltr]:not([data-railoff]) :is(.nowplaying,.miniplayer){left:calc(var(--rail-w) + 24px);right:24px}
+
+/* mouse: what can be pressed answers before it is pressed, and pages can be scrolled by their bar */
+@media (hover:hover) and (pointer:fine){
+  button,[role=button],.card[onclick]{cursor:pointer}
+  :is(.rl-b,.rl-s,.item:is(button),.nfr,.set-row):hover{background-color:color-mix(in oklab,var(--on-s) 6%,transparent)}
+  html[data-rail][data-skin] #tabbar .tab:not(.on):hover{background:color-mix(in oklab,var(--on-s) 6%,transparent)}
+  :is(.tile,button.card,.pr-card,.sn-cv,.kd2-tile,.mr-st,.chip,.btn,.icon-btn):hover{filter:brightness(1.05)}
+  html:is([data-theme=dark],[data-theme=amoled]) :is(.tile,button.card,.pr-card,.sn-cv,.kd2-tile,.mr-st,.chip,.btn,.icon-btn):hover{filter:brightness(1.16)}
+  :is(.screen,.view-body,.sheet-body,.rl-groups)::-webkit-scrollbar{width:10px}
+  :is(.screen,.view-body,.sheet-body,.rl-groups)::-webkit-scrollbar-thumb{border-radius:9px;border:3px solid transparent;background:color-mix(in srgb,var(--on-s) 26%,transparent) content-box}
+  :focus-visible{outline:2.5px solid var(--p);outline-offset:2px}
+}
+input::-webkit-calendar-picker-indicator{opacity:.75}
+html:is([data-theme=dark],[data-theme=amoled]){color-scheme:dark}
+html:not([data-theme=dark]):not([data-theme=amoled]){color-scheme:light}
+
+/* a page is open over the tab: the bar's pill rests (it is not where the reader is now) */
+html[data-rail][data-views][data-skin] #tabbar .lens{opacity:.4}
+html[data-wide] .qx-idx{background:none!important}
+html[data-wide] .q-list .item .trail{margin-inline-end:8px}
+
+/* solid look on the Material skin: the coloured plate is the full accent there, so its words take the accent's own text colour (they had the pale plate's dark one) */
+html[data-solid][data-skin=material][data-theme] .card.accent:not(.hero):not(.prayer-hero) :is(.muted,.small,.tiny){color:color-mix(in oklab,var(--on-p) 90%,transparent)!important}
+html[data-solid][data-skin=material][data-theme] .card.accent:not(.hero):not(.prayer-hero) :is(.bold,.title-font){color:var(--on-p)!important}
+
+/* ---------- the Mushaf on a wide window: the index and the tafsir beside the pages ---------- */
+.rd-side,.rd-only{display:none}
+.reader.can-side .rd-only{display:grid}
+.reader{--sl:0px;--sr:0px}
+html.rd-side-on{--rd-sw:clamp(300px,25vw,400px)}
+.reader.has-side{--sr:var(--rd-sw)}
+html.rd-side-on :is(.nowplaying,.miniplayer){inset-inline:auto;right:calc(var(--rd-sw) + 24px);left:24px;max-width:760px;margin-inline:auto}
+.reader.has-side :is(.rd-main,.rd-top){left:var(--sl);right:var(--sr)}
+.reader.has-side .rd-side{display:block;position:absolute;z-index:5;top:0;bottom:0;right:0;width:var(--rd-sw);background:color-mix(in oklab,var(--rt-fg) 4%,var(--rt-bg));border-left:1px solid color-mix(in oklab,var(--rt-fg) 12%,transparent);color:var(--rt-fg);--on-s:var(--rt-fg);--on-sv:var(--rt-mut)}
+.rd-side-b{height:100%;display:flex;flex-direction:column;gap:12px;padding:calc(var(--sat) + 14px) 14px 0;box-sizing:border-box}
+.rd-side-b>*{flex:none;min-width:0}
+.rd-side-b>.idx{flex:1;min-height:0;display:flex;flex-direction:column}
+.rd-side-b .idx>*{flex:none}
+.rd-side-b .idx-out{flex:1;min-height:0;max-height:none;padding-bottom:20px}
+.rd-side-b .idx-out>*{flex:none}
+.rd-side-h{display:flex;align-items:center;gap:8px;text-align:center}
+.rd-side-h .icon-btn{width:40px;height:40px;flex:none}
+.rd-side-s{flex:1!important;min-height:0;overflow:auto;padding:0 2px 24px}
+.rd-side-s .chips{flex-wrap:wrap;overflow:visible;margin-inline:0;padding-inline:0;-webkit-mask:none;mask:none}
+.rd-side-s .taf-ayah{color:var(--rt-fg)}
+.rd-side-s .taf-text{font-size:1.08rem;line-height:2.1}
+.rd-top .rd-only.on svg{fill:none}
+/* the picked verse's actions stand at the foot of the panel, not over the page */
+.reader.has-side .rd-bar{inset-inline:auto;width:calc(var(--rd-sw) - 20px);box-sizing:border-box;z-index:6;bottom:12px}
+.reader.has-side .rd-bar{right:10px}
+.reader.has-side:has(.rd-bar:not(.hide)) .rd-side-b{padding-bottom:196px}
+.reader.has-side .rd-prog{left:var(--sl);right:var(--sr)}
+.reader.has-side .rd-top{padding-inline:16px}
+.reader.has-side .rd-title{font-size:1.3rem}
+.reader.has-side .rd-sub{font-size:.86rem}
+/* the page's own head and number, in proportion to a large page */
+.rd-main.pg-wide .mp-head{font-size:.92rem}
+.rd-main.pg-wide .mp-foot .pn{font-size:.72rem}
+/* long scroll: a column of a comfortable width in the middle */
+.vscroll{padding-inline:max(14px,calc((100% - 900px) / 2))}
+@media (min-width:900px){
+  .va{padding:14px 26px 20px;border-radius:22px;margin-bottom:14px}
+  .va-tr,.va-tl{font-size:1.08rem;line-height:1.85}
+  .vbism{font-size:2.5rem}
+}
+@media (hover:hover) and (pointer:fine){
+  .reader .qw>[data-k]:hover,.va:hover{background-color:color-mix(in oklab,var(--rt-gold) 13%,transparent)}
+  :is(.rd-side-s,.idx-out,.vscroll)::-webkit-scrollbar{width:10px}
+  :is(.rd-side-s,.idx-out,.vscroll)::-webkit-scrollbar-thumb{border-radius:9px;border:3px solid transparent;background:color-mix(in srgb,var(--rt-fg,var(--on-s)) 28%,transparent) content-box}
+}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){
+  .rd-nv{width:46px;height:46px;margin-top:-23px;opacity:.85}
+  .rd-nv.prev{right:calc(var(--sr) + 6px)}
+  .rd-nv.next{left:calc(var(--sl) + 6px)}
+  .reader:hover .rd-nv{opacity:.9}
+}
+html[data-wide] :is(.qz-grid,.pr-grid,.sn-grid,.nm-grid,.ad2-grid,.kd2-grid)>*{margin:0!important}
+/* four to a row on a phone: a long Latin word («Memorization») stays in one piece */
+html:not([lang=ar]) .mr-grid .sec-t{font-size:.68rem;letter-spacing:-.01em;hyphens:auto}
