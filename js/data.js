@@ -61,7 +61,8 @@ M.pageSurahs = p=>M.Q.pageSurahs[p-1];
 
 M.AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 M.normAr = function(s){
-  return s.replace(/[ـً-ٰٟۖ-ۭ࣓-ࣿ]/g, '')
+  // «الصَّلَوٰة» and «ضُحَىٰهَا» are looked for as «الصلاة» and «ضحاها»
+  return s.replace(/و(?=\u0670[ةتا])|ى(?=\u0670[هن])/g, 'ا').replace(/[ـً-ٰٟۖ-ۭ࣓-ࣿ]/g, '')
     .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[ﷲ]/g, 'الله');
 };
 /* what a search box compares: Arabic without its marks, and the words the screen shows in another language, with no capitals or accents */

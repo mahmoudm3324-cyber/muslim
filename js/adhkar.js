@@ -165,12 +165,23 @@ function openCategory(cat, ctx){
   if(M.cfg.keepAwake && M.keepAwake){ M.keepAwake(true); }
   if(M.cfg.showNextBar){ const nb = h('div.chip.on', {style:'width:100%;justify-content:center;margin-bottom:8px'}); const tk = ()=>{ try{ const i = M.nextPrayer(); nb.textContent = (i.next.k === 'sunrise' ? 'الشروق' : 'صلاة '+M.prayerLabel(i.next.k))+' بعد '+M.n(M.fmtDur(i.next.t - new Date())); }catch(e){} }; tk(); const un = M.every(()=>{ if(!nb.isConnected){ un(); return; } tk(); }); body.append(nb); }
   const list = h('div.dh-list'); const head = h('div.card.pad.dh-head'); body.append(head, list);
-  /* counting by voice (Settings → counter): each phrase counts on the first unfinished dhikr */
-  if(M.cfg.voiceCount && M.voiceBar){
-    const vb = M.voiceBar(()=>{ const c = list.querySelector('.dhikr:not(.done)'); if(!c){ M.toast('أتممت الأذكار'); vb.stop(); return; } c.click(); const n = list.querySelector('.dhikr:not(.done)'); if(n && n !== c) setTimeout(()=>n.scrollIntoView({block:'center', behavior:'smooth'}), 250); else c.scrollIntoView({block:'nearest', behavior:'smooth'}); }, {phrase:()=>{ const c = list.querySelector('.dhikr:not(.done) .dh-text'); return c ? c.textContent : ''; }});
-    vb.classList.add('vc-sticky'); body.insertBefore(vb, head);   // it stops the microphone by itself when the page closes
+  /* counting by voice: the page's own dhikr are followed word by word; the one said to its end is marked, whichever it is */
+  let reading = null;
+  if(M.cfg.voiceCount !== false && M.voiceBar){
+    const open = ()=>[...list.querySelectorAll('.dhikr:not(.done)')];
+    const vb = M.voiceBar(id=>{
+      const c = (id && list.querySelector('.dhikr[data-id="'+CSS.escape(id)+'"]')) || open()[0]; if(!c){ M.toast('أتممت الأذكار'); vb.stop(); return; }
+      c.click(); c.classList.add('heard'); setTimeout(()=>c.classList.remove('heard'), 1800);
+      if(!c.classList.contains('done')) return;
+      const n = open()[0]; if(!n){ vb.stop(); return; }
+      // the page follows only the one who is not reading somewhere else
+      if(!reading || Date.now() - reading > 4000) setTimeout(()=>n.scrollIntoView({block:'center', behavior:'smooth'}), 250);
+    }, {phrase:()=>{ const c = open()[0]; return c ? c.querySelector('.dh-text').textContent : ''; },
+      targets:()=>open().slice(0, 12).map(c=>({id:c.dataset.id, text:c.querySelector('.dh-text').textContent}))});
+    vb.classList.add('vc-sticky'); body.insertBefore(vb, list);   // it stops the microphone by itself when the page closes
+    ['touchmove', 'wheel'].forEach(k=>body.addEventListener(k, ()=>{ reading = Date.now(); }, {passive:true}));
   }
-  draw().then(()=>{ if(M.cfg.adhResume){ const f = list.querySelector('.dhikr:not(.done)'); if(f) setTimeout(()=>f.scrollIntoView({block:'center'}), 100); } });
+  draw().then(()=>{ const vb = body.querySelector('.vc-bar'); if(vb) vb.refresh(); if(M.cfg.adhResume){ const f = list.querySelector('.dhikr:not(.done)'); if(f) setTimeout(()=>f.scrollIntoView({block:'center'}), 100); } });
   async function draw(){
     list.innerHTML = ''; head.innerHTML = '';
     const items = itemsFor(cat, ctx), P = prog(), tk = M.dkey(); const day = P[tk] = P[tk] || {};
@@ -191,13 +202,16 @@ function openCategory(cat, ctx){
     head.append(hdr, tools);
     list.style.setProperty('--dhfs', +M.cfg.dhSize || 1);
     const favSet = favs();
+    const tally = ()=>{ const d = doneN(); hdr.querySelector('.dh-hs').textContent = 'تم '+M.n(d)+' من '+M.n(items.length); ring.set(d / items.length); const rt = ring.querySelector('.rt'); if(rt) rt.textContent = M.n(d)+'/'+M.n(items.length); return d; };
     let idx = 0;
     for(const it of items){
       idx++;
       const txt = await textOf(it, it.v);
       const k = key(it); const left = ()=>Math.max(0, it.n - (day[k] || 0));
       const countBtn = h('button.dh-count'+(M.cfg.cntGreen ? '.green' : ''), {'aria-label':'عدّ', style:M.cfg.cntSize && M.cfg.cntSize !== 1 ? 'transform:scale('+M.cfg.cntSize+')' : ''});
-      const card = h('article.card.dhikr'+(left() === 0 ? '.done' : ''),
+      // back to the start for this dhikr alone, beside its counter as on the iPhone
+      const again = h('button.icon-btn.dh-again', {'aria-label':'تصفير العدّاد', title:'تصفير العدّاد', onclick:e=>{ e.stopPropagation(); delete day[k]; saveProg(P); M.haptic(8); paint(); tally(); }}, M.ic('refresh'));
+      const card = h('article.card.dhikr'+(left() === 0 ? '.done' : ''), {'data-id':it.id},
         h('div.dh-top', h('span.dh-no.num', M.n(idx)), it.title ? h('div.dh-title.title-font', it.title) : h('div.grow'), it.n > 1 ? h('span.dh-rep', '× '+M.n(it.n)) : null),
         h('div.dh-text.qfont', txt),
         h('div.dh-meta', h('span.badge.gold', it.src), it.g ? h('span.badge.ok', it.g) : null),
@@ -206,15 +220,15 @@ function openCategory(cat, ctx){
           h('button.icon-btn', {'aria-label':'مفضلة', onclick:e=>{ e.stopPropagation(); const f = favs(); f.has(it.id) ? f.delete(it.id) : f.add(it.id); saveFavs(f); e.currentTarget.classList.toggle('on', f.has(it.id)); M.haptic(8); }}, M.ic('heart')),
           h('button.icon-btn', {'aria-label':'نسخ', onclick:e=>{ e.stopPropagation(); M.copy(txt.trim()+'\n['+it.src+']'); }}, M.ic('copy')),
           h('button.icon-btn', {'aria-label':'مشاركة', onclick:e=>{ e.stopPropagation(); M.share(txt.trim()+'\n['+it.src+']'); }}, M.ic('share')),
-          h('span.grow'), countBtn));
+          h('span.grow'), again, countBtn));
       if(favSet.has(it.id)) card.querySelector('[aria-label="مفضلة"]').classList.add('on');
-      const paint = ()=>{ const l = left(), f = it.n ? 1 - l / it.n : 1; countBtn.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" class="dc-t"/><circle cx="24" cy="24" r="21" class="dc-f" style="stroke-dashoffset:'+(132 * (1 - f)).toFixed(1)+'"/></svg>' + (l === 0 ? M.icon('check') : M.countsUp() ? '<b class="num">'+M.n(it.n - l)+'</b><small class="num dc-of">'+M.n(it.n)+'</small>' : '<b class="num">'+M.n(l)+'</b>'); card.classList.toggle('done', l === 0); countBtn.style.visibility = M.cfg.cntOnlyNeeded && it.n <= 1 && l > 0 ? 'hidden' : ''; };
+      const paint = ()=>{ const l = left(), f = it.n ? 1 - l / it.n : 1; countBtn.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" class="dc-t"/><circle cx="24" cy="24" r="21" class="dc-f" style="stroke-dashoffset:'+(132 * (1 - f)).toFixed(1)+'"/></svg>' + (l === 0 ? M.icon('check') : M.countsUp() ? '<b class="num">'+M.n(it.n - l)+'</b><small class="num dc-of">'+M.n(it.n)+'</small>' : '<b class="num">'+M.n(l)+'</b>'); card.classList.toggle('done', l === 0); again.hidden = l >= it.n; countBtn.style.visibility = M.cfg.cntOnlyNeeded && it.n <= 1 && l > 0 ? 'hidden' : ''; };
       paint(); painters.push(paint);
       card.addEventListener('click', ()=>{
         if(left() === 0) return;
         day[k] = (day[k] || 0) + 1; saveProg(P); if(left() === 0){ if(M.cfg.cntVibEnd !== false) M.haptic(30); } else if(M.cfg.cntVib !== false) M.haptic(10); if(M.cfg.cntSound) M.beep(880, .04, .08); paint();
         card.classList.remove('bump'); void card.offsetWidth; card.classList.add('bump');
-        const d = doneN(); hdr.querySelector('.dh-hs').textContent = 'تم '+M.n(d)+' من '+M.n(items.length); ring.set(d / items.length); const rt = ring.querySelector('.rt'); if(rt) rt.textContent = M.n(d)+'/'+M.n(items.length);
+        const d = tally();
         if(left() === 0){ M.beep(740, .08, .12); }
         if(d === items.length){
           const id = trkId(); if(id && M.T){ M.T.check(M.dkey(), id, true); }

@@ -81,18 +81,13 @@ function paint(at){
   const now = at instanceof Date ? at : new Date(), {ph, T, x} = phaseOf(now), c = SKY[ph][dark ? 'd' : 'l'];
   const de = document.documentElement.style; de.setProperty('--sky1', c[0]); de.setProperty('--sky2', c[1]); de.setProperty('--sky3', c[2]);   // on the page: the header halo uses them too
   root.dataset.ph = ph; root.dataset.dark = dark ? '1' : '';
-  // the sun: from sunrise to maghrib
-  const sp = (x - T.sunrise) / (T.maghrib - T.sunrise), sunUp = sp > -.04 && sp < 1.04;
-  const a = arc(sp); sun.style.left = a.x + '%'; sun.style.top = a.y + '%'; sun.style.opacity = sunUp ? '1' : '0';
-  sun.classList.toggle('low', sp < .14 || sp > .86);
-  // the moon: from maghrib to the next fajr, drawn in tonight's phase
-  let mp; const day = 24 * H;
-  if(x >= T.maghrib) mp = (x - T.maghrib) / (T.fajr + day - T.maghrib); else if(x < T.fajr) mp = (x - (T.maghrib - day)) / (T.fajr - (T.maghrib - day)); else mp = -1;
-  const moonUp = mp >= 0 && mp <= 1;
-  if(moonUp){ const m = arc(mp); moon.style.left = m.x + '%'; moon.style.top = m.y + '%';
-    const age = M.moonAge ? M.moonAge(now) : 14, key = Math.round(age * 60) + (dark ? 'd' : 'l');
-    if(moon.dataset.k !== key && M.moonSVG){ moon.innerHTML = M.moonSVG(age, 46); moon.dataset.k = key; } }
-  moon.style.opacity = moonUp ? '1' : '0';
+  // the sun and the moon where they really are for the place: rising on one side, setting on the other, as high as they stand now
+  const l = (M.location && M.location()) || {lat:30.0444, lng:31.2357}, S = M.sunPos(+now, l.lat, l.lng), N = M.moonPos(+now, l.lat, l.lng), age = M.moonAge(now);
+  const put = (el, p)=>{ el.style.left = (50 + 40 * M.skyX(p[0], p[1], l.lat)) + '%'; el.style.top = (32 - 24 * Math.max(0, Math.sin(p[0]))) + '%'; };
+  put(sun, S); sun.style.opacity = S[0] > -.03 ? '1' : '0'; sun.style.setProperty('--f', Math.max(0, Math.min(5, Math.round(S[0] / .09))));
+  const moonUp = N[0] > -.01; put(moon, N);
+  const f = M.moonFrame(age); moon.style.setProperty('--mx', (f % 10) / 9 * 100 + '%'); moon.style.setProperty('--my', Math.floor(f / 10) / 5 * 100 + '%'); moon.style.setProperty('--turn', M.moonTilt(age, S, N, l.lat).toFixed(3) + 'rad');
+  moon.style.opacity = moonUp ? (S[0] > 0 ? '.6' : '1') : '0';
   stars.style.opacity = ph === 'night' ? '1' : ph === 'dusk' || ph === 'dawn' ? '.45' : '0';
   root.title = PHASE_AR[ph];
   M.skyNow = at instanceof Date ? at : null;

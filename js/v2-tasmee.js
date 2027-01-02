@@ -127,7 +127,7 @@ function open(init){
     drawHero(); paint(); drawDock();
   }
   const gMark = g=>{ const ms = marks.slice(g.from, g.from + g.n); if(ms.every(m=>m === 1)) return 1; if(ms.some(m=>m === 2)) return 2; if(ms.every(m=>m === 1 || m === 3) && ms.includes(3)) return 3; return ms.some(m=>m) ? 4 : 0; };
-  const BASMALA = 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ';
+  const BASMALA = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
   function paint(){
     const old = paper.querySelector('.ts3-scroll'), top = old ? old.scrollTop : 0;
     const box = h('div.ts3-text.qfont.mode-'+st.mode), cur = !ended && toks[base] ? toks[base].g : -1;

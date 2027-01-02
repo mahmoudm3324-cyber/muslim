@@ -47,7 +47,7 @@ function build(b, view){
   /* ---------------- hero (now playing) ---------------- */
   const rec = ()=>M.cfg.reciter;
   const cur = ()=>{ if(P.s) return {s:P.s, a:P.ayah}; const l = M.store.get('lastAudio'); return l && l.s ? {s:l.s, a:l.a || 1} : null; };
-  let seek, tCur, tTot, ayEl, nameEl, subEl, playBtn, loopBtn, spdBtn, timerBtn, artEl;
+  let seek, tCur, tTot, ayEl, nameEl, subEl, playBtn, loopBtn, spdBtn, timerBtn, stEl;
   function stepSurah(d){
     const list = P.queue || M.Q.surahs.map(s=>s.id), c = cur(); if(!c) return;
     const i = list.indexOf(c.s), nx = list[i + d];
@@ -69,18 +69,18 @@ function build(b, view){
   function paintHero(){
     const c = cur(), sd = c ? M.Q.surahs[c.s - 1] : null;
     nameEl.textContent = sd ? sd.ar : (M.tr ? M.tr('اختر سورة') : 'اختر سورة'); nameEl.classList.toggle('qp-none', !sd);
-    artEl.classList.toggle('on', !!P.playing); hero.dataset.playing = P.playing ? '1' : '0';
+    stEl.textContent = P.playing ? 'يُتلى الآن' : sd ? 'متوقف' : 'مشغّل القرآن'; hero.dataset.playing = P.playing ? '1' : '0';
     subEl.textContent = sd ? (sd.mk ? 'مكية' : 'مدنية')+' • '+M.cnt(sd.n, 'آية')+' • '+recName(rec()) : (native() ? 'من التلاوات المحمّلة على جهازك' : 'تُبَثّ التلاوة عبر الإنترنت');
     playBtn.replaceChildren(M.ic(P.playing ? 'pause' : 'play')); playBtn.classList.remove('pop'); void playBtn.offsetWidth; playBtn.classList.add('pop');
     playBtn.setAttribute('aria-label', P.playing ? 'إيقاف مؤقت' : 'تشغيل');
     if(sd){
       seek.max = sd.n; seek.value = c.a; seek.disabled = false;
       tCur.textContent = 'آية '+M.n(c.a); tTot.textContent = M.n(sd.n);
-      artEl.querySelector('.qp-pv').setAttribute('stroke-dasharray', (c.a / sd.n * 100).toFixed(1)+' 100');
       const nt = showText ? M.ayahText(c.s, c.a) : '';
+      ayEl.classList.toggle('long', nt.length > 170);
       if(ayEl.textContent !== nt){ ayEl.textContent = nt; ayEl.classList.remove('swap'); void ayEl.offsetWidth; ayEl.classList.add('swap'); }
       seek.style.setProperty('--pct', (sd.n > 1 ? (c.a - 1) / (sd.n - 1) * 100 : 100).toFixed(1)+'%');
-    } else { seek.disabled = true; seek.value = 0; artEl.querySelector('.qp-pv').setAttribute('stroke-dasharray', '0 100'); tCur.textContent = ''; tTot.textContent = ''; ayEl.textContent = ''; }
+    } else { seek.disabled = true; seek.value = 0; tCur.textContent = ''; tTot.textContent = ''; ayEl.textContent = ''; }
     ayEl.classList.toggle('hide', !showText || !sd);
     const sp = M.cfg.speed || 1; spdBtn.querySelector('.qp-sp').textContent = '×'+M.n(sp); spdBtn.classList.toggle('on', sp !== 1);
     loopBtn.querySelector('span').textContent = ['تكرار', 'الآية', 'السورة', 'القائمة'][loopMode]; loopBtn.setAttribute('aria-label', LOOPS[loopMode][1]); loopBtn.classList.toggle('on', loopMode > 0);
@@ -111,11 +111,10 @@ function build(b, view){
     sh = M.sheet({title:'مؤقت النوم والإيقاف التلقائي', content:body});
   }
   function reciterSheet(){
-    const body = h('div.list'); let sh;
+    const body = h('div.list.recs'); let sh;
     M.RECITERS.forEach(([id, name])=>{
       const n = Object.keys(dlMap()[id] || {}).length;
-      body.append(h('button.item'+(id === rec() ? '.on' : ''), {onclick:()=>{ M.save('reciter', id); sh.close(); const c = P.s ? {s:P.s, a:P.ayah} : null; if(c && P.playing) P.play(c.s, c.a, {keepRange:true}); drawLib(); paintHero(); }},
-        h('div.grow', h('div.t', name), n ? h('div.s', 'محمّل: '+M.cnt(n, 'سورة')) : null), id === rec() ? M.ic('check') : null));
+      body.append(M.reciterRow(id, name, id === rec(), ()=>{ M.save('reciter', id); sh.close(); const c = P.s ? {s:P.s, a:P.ayah} : null; if(c && P.playing) P.play(c.s, c.a, {keepRange:true}); drawLib(); paintHero(); }, n ? 'محمّل: '+M.cnt(n, 'سورة') : ''));
     });
     sh = M.sheet({title:'القارئ', content:body});
   }
@@ -126,9 +125,7 @@ function build(b, view){
   const nextA = h('button.icon-btn.qp-md', {'aria-label':'الآية التالية', onclick:()=>stepAyah(1)}, M.ic('fwd'));
   playBtn = h('button.qp-play', {onclick:togglePlay}, M.ic('play'));
   nameEl = h('div.qp-name.qfont'); subEl = h('div.qp-sub.small');
-  const NS = 'http://www.w3.org/2000/svg'; const ring = document.createElementNS(NS, 'svg'); ring.setAttribute('viewBox', '0 0 100 100'); ring.setAttribute('class', 'qp-prog');
-  ring.innerHTML = '<circle cx="50" cy="50" r="47" class="qp-pt"/><circle cx="50" cy="50" r="47" class="qp-pv" pathLength="100" stroke-dasharray="0 100"/>';
-  artEl = h('div.qp-art', h('div.qp-glow'), ring, h('div.qp-in', h('div.qp-sn', 'سورة'), nameEl, h('div.qp-eq', h('i'), h('i'), h('i'), h('i'), h('i'))));
+  stEl = h('span.qp-state');
   ayEl = h('div.qp-ayah.qfont');
   seek = h('input.qp-seek', {type:'range', min:1, max:7, step:1, value:1, 'aria-label':'الانتقال إلى آية', oninput:()=>{ tCur.textContent = 'آية '+M.n(+seek.value); seek.style.setProperty('--pct', ((+seek.value - 1) / Math.max(1, +seek.max - 1) * 100)+'%'); }, onchange:()=>{ const c = cur(); if(c) P.play(c.s, +seek.value, {keepRange:true}); }});
   tCur = h('span.small.muted'); tTot = h('span.small.muted');
@@ -139,9 +136,8 @@ function build(b, view){
   const mushBtn = tbtn('pages', 'المصحف', ()=>{ const c = cur(); if(c) M.openReader({sura:c.s, ayah:c.a, select:true}); });
   const txtBtn = tbtn('text', 'النص', ()=>{ showText = !showText; txtBtn.classList.toggle('on', showText); paintHero(); });
   txtBtn.classList.toggle('on', showText);
-  hero.append(artEl, subEl,
-    ayEl,
-    h('div.qp-seekrow', tCur, seek, tTot),
+  // the verse being recited is the picture of this player: the surah over it, its place under it
+  hero.append(h('div.qp-stage', stEl, nameEl, subEl, ayEl, h('div.qp-seekrow', tCur, seek, tTot)),
     h('div.qp-ctrl', prevS, prevA, playBtn, nextA, nextS),
     h('div.qp-tools', recBtn, spdBtn, loopBtn, timerBtn, txtBtn, mushBtn));
 

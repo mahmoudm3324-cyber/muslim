@@ -210,7 +210,7 @@ M.openReader = async function(opts){
         para = null;
         inner.append(h('div.ml.qh.nk-h', {dataset:{s}, style:'height:' + bh.toFixed(1) + 'px;--nh:' + bh.toFixed(1) + 'px'}, h('div.qbn',
           h('span.nk-name', {style:'left:' + ((cx - sw * .45) * 100).toFixed(2) + '%;width:' + (sw * 90).toFixed(2) + '%'}, h('b', 'سورة ' + M.sname(s))))));
-        if(s !== 1 && s !== 9) inner.append(h('div.nk-b', 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ'));
+        if(s !== 1 && s !== 9) inner.append(h('div.nk-b', 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ'));
       }
       if(!para){ para = h('p.nk-t'); inner.append(para); } else para.append(' ');
       const k = KEY(s, a), g = medals[k];

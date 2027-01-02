@@ -4,19 +4,22 @@
 const M = window.M, h = M.h;
 
 /* ---- reciters ---- */
-const COLORS = ['#0f8a6d', '#c0873a', '#3b6fb6', '#8e4fa8', '#b5473f', '#2f7f8a', '#6b7f2f', '#a05a2c'];
+/* one reciter in every list that offers them: the name, the way of reading under it, and a clear mark on the chosen one */
+M.reciterRow = function(id, name, on, fn, note){
+  const m = /^(.*?)\s*\((.+)\)$/.exec(name);
+  return h('button.item.rec' + (on ? '.on' : ''), {onclick:fn, 'aria-pressed':String(!!on)}, h('span.rec-i', M.ic('mic')),
+    h('div.grow', h('div.t', m ? m[1] : name), m || note ? h('div.s', [m && m[2], note].filter(Boolean).join(' • ')) : null), h('span.rec-c', on ? M.ic('check') : null));
+};
 M.openReciters = function(done){
   const view = M.openView({id:'reciters', title:'تغيير القارئ', build:b=>{
     const q = h('input.field', {placeholder:'ابحث عن قارئ…', type:'search', oninput:()=>draw()});
-    const l = h('div.list.card'); b.append(q, l);
+    const l = h('div.list.recs'); b.append(q, l);
     function draw(){
       l.innerHTML = ''; const nq = M.normAr(q.value.trim());
-      M.RECITERS.forEach(([id, n], i)=>{
+      M.RECITERS.forEach(([id, n])=>{
         if(nq && !M.normAr(n).includes(nq)) return;
         const on = M.cfg.reciter === id;
-        const initials = n.replace(/^(الشيخ|محمد|محمود|عبد|أحمد|ال)\s*/, '').trim().slice(0, 1) || n.slice(0, 1);
-        l.append(h('button.item.reciter'+(on ? '.on' : ''), {onclick:()=>{ M.save('reciter', id); M.toast('القارئ: '+n); draw(); done && done(); }},
-          h('span.nf-radio'), h('div.grow.t', n), h('span.avatar', {style:'background:'+COLORS[i % COLORS.length]}, initials)));
+        l.append(M.reciterRow(id, n, on, ()=>{ M.save('reciter', id); M.toast('القارئ: '+n); draw(); done && done(); }));
       });
     }
     draw();
@@ -38,9 +41,9 @@ M.goToPageSheet = function(){
 const KEY = 'khatmas';
 const list = ()=>M.store.get(KEY, []);
 const save = a=>M.store.set(KEY, a);
-function pagesReadSince(iso){
+function pagesReadSince(iso, before){
   const set = new Set(), pr = M.QD.pagesRead || {};
-  Object.keys(pr).forEach(d=>{ if(d >= iso) (pr[d] || []).forEach(p=>set.add(p)); });
+  Object.keys(pr).forEach(d=>{ if(d >= iso && (!before || d < before)) (pr[d] || []).forEach(p=>set.add(p)); });
   return set.size;
 }
 M.openKhatma = function(){
@@ -57,8 +60,9 @@ M.openKhatma = function(){
       }
       active.forEach(k=>{
         const n = Math.min(604, pagesReadSince(k.start)), pct = n / 604;
-        const daysPassed = Math.max(1, Math.round((Date.now() - new Date(k.start).getTime()) / 864e5) + 1);
-        const left = Math.max(1, k.days - daysPassed + 1), perDay = Math.ceil((604 - n) / left), todayRead = ((M.QD.pagesRead || {})[M.dkey()] || []).length;
+        const daysPassed = Math.max(1, Math.round((new Date(M.dkey()) - new Date(k.start)) / 864e5) + 1);
+        // today's share is worked out from the days before it: counted with today's pages in, it shrank as they were read
+        const left = Math.max(1, k.days - daysPassed + 1), todayRead = n - Math.min(604, pagesReadSince(k.start, M.dkey())), perDay = Math.ceil((604 - n + todayRead) / left);
         box.append(M.hero({icon:'s:khatma', kicker:'بدأت '+k.start+' • الهدف '+M.cnt(k.days, 'يوم', false, 'يومًا'), title:k.name || 'ختمتي', sub:'قرأت '+M.n(n)+' من ٦٠٤ صفحة', side:M.ring(pct, 76, 7, M.n(Math.round(pct * 100))+'٪'),
           stats:[[M.n(perDay), 'ورد اليوم (صفحات)'], [M.n(Math.min(todayRead, perDay))+'/'+M.n(perDay), 'قرأت اليوم'], [M.n(left), 'يوم متبقٍّ']],
           foot:h('div.kh-acts', h('button.btn.kh-go', {onclick:()=>{ const l = M.QD.last; M.openReader({page:l.page, sura:l.sura, ayah:l.ayah}); }}, M.ic('quran'), 'تابع القراءة'),

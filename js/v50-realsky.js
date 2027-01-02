@@ -82,29 +82,10 @@ void main(){
   gl_FragColor = vec4(col, 1.0);
 }`;
 
-/* ---- where the sun and the moon are (Astro.kt) ---- */
-const D2R = Math.PI / 180;
-const days = ms=>ms / 864e5 + 2440587.5 - 2451545.0;
-function horizontal(ra, dec, d, lat, lng){
-  const gmst = (18.697374558 + 24.06570982441908 * d) % 24, H = (gmst * 15 + lng) * D2R - ra, la = lat * D2R;
-  const el = Math.asin(Math.sin(la) * Math.sin(dec) + Math.cos(la) * Math.cos(dec) * Math.cos(H));
-  const az = Math.atan2(-Math.sin(H), Math.tan(dec) * Math.cos(la) - Math.sin(la) * Math.cos(H));
-  return [el, (az + 2 * Math.PI) % (2 * Math.PI)];
-}
-function eq(lon, lat, d){
-  const e = (23.439 - 0.00000036 * d) * D2R;
-  return [Math.atan2(Math.sin(lon) * Math.cos(e) - Math.tan(lat) * Math.sin(e), Math.cos(lon)), Math.asin(Math.sin(lat) * Math.cos(e) + Math.cos(lat) * Math.sin(e) * Math.sin(lon))];
-}
-function sunAt(ms, lat, lng){
-  const d = days(ms), g = (357.529 + 0.98560028 * d) * D2R, q = 280.459 + 0.98564736 * d;
-  const [ra, dec] = eq((q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * D2R, 0, d);
-  return horizontal(ra, dec, d, lat, lng);
-}
-function moonAt(ms, lat, lng){
-  const d = days(ms), L = (218.316 + 13.176396 * d) * D2R, Mo = (134.963 + 13.064993 * d) * D2R, F = (93.272 + 13.229350 * d) * D2R;
-  const [ra, dec] = eq(L + 6.289 * D2R * Math.sin(Mo), 5.128 * D2R * Math.sin(F), d);
-  return horizontal(ra, dec, d, lat, lng);
-}
+/* ---- where the sun and the moon are: moon.js ---- */
+const sunAt = M.sunPos, moonAt = M.moonPos;
+const pic = src=>{ const i = new Image(); i.decoding = 'async'; i.src = src; return i; };
+let MOON = null, SUN = null;
 const wrap = a=>{ let x = a % (2 * Math.PI); if(x > Math.PI) x -= 2 * Math.PI; if(x < -Math.PI) x += 2 * Math.PI; return x; };
 /* a small repeatable random: the same stars every time */
 function rnd(seed){ let s = seed >>> 0; return ()=>{ s = (s + 0x6D2B79F5) >>> 0; let x = s; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
@@ -133,7 +114,8 @@ M.realSky = function(root){
     ['res', 'sunEl', 'sunAz', 'tilt', 't', 'cloud', 'night'].forEach(k=>U[k] = gl.getUniformLocation(prog, k));
   }
   try{ setup(); }catch(e){ return null; }
-  let lost = false;
+  let lost = false; const TOP = 1.06;   // a sun overhead stays on the picture
+  if(!MOON){ MOON = pic('img/moon-ph.webp'); SUN = pic('img/sun-el.webp'); } MOON.addEventListener('load', ()=>draw()); SUN.addEventListener('load', ()=>draw());
   gc.addEventListener('webglcontextlost', e=>{ e.preventDefault(); lost = true; });
   gc.addEventListener('webglcontextrestored', ()=>{ try{ setup(); lost = false; draw(); }catch(e){} });
   root.prepend(gc, oc, veil);
@@ -142,8 +124,10 @@ M.realSky = function(root){
   const calm = ()=>resting || window.M.cfg.bgMove === false || document.documentElement.dataset.fx === 'low' || (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);
   function where(){
     const l = (M.location && M.location()) || {lat:30.0444, lng:31.2357}, ms = +(at || new Date());
-    const [se, sa] = sunAt(ms, l.lat, l.lng), [me, ma] = moonAt(ms, l.lat, l.lng), view = (se > -0.2 || me < 0.05) ? sa : ma;
-    sky = {sEl:se, sAz:wrap(sa - view), mEl:me, mAz:wrap(ma - view), view, night:Math.max(0, Math.min(1, (0.05 - se) / 0.23)), age:M.moonAge ? M.moonAge(new Date(ms)) : .5};
+    const sun = sunAt(ms, l.lat, l.lng), moon = moonAt(ms, l.lat, l.lng), se = sun[0], age = M.moonAge(ms);
+    // the picture looks at the sun's path: both bodies rise on one side, pass over the middle and set on the other, each at its real height
+    const lst = ((18.697374558 + 24.06570982441908 * (ms / 864e5 + 2440587.5 - 2451545)) % 24) / 24 * 2 * Math.PI;
+    sky = {sEl:se, sX:M.skyX(se, sun[1], l.lat) * .43, mEl:moon[0], mX:M.skyX(moon[0], moon[1], l.lat) * .43, view:lst, age, turn:M.moonTilt(age, sun, moon, l.lat), night:Math.max(0, Math.min(1, (0.05 - se) / 0.23))};
     // the words keep their colour: a veil of the theme's own tone, stronger where the real sky is farthest from it
     const dark = root.dataset.dark === '1', n = sky.night;
     veil.style.background = dark ? 'linear-gradient(180deg,rgba(4,10,24,' + (0.48 - 0.40 * n) + '),rgba(4,10,24,' + (0.62 - 0.40 * n) + '))'
@@ -162,7 +146,7 @@ M.realSky = function(root){
     const d = size();
     if(!lost){
       gl.viewport(0, 0, gc.width, gc.height);
-      gl.uniform2f(U.res, gc.width, gc.height); gl.uniform1f(U.sunEl, sky.sEl); gl.uniform1f(U.sunAz, sky.sAz); gl.uniform2f(U.tilt, tilt.x, tilt.y);
+      gl.uniform2f(U.res, gc.width, gc.height); gl.uniform1f(U.sunEl, Math.min(sky.sEl, TOP)); gl.uniform1f(U.sunAz, sky.sX * 1.05 * gc.width / gc.height); gl.uniform2f(U.tilt, tilt.x, tilt.y);
       gl.uniform1f(U.t, time); gl.uniform1f(U.cloud, .66); gl.uniform1f(U.night, sky.night);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
@@ -173,24 +157,21 @@ M.realSky = function(root){
     ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, W, H);
     const screen = (el, az)=>{ const v = 1 - (el - tilt.y * .10 + .025) / 1.225, u = (az - tilt.x * .22) / (1.05 * aspect) + .5; return (u < -.1 || u > 1.1 || v < -.1 || v > 1.1) ? null : [u * W, v * H]; };
     const dot = (x, y, r, fill)=>{ ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fillStyle = fill; ctx.fill(); };
-    const glow = (x, y, r, inner, outer)=>{ if(!(Number.isFinite(x) && Number.isFinite(y) && r > 0 && Number.isFinite(r))) return; const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, inner); g.addColorStop(1, outer); dot(x, y, r, g); };
     if(n > .05) STARS.forEach(s=>{
       const p = screen(s.el, wrap(s.az - sky.view + time * .0035)); if(!p) return;
       const a = n * Math.max(0, Math.min(1, s.el / .25)) * (.35 + .65 * s.mag) * .85;
       dot(p[0], p[1], .6 + s.mag * 1.1, 'rgba(255,255,255,' + Math.max(0, Math.min(1, a)) + ')');
     });
-    if(sky.sEl > -.03){ const p = screen(sky.sEl, sky.sAz); if(p){ glow(p[0], p[1], 99, 'rgba(255,245,217,.55)', 'rgba(255,230,178,0)'); dot(p[0], p[1], 11, '#fffaea'); } }
-    if(sky.mEl > -.02){
-      const p = screen(sky.mEl, sky.mAz);
-      if(p){
-        const r = 13, x = p[0], y = p[1], lit = (1 - Math.cos(sky.age * 2 * Math.PI)) / 2, e = r * Math.abs(1 - 2 * lit), side = sky.sAz < sky.mAz ? -1 : 1;
-        glow(x, y, r * 5, 'rgba(217,224,255,' + .18 * Math.max(n, .25) + ')', 'rgba(217,224,255,0)');
-        dot(x, y, r, 'rgba(140,148,166,' + (.22 + .3 * n) + ')');
-        // the lit part: the limb on the sun's side, closed by the terminator (an ellipse as wide as the phase)
-        ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, Math.PI / 2, side < 0);
-        ctx.ellipse(x, y, e, r, 0, Math.PI / 2, -Math.PI / 2, (lit < .5) === (side > 0));
-        ctx.closePath(); ctx.fillStyle = 'rgba(245,242,230,' + (.55 + .45 * n) + ')'; ctx.fill();
-      }
+    const at2 = (el, x)=>[(.5 + x) * W, (1 - (Math.min(el, TOP) + .025) / 1.225) * H], ready = i=>i && i.complete && i.naturalWidth;
+    if(sky.sEl > -.05 && ready(SUN)){
+      // six suns, from the deep orange one on the horizon to the white one overhead
+      const p = at2(sky.sEl, sky.sX), f = Math.max(0, Math.min(5, Math.round(sky.sEl / .09))), s = 128;
+      ctx.globalAlpha = Math.max(0, Math.min(1, (sky.sEl + .05) / .05)); ctx.drawImage(SUN, f * 256, 0, 256, 256, p[0] - s / 2, p[1] - s / 2, s, s); ctx.globalAlpha = 1;
+    }
+    if(sky.mEl > -.02 && ready(MOON)){
+      const p = at2(sky.mEl, sky.mX), f = M.moonFrame(sky.age), s = 40;
+      ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(sky.turn); ctx.globalAlpha = .5 + .5 * n;   // pale by day, clear at night
+      ctx.drawImage(MOON, (f % 10) * 112, Math.floor(f / 10) * 112, 112, 112, -s / 2, -s / 2, s, s); ctx.restore();
     }
   }
   /* ten pictures a second (the clouds drift slowly); between them the page is not woken at all */

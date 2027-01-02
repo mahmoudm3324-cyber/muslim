@@ -946,14 +946,23 @@ M.khatmaExtra = function(redraw){
 M.khatmaStats = khatmaStats;
 /* in the adhkar screen: the adhkar pop-ups */
 if(!IS_PAGE && M.screens && M.screens.adhkar && !M.screens.adhkar.__pop){
-  const ob = M.screens.adhkar.build;
+  const ob = M.screens.adhkar.build; let adxOpen = false;
   M.screens.adhkar.build = function(el){
     const r = ob.apply(this, arguments);
     try{
-      const z = zcfg(), on = [z.morning && 'الصباح', z.evening && 'المساء', z.after && 'بعد الصلاة', z.between && 'بين الصلوات'].filter(Boolean);
-      const card = h('button.card.pad.pops-adh', {onclick:()=>M.openPopups('dhikr')},
-        h('span.pops-ic', M.ic('s:beads')), h('div.grow', h('div.bold.title-font', 'الأذكار المنبثقة'), h('div.small.muted', on.length ? 'تظهر في وقتها: '+on.join('، ') : (z.on ? 'ذكر قصير عند الفتح' : 'تظهر لك الأذكار في مواعيدها — اضغط للتفعيل'))), M.ic('fwd'));
-      const promo = el.querySelector('.tasbih-promo'); if(promo) promo.after(card); else el.append(card);
+      /* one card, closed until it is pressed; then what pops up is switched here, inside the same card */
+      const row = (t, s, v, set)=>h('div.item.static', h('div.grow', h('div.t', t), h('div.s', s)), M.switchEl(!!v, set));
+      const body = h('div.adx-body'), sub = h('div.small.muted'), chev = h('span.adx-chev');
+      const fill = ()=>{ const z = zcfg(), w = wcfg(); body.replaceChildren(h('div.list',
+          row('أذكار الصباح', 'بعد الفجر', z.morning, v=>zset({morning:v})), row('أذكار المساء', 'بعد العصر', z.evening, v=>zset({evening:v})),
+          row('أذكار بعد الصلاة', 'بعد كل صلاة', z.after, v=>zset({after:v})), row('ذكر بين الصلوات', 'في منتصف ما بينها', z.between, v=>zset({between:v})),
+          row('ذكر قصير', NATIVE() ? 'عند فتح قفل الهاتف' : 'عند فتح التطبيق', z.on, v=>zset({on:v})), row('ورد الختمة المنبثق', 'آيات وردك من موضعك', w.on, v=>wset({on:v}))),
+        h('div.row-flex.gap-s.adx-btns', h('button.btn.tonal.sm', {onclick:()=>M.openPopups('dhikr')}, M.ic('settings'), 'المواعيد والشكل'), h('button.btn.tonal.sm', {onclick:()=>showWird()}, M.ic('quran'), 'وردي الآن'))); };
+      const paint = ()=>{ const z = zcfg(), on = [z.morning && 'الصباح', z.evening && 'المساء', z.after && 'بعد الصلاة', z.between && 'بين الصلوات'].filter(Boolean);
+        body.hidden = !adxOpen; if(adxOpen && !body.firstChild) fill(); head.setAttribute('aria-expanded', String(adxOpen)); chev.replaceChildren(M.ic(adxOpen ? 'chevUp' : 'chevDown'));
+        sub.textContent = on.length ? 'تظهر في وقتها: '+on.join('، ') : z.on ? 'ذكر قصير عند الفتح' : 'اضغط لاختيار ما يذكّرك'; };
+      const head = h('button.adx-fold', {onclick:()=>{ adxOpen = !adxOpen; paint(); }}, h('span.adx-ic', M.ic('bell')), h('div.grow', h('div.bold', 'الأذكار المنبثقة والتذكير التلقائي'), sub), chev);
+      paint(); el.append(h('div.card.pad.pops-adh.adx-wrap', head, body));
     }catch(e){}
     return r;
   };

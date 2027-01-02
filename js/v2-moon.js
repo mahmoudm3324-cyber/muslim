@@ -17,7 +17,9 @@ function nextPhases(from){
   const a = M.moonAge(from), out = [];
   [[0.25, 'تربيع أول', 0.25], [0.5, 'بدر', 0.5], [0.75, 'تربيع ثانٍ', 0.75], [0, 'مُحاق', 0.0]].forEach(([t, n, ph])=>{
     let dd = ((t - a) % 1 + 1) % 1; if(dd < 0.004) dd += 1;
-    out.push({n, ph, at:new Date(from.getTime() + dd * SYN * 864e5), dd});
+    // the moon does not run at an even pace: come closer to the moment three times
+    let at = from.getTime() + dd * SYN * 864e5; for(let i = 0; i < 3; i++){ let e = (t - M.moonAge(new Date(at))) % 1; if(e > .5) e -= 1; if(e < -.5) e += 1; at += e * SYN * 864e5; }
+    out.push({n, ph, at:new Date(at), dd});
   });
   return out.sort((x, y)=>x.dd - y.dd);
 }

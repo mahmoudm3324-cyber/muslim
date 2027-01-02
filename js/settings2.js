@@ -338,7 +338,7 @@ S.counterset = {title:'إعدادات العدّاد', build(b){
     h('div.small.muted', {style:'margin:6px 4px 4px'}, M.cfg.cntMode === 'up' ? 'يظهر في حلقة كل ذكر ما قرأته: ١ ثم ٢ … حتى يكتمل العدد' : 'يظهر في حلقة كل ذكر ما بقي: ٣٣ ثم ٣٢ … حتى الصفر'));
   paintCm(); b.append(cm);
   b.append(h('div.list.card',
-    row('العدّ بصوتك (الميكروفون)', 'يظهر زر الميكروفون في صفحات الأذكار: انطق الذكر فيُعدّ وحده، دون إنترنت', sw('voiceCount', false)),
+    row('العدّ بصوتك (الميكروفون)', 'يظهر زر الميكروفون في صفحات الأذكار: انطق الذكر فيُعدّ وحده، دون إنترنت', M.switchEl(M.cfg.voiceCount !== false, v=>M.save('voiceCount', v))),
     row('نغمة مع كل عدّة', 'صوت قصير عند كل عدّة', sw('cntSound', false)),
     row('العدّ بالاهتزاز', 'اهتزاز خفيف مع كل عدّة', sw('cntVib', true)),
     row('اهتزاز عند نهاية العدّ', 'تنبيه عند اكتمال العدد', sw('cntVibEnd', true)),
@@ -382,39 +382,48 @@ S.heroimg = {title:'صورة بطاقة الصلاة', build(b){
     prev.querySelectorAll('.hero-photo').forEach(x=>x.remove());
     if(M.cfg.heroImg) prev.prepend(M.heroPhotoEl());
     prev.classList.toggle('drag', !!M.cfg.heroImg && M.cfg.heroFit !== 'contain');
-    const hn = b.querySelector('.hero-hint'); if(hn) hn.textContent = M.cfg.heroFit === 'contain' ? 'الصورة تظهر كاملة داخل البطاقة.' : 'اسحب الصورة داخل البطاقة لتحريكها إلى الموضع الذي يعجبك.';
+    const hn = b.querySelector('.hero-hint'); if(hn) hn.textContent = M.cfg.heroFit === 'contain' ? 'الصورة تظهر كاملة داخل البطاقة.' : 'حرّك الصورة بإصبعك على البطاقة نفسها، وقرّبها بإصبعين. ضغطتان تعيدانها للمنتصف.';
   };
-  /* drag the photo inside the card to choose what part shows */
-  let dg = null;
-  prev.addEventListener('pointerdown', e=>{
-    if(!M.cfg.heroImg || M.cfg.heroFit === 'contain') return;
-    const c = M.cfg; dg = {x:e.clientX, y:e.clientY, px:c.heroPX != null ? c.heroPX : 50, py:c.heroPY != null ? c.heroPY : (c.heroImgPos === 'top' ? 0 : c.heroImgPos === 'bottom' ? 100 : 50)};
-    try{ prev.setPointerCapture(e.pointerId); }catch(_){}
-  });
+  /* the photo is placed by hand, on the card itself: one finger (or the mouse) moves it and it stays under the finger, two fingers or
+     the wheel bring it nearer, a double tap puts it back in the middle */
+  const size = {w:0, h:0, src:''}, pts = new Map(); let held = null;
+  const measure = ()=>{ const src = M.cfg.heroImg; if(!src || size.src === src) return; const im = new Image(); im.onload = ()=>{ size.w = im.naturalWidth; size.h = im.naturalHeight; size.src = src; }; im.src = src; };
+  const lim = (v, a, b)=>Math.max(a, Math.min(b, v)), pos = ()=>{ const c = M.cfg; return [c.heroPX != null ? c.heroPX : 50, c.heroPY != null ? c.heroPY : (c.heroImgPos === 'top' ? 0 : c.heroImgPos === 'bottom' ? 100 : 50), c.heroZoom || 1]; };
+  // how far the photo reaches over the card's edge at this zoom
+  const over = z=>{ const r = prev.getBoundingClientRect(), k = size.w ? Math.max(r.width / size.w, r.height / size.h) * z : z; return size.w ? [size.w * k - r.width, size.h * k - r.height] : [r.width * z, r.height * z]; };
+  const place = (x, y, z, keep)=>{
+    M.cfg.heroPX = +lim(x, 0, 100).toFixed(1); M.cfg.heroPY = +lim(y, 0, 100).toFixed(1); M.cfg.heroZoom = +lim(z, 1, 4).toFixed(2);
+    const i = prev.querySelector('.hero-photo-i'); if(i){ i.style.backgroundPosition = i.style.transformOrigin = M.cfg.heroPX+'% '+M.cfg.heroPY+'%'; i.style.transform = 'scale('+M.cfg.heroZoom+')'; }
+    zoom.value = M.cfg.heroZoom; zoomN.textContent = '×'+M.n(M.cfg.heroZoom.toFixed(1));
+    if(keep) M.save({heroPX:M.cfg.heroPX, heroPY:M.cfg.heroPY, heroZoom:M.cfg.heroZoom});
+  };
+  const grip = ()=>{ const a = [...pts.values()], [x, y, z] = pos(); held = a.length ? {x:a.reduce((s, p)=>s + p[0], 0) / a.length, y:a.reduce((s, p)=>s + p[1], 0) / a.length, d:a.length > 1 ? Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]) : 0, px:x, py:y, z} : null; };
+  prev.addEventListener('pointerdown', e=>{ if(!M.cfg.heroImg || M.cfg.heroFit === 'contain') return; pts.set(e.pointerId, [e.clientX, e.clientY]); try{ prev.setPointerCapture(e.pointerId); }catch(_){} grip(); });
   prev.addEventListener('pointermove', e=>{
-    if(!dg) return; e.preventDefault();
-    const r = prev.getBoundingClientRect(), cl = v=>Math.max(0, Math.min(100, Math.round(v)));
-    M.cfg.heroPX = cl(dg.px - (e.clientX - dg.x) / r.width * 100);
-    M.cfg.heroPY = cl(dg.py - (e.clientY - dg.y) / r.height * 100);
-    const i = prev.querySelector('.hero-photo-i');
-    if(i){ i.style.backgroundPosition = i.style.transformOrigin = M.cfg.heroPX+'% '+M.cfg.heroPY+'%'; }
+    if(!held || !pts.has(e.pointerId)) return; e.preventDefault(); pts.set(e.pointerId, [e.clientX, e.clientY]);
+    const a = [...pts.values()], cx = a.reduce((s, p)=>s + p[0], 0) / a.length, cy = a.reduce((s, p)=>s + p[1], 0) / a.length;
+    const z = held.d ? lim(held.z * Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]) / held.d, 1, 4) : held.z, o = over(z);
+    place(o[0] > 1 ? held.px - (cx - held.x) / o[0] * 100 : held.px, o[1] > 1 ? held.py - (cy - held.y) / o[1] * 100 : held.py, z);
   });
-  const endDrag = ()=>{ if(!dg) return; dg = null; M.save({heroPX:M.cfg.heroPX, heroPY:M.cfg.heroPY}); };
+  const endDrag = e=>{ if(!pts.delete(e.pointerId)) return; if(pts.size) grip(); else { held = null; place(...pos(), true); } };
   prev.addEventListener('pointerup', endDrag); prev.addEventListener('pointercancel', endDrag);
+  prev.addEventListener('dblclick', ()=>{ if(M.cfg.heroImg && M.cfg.heroFit !== 'contain') place(50, 50, 1, true); });
+  prev.addEventListener('wheel', e=>{ if(!M.cfg.heroImg || M.cfg.heroFit === 'contain') return; e.preventDefault(); const [x, y, z] = pos(); place(x, y, z * (e.deltaY < 0 ? 1.06 : .94), true); }, {passive:false});
   const file = h('input', {type:'file', accept:'image/*', class:'hide', onchange:async e=>{
     const f = e.target.files[0]; if(!f) return;
     try{ const url = await M.imageToDataURL(f, 900, .8); M.save({heroImg:url, heroPX:50, heroPY:50, heroZoom:1}); draw(); syncCtl(); M.toast('تم تعيين الصورة'); }catch(err){ M.toast('تعذّر قراءة الصورة'); }
   }});
-  const zoom = h('input', {type:'range', min:1, max:3, step:.05, value:M.cfg.heroZoom || 1, oninput:e=>{ M.save('heroZoom', +e.target.value); draw(); }});
+  const zoomN = h('b.num.hero-zn'), zoom = h('input', {type:'range', min:1, max:4, step:.05, value:M.cfg.heroZoom || 1, 'aria-label':'تكبير الصورة', oninput:e=>{ const [x, y] = pos(); place(x, y, +e.target.value); }, onchange:()=>place(...pos(), true)});
+  const step = (ic, label, fn)=>h('button.icon-btn.tonal', {'aria-label':label, title:label, onclick:()=>{ const [x, y, z] = pos(); fn(x, y, z); }}, M.ic(ic));
+  const tune = h('div.hero-tune', step('minus', 'تصغير', (x, y, z)=>place(x, y, z - .2, true)), zoom, step('plus', 'تكبير', (x, y, z)=>place(x, y, z + .2, true)), zoomN, step('refresh', 'إعادة التوسيط', ()=>place(50, 50, 1, true)));
   const fitSeg = h('div');
   const syncCtl = ()=>{
-    zoom.value = M.cfg.heroZoom || 1; zoom.disabled = M.cfg.heroFit === 'contain';
+    zoom.value = M.cfg.heroZoom || 1; zoomN.textContent = '×'+M.n((+M.cfg.heroZoom || 1).toFixed(1)); tune.hidden = M.cfg.heroFit === 'contain' || !M.cfg.heroImg; measure();
     fitSeg.replaceChildren(M.seg([['cover', 'ملء البطاقة'], ['contain', 'ملائمة (الصورة كاملة)']], M.cfg.heroFit || 'cover', v=>{ M.save('heroFit', v); draw(); syncCtl(); }));
   };
   syncCtl();
   b.append(note('اختر صورة جاهزة أو صورة من جهازك لتظهر خلف بطاقة الصلاة القادمة. صور جهازك تبقى عليه ولا تُرسل إلى أي مكان.'), prev,
-    h('div.small.muted.hero-hint', 'اسحب الصورة داخل البطاقة لتحريكها إلى الموضع الذي يعجبك.'), fitSeg,
-    h('button.btn.ghost.sm', {style:'margin-top:8px', onclick:()=>{ M.save({heroPX:50, heroPY:50, heroZoom:1}); draw(); syncCtl(); }}, M.ic('refresh'), 'إعادة التوسيط'), file,
+    h('div.small.muted.hero-hint'), tune, fitSeg, file,
     h('div.row-flex.gap-s', {style:'margin-top:12px;flex-wrap:wrap'},
       h('button.btn.sm', {onclick:()=>file.click()}, M.ic('image'), 'اختيار صورة من الجهاز'),
       h('button.btn.tonal.sm', {onclick:()=>M.openOnlineBg(url=>{ M.save({heroImg:url, heroPX:50, heroPY:50, heroZoom:1}); draw(); syncCtl(); mark(); })}, M.ic('download'), 'تنزيل خلفيات'),
@@ -443,8 +452,7 @@ S.heroimg = {title:'صورة بطاقة الصلاة', build(b){
   };
   drawShade(); b.append(shadeBox);
   b.append(h('div.list.card', {style:'margin-top:12px'},
-    row('وضوح الصورة', '', h('input', {type:'range', min:.1, max:1, step:.05, value:M.cfg.heroImgOp != null ? M.cfg.heroImgOp : .45, oninput:e=>{ M.save('heroImgOp', +e.target.value); draw(); }})),
-    row('تكبير الصورة', '', zoom)),
+    row('وضوح الصورة', '', h('input', {type:'range', min:.1, max:1, step:.05, value:M.cfg.heroImgOp != null ? M.cfg.heroImgOp : .45, oninput:e=>{ M.save('heroImgOp', +e.target.value); draw(); }}))),
     h('div.card.pad', {style:'margin-top:12px'}, h('div.bold', 'مكان الظهور'), h('div', {style:'margin-top:8px'}, M.seg([['both', 'الاثنان'], ['prayer', 'صفحة الصلاة'], ['home', 'الرئيسية']], M.cfg.heroImgOn || 'both', v=>M.save('heroImgOn', v)))));
   draw();
 }};
@@ -674,15 +682,17 @@ S.widgets = {title:'الودجت (الأدوات)', build(b){
     ['الآن والتالية', 'الصلاة الحالية والصلاة التالية', 'صغير', 'clock'],
     ['اليوم', 'التاريخ الهجري والميلادي مع الصلاة القادمة', 'متوسط', 'calendar'],
     ['مواقيت الأسبوع', 'مواقيت الصلوات الخمس لسبعة أيام', 'كبير', 'calendar'],
-    ['الكل في واحد', 'التاريخ والصلاة القادمة ومواقيت اليوم وآية اليوم', 'كبير', 't:apps'],
+    ['الكل في واحد', 'الصلاة القادمة ومواقيت اليوم وورد الختمة وعدّاد تسبيح بزر تصفير', 'صغير • متوسط • كبير', 't:apps'],
     ['التاريخ الهجري', 'اليوم والتاريخ الهجري (أم القرى) والميلادي', 'صغير • شاشة القفل', 'moon'],
     ['الشهر الهجري', 'تقويم الشهر الهجري واليوم مظلَّل', 'كبير', 'calendar'],
     ['القمر', 'طور القمر الليلة مع التاريخ الهجري', 'صغير', 'moon'],
     ['آية اليوم', 'آية جديدة كل يوم، نفس آية اليوم في التطبيق', 'متوسط • كبير', 'quran'],
     ['ذكر اليوم', 'ذكر من السنة يتجدد كل يوم', 'صغير • متوسط • شاشة القفل', 'beads'],
     ['حديث اليوم', 'حديث نبوي جديد كل يوم', 'متوسط • كبير', 'quran'],
-    ['المسبحة', 'اضغط الدائرة للتسبيح من الشاشة الرئيسية', 'صغير', 'beads'],
-    ['ودجت من تصميمك', 'صمّمه في تبويب «صمّم ودجتك» وألصق رمزه في إعدادات الودجت', 'صغير • متوسط • كبير', 'palette']];
+    ['المسبحة', 'اضغط الدائرة للتسبيح من الشاشة الرئيسية، وزر التصفير بجانبها', 'صغير • متوسط', 'beads'],
+    ['ودجت من تصميمك', 'صمّمه في تبويب «صمّم ودجتك» وألصق رمزه في إعدادات الودجت', 'صغير • متوسط • كبير', 'palette'],
+    ['رمضان', 'العدّ للإفطار والسحور، وفي غير رمضان الأيام الباقية عليه', 'صغير • متوسط • شاشة القفل', 'moon'],
+    ['ختمة القرآن', 'ورد اليوم وتقدّمك في الختمة، و«قرأتها» تسجّله في التطبيق', 'صغير • متوسط • كبير • شاشة القفل', 'quran']];
   const iosGallery = h('div.wgc-pane', {hidden:true},
     h('div.wgc-hero', h('div.grow', h('b', M.n(IOSW.length) + ' ودجت للآيفون'), h('div.small.muted', 'للشاشة الرئيسية وشاشة القفل')), h('span.wgc-badge', {html:M.icon('t:apps')})),
     h('div.wgi-list', ...IOSW.map(([t, d, sz, ic])=>h('div.wgi', h('span.wgi-ic', {html:M.icon(ic)}), h('div.grow', h('b', t), h('div.small.muted', d), h('div.wgi-sz', sz))))),

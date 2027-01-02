@@ -132,7 +132,7 @@ const modeOf = ()=>M.cfg.readMode === 'scroll' ? 'text' : (M.qcf.ED[M.cfg.mfEd] 
 
 function thumb(ed){
   const box = h('div.mf-th', {style:'--c1:'+ed.cover[0]+';--c2:'+ed.cover[1]+';--rg:'+ed.ring}, h('div.mf-pg', h('span.mf-orn', M.ic('s:mushaf'))));
-  if(ed.id === 'naskh'){ box.firstChild.replaceChildren(h('div.mf-tx.mf-nk', 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ')); return box; }
+  if(ed.id === 'naskh'){ box.firstChild.replaceChildren(h('div.mf-tx.mf-nk', 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ')); return box; }
   if(ed.id === 'text'){ box.firstChild.replaceChildren(h('div.mf-tx.qfont', 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ')); return box; }
   (async()=>{
     try{

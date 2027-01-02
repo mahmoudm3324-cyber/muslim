@@ -225,29 +225,3 @@ if(M.curTab === 'home') M.refreshScreen('home');
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) refresh(); });
   setTimeout(refresh, 4000);
 })();
-
-/* ===== 6.4 the adhkar page, as in the app: the daily adhkar, the tools, the dua sections, and last the reminders that come by
-   themselves (الأذكار المنبثقة), folded until asked for ===== */
-(function(){
-  const M = window.M, h = M.h;
-  let open = false;
-  const wrap = ()=>{
-    const S = M.screens && M.screens.adhkar; if(!S || S.__v64) return; const base = S.build; S.__v64 = true;
-    S.build = function(el){
-      const r = base.apply(this, arguments);
-      try{
-        const pop = el.querySelector(':scope > .pops-adh'); if(!pop) return r;
-        const sub = h('div.small.muted');
-        const chev = h('span.adx-chev');
-        const body = h('div.adx-body', pop);
-        const paint = ()=>{ body.hidden = !open; sub.textContent = open ? 'اضغط للإغلاق' : 'اضغط لفتح الإعدادات'; chev.replaceChildren(M.ic(open ? 'close' : 'plus')); };
-        const head = h('button.card.pad.adx-fold', {'aria-expanded':String(open), onclick:()=>{ open = !open; head.setAttribute('aria-expanded', String(open)); paint(); }},
-          h('span.adx-ic', M.ic('bell')), h('div.grow', h('div.bold', 'الأذكار المنبثقة والتذكير التلقائي'), sub), chev);
-        paint();
-        el.append(h('div.adx-wrap', head, body));
-      }catch(e){ console.error(e); }
-      return r;
-    };
-  };
-  wrap(); setTimeout(wrap, 0);
-})();

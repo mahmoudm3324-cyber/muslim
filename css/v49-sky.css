@@ -14,18 +14,11 @@ html[data-sky] body{background:var(--sky3,var(--s0))}
 
 /* sun */
 .sky-sun{position:absolute;width:0;height:0;transition:left 60s linear,top 60s linear,opacity 3s ease;transform:translate3d(calc(var(--px) * .5),calc(var(--py) * .5),0)}
-.sky-sun::before{content:"";position:absolute;width:300px;height:300px;left:-150px;top:-150px;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,214,120,.42) 0%,rgba(255,206,110,.16) 32%,transparent 66%);animation:skyGlow 9s ease-in-out infinite}
-.sky-sun-core{position:absolute;width:50px;height:50px;left:-25px;top:-25px;border-radius:50%;
-  background:radial-gradient(circle at 40% 38%,#fff7d6 0%,#ffe08a 45%,#ffc24d 100%);box-shadow:0 0 34px 8px rgba(255,200,90,.45)}
-.sky-sun.low .sky-sun-core{background:radial-gradient(circle at 40% 38%,#ffe6c4 0%,#ffb469 50%,#f2814a 100%);box-shadow:0 0 40px 10px rgba(245,140,80,.45)}
-#sky:not([data-dark="1"]) .sky-sun::before{background:radial-gradient(circle,rgba(255,220,140,.5) 0%,rgba(255,226,160,.18) 34%,transparent 66%)}
-@keyframes skyGlow{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+/* six suns in one picture, from the orange one on the horizon to the white one overhead (--f) */
+.sky-sun-core{position:absolute;width:150px;height:150px;left:-75px;top:-75px;background:url(../img/sun-el.webp) calc(var(--f,5) * 20%) 0/600% 100% no-repeat}
 
-/* moon (drawn by M.moonSVG in tonight's phase) */
-.sky-moon{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;transition:left 60s linear,top 60s linear,opacity 3s ease;transform:translate3d(calc(var(--px) * .5),calc(var(--py) * .5),0);filter:drop-shadow(0 0 16px rgba(220,230,255,.55))}
-.sky-moon svg{width:100%;height:100%;display:block}
-#sky:not([data-dark="1"]) .sky-moon{filter:drop-shadow(0 0 10px rgba(120,130,190,.35))}
+/* moon: tonight's phase out of the picture of sixty, turned so its light faces the sun */
+.sky-moon{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;transition:left 60s linear,top 60s linear,opacity 3s ease;transform:translate3d(calc(var(--px) * .5),calc(var(--py) * .5),0);rotate:var(--turn,0rad);background:url(../img/moon-ph.webp) var(--mx,0%) var(--my,0%)/1000% 600% no-repeat}
 
 /* clouds: three depths, the nearest bigger, faster and moved more by the hand */
 .sky-clouds{position:absolute;inset:0}

@@ -175,3 +175,49 @@ html[data-theme] .pop-root.zen:not(.zen-sand){--z-card:#fff;--z-surf:color-mix(i
   --z-quran:var(--on-s);--z-ink:var(--on-s);--z-soft:color-mix(in oklab,var(--on-s) 80%,var(--z-card));--z-mut:var(--on-sv);
   --z-sage:var(--p);--z-sage2:color-mix(in oklab,var(--p) 86%,#000);--z-sage-s:color-mix(in oklab,var(--p) 13%,transparent);--z-sage-b:color-mix(in oklab,var(--p) 36%,transparent);--z-cta:var(--on-p)}
 html:is([data-theme=dark],[data-theme=amoled]) .pop-root.zen:not(.zen-sand){--z-card:var(--s1)}
+
+/* ---- 6.10: the player: the verse itself is the picture ---- */
+.qp-stage{position:relative;width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 22px 18px;border-radius:30px;color:var(--on-s);
+  background:linear-gradient(165deg,color-mix(in oklab,var(--p) 22%,var(--s1)),color-mix(in oklab,var(--p) 8%,var(--s1)) 70%);border:1px solid color-mix(in oklab,var(--p) 26%,transparent)}
+.qp-stage::before{content:"";position:absolute;inset:9px;border-radius:22px;border:1px solid color-mix(in oklab,var(--gold,#c9a24a) 46%,transparent);pointer-events:none}
+.qp-stage>*{position:relative}
+.qp-state{font-size:.74rem;font-weight:700;color:var(--p-ink,var(--p));padding:3px 12px;border-radius:99px;background:color-mix(in oklab,var(--p) 14%,transparent)}
+.qp-stage .qp-name{font-size:clamp(2rem,10vw,2.9rem);line-height:1.6;text-shadow:none;margin-bottom:-6px}
+.qp-stage .qp-sub{margin:0;opacity:1}
+.qp-stage .qp-ayah{min-height:7.2em;max-height:12em;display:grid;align-content:safe center;padding:10px 4px;margin:4px 0;font-size:1.5rem;line-height:2.15;background:none!important;border:0;border-block:1px solid color-mix(in oklab,var(--on-s) 12%,transparent);border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+.qp-stage .qp-ayah.long{font-size:1.24rem}
+.qp-stage .qp-ayah.hide{display:none}
+/* ---- 6.10: the reciters ---- */
+.list.recs{display:flex;flex-direction:column;gap:8px;background:none;box-shadow:none;border:0;padding:2px 0}
+.recs .item.rec{display:flex;align-items:center;gap:12px;min-height:60px;padding:9px 12px;border-radius:18px;border:1px solid var(--outline-v,color-mix(in oklab,var(--on-s) 14%,transparent));background:color-mix(in oklab,var(--on-s) 5%,transparent);color:var(--on-s);text-align:start}
+.rec .rec-i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:color-mix(in oklab,var(--p) 15%,transparent);color:var(--p-ink,var(--p))}
+.rec .rec-i svg{width:20px;height:20px}
+.rec .t{font-weight:700}.rec .s{font-size:.78rem;color:var(--on-sv);margin-top:2px}
+.rec .rec-c{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:2px solid color-mix(in oklab,var(--on-s) 32%,transparent)}
+.rec .rec-c svg{width:16px;height:16px;stroke-width:3}
+.recs .item.rec.on{background:color-mix(in oklab,var(--p) 16%,transparent);border-color:var(--p)}
+.rec.on .rec-i,.rec.on .rec-c{background:var(--p);color:var(--on-p);border-color:var(--p)}
+/* previous and next point the way the row runs */
+[dir=rtl] :is(.rq-ctl>.icon-btn:first-child,.rq-ctl>.icon-btn:nth-child(3),.miniplayer>.icon-btn:nth-child(3)) svg{transform:scaleX(-1)}
+html[dir=ltr] .qp-sm svg{transform:none}
+/* ---- 6.10: counting by voice, and one dhikr's own reset ---- */
+.vc-bar.vc-sticky{margin:12px 0}
+.vc-bar.vc-sticky:not(.on){position:static}
+.vc-bar.vc-sticky.on{background:var(--s1);border-color:var(--p)}
+.vc-btn{background:var(--p);color:var(--on-p)}
+.vc-bar.on .vc-btn{background:#c0392b;color:#fff;box-shadow:0 0 0 calc(3px + var(--lv,0) * 7px) color-mix(in oklab,#c0392b 24%,transparent)}
+.vc-lvl{height:5px}.vc-lvl i{background:var(--p);transition:width .25s ease-out}
+.vc-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dhikr.heard{border-color:var(--p);background:color-mix(in oklab,var(--p) 14%,var(--card-bg))}
+.dh-again[hidden]{display:none}
+.dh-again{width:40px;height:40px;background:color-mix(in oklab,var(--on-s) 7%,transparent);border-radius:50%;margin-inline-end:6px}
+/* ---- 6.10: the pop-ups' one card, and the photo placed by hand ---- */
+.pops-adh.adx-wrap{display:block;margin:14px 0 0}
+.adx-wrap .adx-fold{padding:0;background:none}
+.adx-wrap .adx-body{margin-top:12px;border-top:1px solid color-mix(in oklab,var(--on-s) 12%,transparent)}
+.adx-wrap .adx-body[hidden]{display:none}
+.adx-wrap .list{background:none;box-shadow:none;border:0}.adx-wrap .item{padding-inline:2px}
+.adx-btns{flex-wrap:wrap;margin-top:10px}
+.hero-prev{min-height:170px}
+.hero-tune{display:flex;align-items:center;gap:10px;margin:2px 0 12px}.hero-tune[hidden]{display:none}
+.hero-tune input{flex:1;min-width:0}.hero-zn{min-width:2.6em;text-align:center}

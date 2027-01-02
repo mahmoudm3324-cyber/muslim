@@ -202,12 +202,13 @@ function buildV(p){
     }
     const first = words[0];
     if(first && first[2] === 1 && gAy[g] !== undefined && (g === 0 || gAy[g-1] !== gAy[g])){
-      const hl = nameG[first[1]]; if(hl) lines.push(hl);
+      const hl = nameG[first[1]]; if(hl && !(p > 1 && V.hb && V.hb[p-2] === first[1])) lines.push(hl);   // the print may set the title at the foot of the page before
       if(first[1] !== 1 && first[1] !== 9) lines.push(['b', bisC('v'), 6.4, 'v1']);
     }
     lines.push(['w', (V.wd[p-1][li] || 140) / 10, words]);
     g += cnt;
   });
+  if(V.hb && nameG[V.hb[p-1]]) lines.push(nameG[V.hb[p-1]]);
   return ['v'+p, lines];
 }
 })();
